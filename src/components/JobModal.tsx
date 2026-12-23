@@ -2,9 +2,7 @@ import {
   addLifeLog } from '../lib/lifeLog';
 import { MIN_WORK_AGE,
   WORK_DAYS_PER_MONTH } from '../lib/monthly';
-import { CHILD_JOBS,
-  CHILD_JOB_KEY,
-  readChildJob } from '../lib/lineage';
+import { CHILD_JOBS, CHILD_JOB_KEY, childJobText, readChildJob } from '../lib/lineage';
 import React,
   { useState,
   useMemo } from 'react';
@@ -42,8 +40,9 @@ import {
 import { CurrencyIcon } from './CurrencyIcon';
 import { CURRENCY } from '../data/seasons';
 import { useTranslation } from 'react-i18next';
-import { LicenseId, loadLicenses, meetsLicense, licenseById } from '../lib/vehicles';
-import { isInPrison, PRISON_BLOCK_TEXT, barredByRecord, hasActiveRecord, BARRED_JOB_CATEGORY } from '../lib/prison';
+import i18n from '../i18n';
+import { LicenseId, loadLicenses, meetsLicense, licenseById, licenseName } from '../lib/vehicles';
+import { isInPrison, prisonBlockText, barredByRecord, hasActiveRecord, barredJobCategoryLabel } from '../lib/prison';
 
 export interface JobModalProps {
   onClose: () => void;
@@ -517,6 +516,101 @@ export const getCompanyInfo = (deptName: string): CompanyInfo => {
   };
 };
 
+const JOB_CATEGORY_KEY_MAP: Record<string, string> = {
+  '政法治安': 'politics',
+  '工程采掘': 'engineering',
+  '金融文职': 'finance',
+  '教育医疗': 'education',
+  '交通海事': 'transport',
+  '工业制造': 'industry',
+  '体育文娱': 'sports',
+};
+
+const DEPARTMENT_KEY_MAP: Record<string, string> = {
+  '帝国涉外洋务局': 'foreign_affairs',
+  '中央巡捕房': 'police',
+  '边境帝国关税局': 'customs',
+  '帝国证券交易所': 'stock_exchange',
+  '远东铁路局总工务段': 'far_east_railway',
+  '阿穆尔重工采矿场': 'amur_mine',
+  '北方兴安林业局': 'northern_forestry',
+  '布津综合医院': 'bujin_hospital',
+  '松花江水力发电总厂': 'songhua_hydro',
+  '皇家同文翻译学堂': 'royal_academy',
+  '帝国远东日报社印刷厂': 'imperial_daily',
+  '第一纺织大工坊': 'first_textile',
+  '海峡远洋航运工会': 'strait_shipping',
+  '远东最高律政师公会': 'bar_association',
+  '帝国缉私总署': 'anti_smuggling',
+  '市政档案文书馆': 'municipal_archives',
+  '白山崇文书院': 'baishan_academy',
+  '地下打斗黑擂台': 'underground_arena',
+  '远东黑金煤炭堆场': 'far_east_coal',
+  '皇家火油分馏炼制厂': 'royal_refinery',
+  '北城车马行': 'north_carriage',
+  '皇家御马场': 'royal_stud',
+};
+
+const DETAILED_COMPANY_KEYS = new Set([
+  'foreign_affairs',
+  'police',
+  'customs',
+  'stock_exchange',
+  'far_east_railway',
+  'amur_mine',
+  'bujin_hospital',
+  'songhua_hydro',
+  'royal_academy',
+  'north_carriage',
+  'royal_stud',
+]);
+
+export const jobCategoryLabel = (category: string): string => {
+  const key = JOB_CATEGORY_KEY_MAP[category];
+  if (!key) {
+    return category;
+  }
+  return i18n.t(`job:categories.${key}` as never, { defaultValue: category }) as string;
+};
+
+export const departmentLabel = (department: string): string => {
+  const key = DEPARTMENT_KEY_MAP[department];
+  if (!key) {
+    return department;
+  }
+  return i18n.t(`job:departments.${key}` as never, { defaultValue: department }) as string;
+};
+
+export const jobText = (job: JobPosition) => {
+  const resp = i18n.t(`job:jobs.${job.id}.responsibilities` as never, { returnObjects: true }) as unknown;
+  return {
+    title: i18n.t(`job:jobs.${job.id}.title` as never, { defaultValue: job.title }) as string,
+    department: departmentLabel(job.department),
+    category: jobCategoryLabel(job.category),
+    reqSkill: i18n.t(`job:jobs.${job.id}.reqSkill` as never, { defaultValue: job.reqSkill }) as string,
+    badge: i18n.t(`job:jobs.${job.id}.badge` as never, { defaultValue: job.badge }) as string,
+    desc: i18n.t(`job:jobs.${job.id}.desc` as never, { defaultValue: job.desc }) as string,
+    responsibilities: Array.isArray(resp) ? (resp as string[]) : job.responsibilities,
+  };
+};
+
+export const companyText = (info: CompanyInfo): CompanyInfo => {
+  const deptKey = DEPARTMENT_KEY_MAP[info.name];
+  const localizedName = departmentLabel(info.name);
+  const compKey = deptKey && DETAILED_COMPANY_KEYS.has(deptKey) ? deptKey : 'fallback';
+  const benefits = i18n.t(`job:companies.${compKey}.benefits` as never, { returnObjects: true }) as unknown;
+  return {
+    name: localizedName,
+    type: i18n.t(`job:companies.${compKey}.type` as never, { defaultValue: info.type }) as string,
+    established: i18n.t(`job:companies.${compKey}.established` as never, { defaultValue: info.established }) as string,
+    scale: i18n.t(`job:companies.${compKey}.scale` as never, { defaultValue: info.scale }) as string,
+    location: i18n.t(`job:companies.${compKey}.location` as never, { defaultValue: info.location }) as string,
+    registeredCapital: i18n.t(`job:companies.${compKey}.capital` as never, { symbol: CURRENCY.symbol, defaultValue: info.registeredCapital }) as string,
+    desc: i18n.t(`job:companies.${compKey}.desc` as never, { name: localizedName, defaultValue: info.desc }) as string,
+    benefits: Array.isArray(benefits) ? (benefits as string[]) : info.benefits,
+  };
+};
+
 // 读取当前在职岗位 ID：未存档或存为空字符串 → 待业
 // （undefined.md 第 3 题 A：新存档默认待业，年满 16 岁才能就业）
 export const CURRENT_JOB_KEY = 'amigo_current_job_id';
@@ -593,13 +687,18 @@ export const JobModal: React.FC<JobModalProps> = ({ onClose, coins, setCoins, ag
   const categories = [CATEGORY_ALL, '政法治安', '工程采掘', '金融文职', '教育医疗', '交通海事', '工业制造', '体育文娱'];
 
   const filteredJobs = useMemo(() => {
+    const q = search.trim().toLowerCase();
     return JOB_POSITIONS.filter((job) => {
+      const jt = jobText(job);
       const matchCat = selectedCategory === CATEGORY_ALL || job.category === selectedCategory;
       const matchSearch =
-        search.trim() === '' ||
-        job.title.toLowerCase().includes(search.toLowerCase()) ||
-        job.department.toLowerCase().includes(search.toLowerCase()) ||
-        job.desc.toLowerCase().includes(search.toLowerCase());
+        q === '' ||
+        job.title.toLowerCase().includes(q) ||
+        jt.title.toLowerCase().includes(q) ||
+        job.department.toLowerCase().includes(q) ||
+        jt.department.toLowerCase().includes(q) ||
+        job.desc.toLowerCase().includes(q) ||
+        jt.desc.toLowerCase().includes(q);
       return matchCat && matchSearch;
     }).sort((a, b) => {
       if (sortBy === 'salary_desc') return b.dailySalary - a.dailySalary;
@@ -627,25 +726,27 @@ export const JobModal: React.FC<JobModalProps> = ({ onClose, coins, setCoins, ag
   };
 
   const handleApply = (job: JobPosition) => {
+    const jt = jobText(job);
     if (age < MIN_WORK_AGE) {
       showToast(t('toast.tooYoung', { min: MIN_WORK_AGE, age }));
       return;
     }
     if (currentJobId === job.id) {
-      showToast(t('toast.alreadyIn', { job: job.title }));
+      showToast(t('toast.alreadyIn', { job: jt.title }));
       return;
     }
     // 狱中不能应聘；有前科时政法治安类岗位不录用（第 67.7 题）
     if (isInPrison()) {
-      showToast(`⛓️ ${PRISON_BLOCK_TEXT}`);
+      showToast(`⛓️ ${prisonBlockText()}`);
       return;
     }
     if (barredByRecord(job, hasActiveRecord(gameYear, gameMonth))) {
-      showToast(t('toast.barred', { category: BARRED_JOB_CATEGORY }));
+      showToast(t('toast.barred', { category: barredJobCategoryLabel() }));
       return;
     }
     if (!meetsLicense(job, loadLicenses())) {
-      showToast(t('toast.needLicense', { job: job.title, license: licenseById(job.requiresLicense!)?.name ?? t('license') }));
+      const lic = licenseById(job.requiresLicense!);
+      showToast(t('toast.needLicense', { job: jt.title, license: lic ? licenseName(lic) : t('license') }));
       return;
     }
     setCurrentJobId(job.id);
@@ -663,8 +764,11 @@ export const JobModal: React.FC<JobModalProps> = ({ onClose, coins, setCoins, ag
     });
 
     setSelectedJobDetail(null);
-    addLifeLog('事业', `入职「${job.title}」`, `进入${job.department}任职，日薪 ${job.dailySalary} ${CURRENCY.symbol}。`);
-    showToast(t('toast.hired', { department: job.department, job: job.title }));
+    addLifeLog('事业', `入职「${job.title}」`, `进入${job.department}任职，日薪 ${job.dailySalary} ${CURRENCY.symbol}。`, undefined, {
+      key: 'jobHired',
+      params: { jobId: job.id, job: job.title, department: job.department, salary: job.dailySalary, symbol: CURRENCY.symbol },
+    });
+    showToast(t('toast.hired', { department: jt.department, job: jt.title }));
   };
 
   const handleResign = () => {
@@ -674,7 +778,10 @@ export const JobModal: React.FC<JobModalProps> = ({ onClose, coins, setCoins, ag
       // 写入空字符串表示待业；若直接删除键，下次打开会被当成新存档而默认入职 'j1'
       localStorage.setItem(CURRENT_JOB_KEY, '');
     } catch (e) {}
-    addLifeLog('事业', `辞去「${currentJob.title}」`, `离开${currentJob.department}，暂时待业。`);
+    addLifeLog('事业', `辞去「${currentJob.title}」`, `离开${currentJob.department}，暂时待业。`, undefined, {
+      key: 'jobResigned',
+      params: { jobId: currentJob.id, job: currentJob.title, department: currentJob.department },
+    });
     showToast(t('toast.resigned'));
   };
 
@@ -718,9 +825,9 @@ export const JobModal: React.FC<JobModalProps> = ({ onClose, coins, setCoins, ag
           </div>
           <span className="text-white font-black text-sm sm:text-base tracking-wider drop-shadow-[0_1px_0_#000] truncate">
             {selectedCompanyDetail
-              ? t('companyTitle', { name: selectedCompanyDetail.name })
+              ? t('companyTitle', { name: companyText(selectedCompanyDetail).name })
               : selectedJobDetail
-              ? t('jobTitle', { title: selectedJobDetail.title })
+              ? t('jobTitle', { title: jobText(selectedJobDetail).title })
               : t('title')}
           </span>
         </div>
@@ -764,7 +871,9 @@ export const JobModal: React.FC<JobModalProps> = ({ onClose, coins, setCoins, ag
       {/* Content Body Container */}
       <div className="flex-1 overflow-y-auto p-3 space-y-3 custom-scrollbar bg-[#181a24]">
         {/* VIEW 1: COMPANY DETAIL SCREEN (招人单位/企业详细界面) */}
-        {selectedCompanyDetail ? (
+        {selectedCompanyDetail ? (() => {
+          const companyView = companyText(selectedCompanyDetail);
+          return (
           <div className="space-y-4 animate-in fade-in duration-200">
             {/* Navigation Path Breadcrumb */}
             <div className="flex items-center gap-2 text-xs text-gray-400 font-mono">
@@ -778,7 +887,7 @@ export const JobModal: React.FC<JobModalProps> = ({ onClose, coins, setCoins, ag
                 {t('hall')}
               </button>
               <span>/</span>
-              <span className="text-white font-bold">{selectedCompanyDetail.name}</span>
+              <span className="text-white font-bold">{companyView.name}</span>
             </div>
 
             {/* Company Main Header Card with Metallic Imperial Badge */}
@@ -797,16 +906,16 @@ export const JobModal: React.FC<JobModalProps> = ({ onClose, coins, setCoins, ag
                   <div>
                     <div className="flex items-center gap-2 flex-wrap">
                       <h2 className="text-white font-black text-lg sm:text-xl tracking-wide">
-                        {selectedCompanyDetail.name}
+                        {companyView.name}
                       </h2>
                       <span className="bg-blue-500/20 text-blue-300 border border-blue-500/50 text-[10px] font-black px-2.5 py-0.5 rounded-full flex items-center gap-1 shadow-sm">
                         <Award size={11} />
-                        <span>{selectedCompanyDetail.type}</span>
+                        <span>{companyView.type}</span>
                       </span>
                     </div>
                     <div className="text-gray-400 text-xs font-mono mt-1 flex items-center gap-1">
                       <Compass size={13} className="text-blue-400 flex-shrink-0" />
-                      <span>{t('company.address', { location: selectedCompanyDetail.location })}</span>
+                      <span>{t('company.address', { location: companyView.location })}</span>
                     </div>
                   </div>
                 </div>
@@ -816,15 +925,15 @@ export const JobModal: React.FC<JobModalProps> = ({ onClose, coins, setCoins, ag
               <div className="grid grid-cols-3 gap-2 bg-[#131520] p-3 rounded-2xl border-2 border-black font-mono text-center relative z-10 shadow-inner">
                 <div className="p-1">
                   <div className="text-[10px] text-gray-400 font-sans font-bold">{t('company.established')}</div>
-                  <div className="text-white font-black text-sm sm:text-base mt-0.5">{selectedCompanyDetail.established}</div>
+                  <div className="text-white font-black text-sm sm:text-base mt-0.5">{companyView.established}</div>
                 </div>
                 <div className="p-1 border-x border-black/80">
                   <div className="text-[10px] text-gray-400 font-sans font-bold">{t('company.scale')}</div>
-                  <div className="text-sky-300 font-black text-sm sm:text-base mt-0.5">{selectedCompanyDetail.scale}</div>
+                  <div className="text-sky-300 font-black text-sm sm:text-base mt-0.5">{companyView.scale}</div>
                 </div>
                 <div className="p-1">
                   <div className="text-[10px] text-gray-400 font-sans font-bold">{t('company.capital')}</div>
-                  <div className="text-amber-400 font-black text-sm sm:text-base mt-0.5">{selectedCompanyDetail.registeredCapital}</div>
+                  <div className="text-amber-400 font-black text-sm sm:text-base mt-0.5">{companyView.registeredCapital}</div>
                 </div>
               </div>
             </div>
@@ -836,7 +945,7 @@ export const JobModal: React.FC<JobModalProps> = ({ onClose, coins, setCoins, ag
                 <span>{t('company.background')}</span>
               </div>
               <p className="text-gray-200 text-xs sm:text-sm leading-relaxed font-sans bg-[#181a24] p-3.5 rounded-xl border border-black/60 shadow-inner">
-                {selectedCompanyDetail.desc}
+                {companyView.desc}
               </p>
             </div>
 
@@ -847,7 +956,7 @@ export const JobModal: React.FC<JobModalProps> = ({ onClose, coins, setCoins, ag
                 <span>{t('company.benefits')}</span>
               </div>
               <div className="flex flex-wrap gap-2">
-                {selectedCompanyDetail.benefits.map((b, i) => (
+                {companyView.benefits.map((b, i) => (
                   <span
                     key={i}
                     className="bg-emerald-950/40 text-emerald-300 text-xs px-3 py-1.5 rounded-xl border border-emerald-500/50 font-bold flex items-center gap-1.5 shadow-[0_2px_0_#000]"
@@ -864,7 +973,7 @@ export const JobModal: React.FC<JobModalProps> = ({ onClose, coins, setCoins, ag
               <div className="flex items-center justify-between text-xs font-black text-gray-300 px-1">
                 <span className="flex items-center gap-1.5">
                   <Briefcase size={16} className="text-blue-400" />
-                  <span>{t('company.openings', { name: selectedCompanyDetail.name })}</span>
+                  <span>{t('company.openings', { name: companyView.name })}</span>
                 </span>
                 <span className="text-[11px] font-mono text-blue-300 font-bold bg-blue-950/60 px-2 py-0.5 rounded-lg border border-blue-500/40">
                   {t('company.openingCount', { count: JOB_POSITIONS.filter((j) => j.department === selectedCompanyDetail.name).length })}
@@ -874,6 +983,7 @@ export const JobModal: React.FC<JobModalProps> = ({ onClose, coins, setCoins, ag
               <div className="space-y-2.5">
                 {JOB_POSITIONS.filter((j) => j.department === selectedCompanyDetail.name).map((job) => {
                   const isCurrent = currentJobId === job.id;
+                  const jt = jobText(job);
                   return (
                     <div
                       key={job.id}
@@ -889,13 +999,13 @@ export const JobModal: React.FC<JobModalProps> = ({ onClose, coins, setCoins, ag
                         </div>
                         <div className="min-w-0">
                           <div className="flex items-center gap-2">
-                            <span className="text-white font-black text-sm sm:text-base truncate">{job.title}</span>
+                            <span className="text-white font-black text-sm sm:text-base truncate">{jt.title}</span>
                             <span className={`text-[9px] font-bold px-1.5 py-0.2 rounded border ${job.badgeColor}`}>
-                              {job.badge}
+                              {jt.badge}
                             </span>
                           </div>
                           <div className="text-gray-400 text-[10px] font-mono mt-0.5">
-                            {t('threshold')}<span className="text-blue-300 font-bold">{job.reqSkill}</span>
+                            {t('threshold')}<span className="text-blue-300 font-bold">{jt.reqSkill}</span>
                           </div>
                         </div>
                       </div>
@@ -926,7 +1036,10 @@ export const JobModal: React.FC<JobModalProps> = ({ onClose, coins, setCoins, ag
               </div>
             </div>
           </div>
-        ) : selectedJobDetail ? (
+          );
+        })() : selectedJobDetail ? (() => {
+          const detailView = jobText(selectedJobDetail);
+          return (
           /* VIEW 2: JOB DETAIL SCREEN (岗位详细界面) */
           <div className="space-y-3.5 animate-in fade-in duration-200">
             {/* Breadcrumb */}
@@ -935,7 +1048,7 @@ export const JobModal: React.FC<JobModalProps> = ({ onClose, coins, setCoins, ag
                 {t('hall')}
               </button>
               <span>/</span>
-              <span className="text-white font-bold">{t('detail.title', { title: selectedJobDetail.title })}</span>
+              <span className="text-white font-bold">{t('detail.title', { title: detailView.title })}</span>
             </div>
 
             {/* Job Header Hero Card */}
@@ -947,13 +1060,13 @@ export const JobModal: React.FC<JobModalProps> = ({ onClose, coins, setCoins, ag
                   </div>
                   <div className="min-w-0">
                     <div className="flex items-center gap-2 flex-wrap">
-                      <h2 className="text-white font-black text-base sm:text-lg">{selectedJobDetail.title}</h2>
+                      <h2 className="text-white font-black text-base sm:text-lg">{detailView.title}</h2>
                       <span className={`text-[10px] font-bold px-2 py-0.5 rounded border ${selectedJobDetail.badgeColor}`}>
-                        {selectedJobDetail.badge}
+                        {detailView.badge}
                       </span>
                     </div>
                     <div className="text-gray-400 text-xs font-mono mt-0.5">
-                      {t('detail.meta', { category: selectedJobDetail.category, skill: selectedJobDetail.reqSkill })}
+                      {t('detail.meta', { category: detailView.category, skill: detailView.reqSkill })}
                     </div>
                   </div>
                 </div>
@@ -995,7 +1108,7 @@ export const JobModal: React.FC<JobModalProps> = ({ onClose, coins, setCoins, ag
                 <div className="min-w-0">
                   <div className="text-gray-400 text-[10px] font-mono">{t('detail.employer')}</div>
                   <div className="text-white font-black text-sm sm:text-base group-hover:text-blue-300 transition-colors flex items-center gap-1.5">
-                    <span>{selectedJobDetail.department}</span>
+                    <span>{detailView.department}</span>
                     <span className="text-xs bg-blue-500/20 text-blue-300 border border-blue-500/40 px-1.5 py-0.2 rounded font-normal">
                       {t('detail.certified')}
                     </span>
@@ -1017,13 +1130,13 @@ export const JobModal: React.FC<JobModalProps> = ({ onClose, coins, setCoins, ag
               </div>
 
               <p className="text-gray-200 text-xs leading-relaxed font-sans bg-[#181a24] p-3 rounded-xl border border-black/60">
-                {selectedJobDetail.desc}
+                {detailView.desc}
               </p>
 
               <div className="space-y-1.5 pt-1">
                 <div className="text-gray-400 font-bold text-xs">{t('detail.dutyList')}</div>
                 <div className="space-y-1 text-xs text-gray-200">
-                  {selectedJobDetail.responsibilities.map((resp, i) => (
+                  {detailView.responsibilities.map((resp, i) => (
                     <div key={i} className="flex items-center gap-2 bg-[#181a24] p-2 rounded-xl border border-black/60">
                       <Check size={14} className="text-emerald-400 flex-shrink-0" />
                       <span>{resp}</span>
@@ -1052,7 +1165,8 @@ export const JobModal: React.FC<JobModalProps> = ({ onClose, coins, setCoins, ag
               </div>
             </div>
           </div>
-        ) : (
+          );
+        })() : (
           /* VIEW 3: MAIN LIST VIEW (JOB HALL / RESUME TABS) */
           <>
             {/* TAB 1: 招募岗位大厅 */}
@@ -1069,11 +1183,12 @@ export const JobModal: React.FC<JobModalProps> = ({ onClose, coins, setCoins, ag
                         </p>
                         {CHILD_JOBS.map((j) => {
                           const active = childJobId === j.id;
+                          const jt = childJobText(j);
                           return (
-                            <div key={j.id} className={`flex items-center justify-between gap-2 p-2 rounded-xl border ${active ? 'bg-amber-900/50 border-amber-400' : 'bg-[#1f1a14] border-black'}`}>
-                              <div className="min-w-0">
-                                <div className="text-white font-black text-xs">{j.title}</div>
-                                <div className="text-gray-400 text-[10px] font-bold truncate">{j.desc}</div>
+                            <div key={j.id} className={`flex items-center justify-between gap-2.5 p-2.5 rounded-xl border ${active ? 'bg-amber-900/50 border-amber-400' : 'bg-[#1f1a14] border-black'}`}>
+                              <div className="min-w-0 flex-1">
+                                <div className="text-white font-black text-xs leading-snug">{jt.title}</div>
+                                <div className="text-gray-400 text-[10px] font-bold leading-snug line-clamp-2 mt-0.5">{jt.desc}</div>
                               </div>
                               <div className="text-right shrink-0">
                                 <div className="text-amber-300 font-mono font-black text-[11px]">{t('child.salary', { salary: j.salary, symbol: CURRENCY.symbol })}</div>
@@ -1082,10 +1197,15 @@ export const JobModal: React.FC<JobModalProps> = ({ onClose, coins, setCoins, ag
                               <button
                                 onClick={() => {
                                   setChildJob(active ? null : j.id);
-                                  if (!active) addLifeLog('事业', `开始做童工：${j.title}`, j.desc);
-                                  showToast(active ? t('child.quit', { job: j.title }) : t('child.started', { job: j.title, salary: j.salary, symbol: CURRENCY.symbol }));
+                                  if (!active) {
+                                    addLifeLog('事业', `开始做童工：${j.title}`, j.desc, undefined, {
+                                      key: 'childJobStarted',
+                                      params: { childJobId: j.id, job: j.title, desc: j.desc },
+                                    });
+                                  }
+                                  showToast(active ? t('child.quit', { job: jt.title }) : t('child.started', { job: jt.title, salary: j.salary, symbol: CURRENCY.symbol }));
                                 }}
-                                className={`text-[10px] font-black px-2 py-1 rounded-lg border border-black shrink-0 cursor-pointer ${active ? 'bg-gray-600 text-white' : 'bg-amber-400 text-black'}`}
+                                className={`text-[10px] font-black px-2.5 py-1 rounded-lg border border-black shrink-0 whitespace-nowrap cursor-pointer ${active ? 'bg-gray-600 text-white' : 'bg-amber-400 text-black'}`}
                               >
                                 {active ? t('child.quitButton') : t('child.work')}
                               </button>
@@ -1104,7 +1224,7 @@ export const JobModal: React.FC<JobModalProps> = ({ onClose, coins, setCoins, ag
                     <div className="flex items-center gap-2 min-w-0">
                       <span className="w-2 h-2 rounded-full bg-emerald-400 flex-shrink-0 animate-pulse" />
                       <span className="text-gray-300 font-bold text-xs truncate">
-                        {t('current')}<span className="text-white font-black">{currentJob.title}</span>
+                        {t('current')}<span className="text-white font-black">{jobText(currentJob).title}</span>
                       </span>
                       <span className="text-amber-400 font-mono font-bold text-xs flex-shrink-0">
                         {t('perDay', { salary: currentJob.dailySalary, symbol: CURRENCY.symbol })}
@@ -1142,27 +1262,27 @@ export const JobModal: React.FC<JobModalProps> = ({ onClose, coins, setCoins, ag
                   </div>
 
                   {/* Category Pills & Sort Toolbar */}
-                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pt-1">
+                  <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-2 pt-0.5">
                     {/* Sector / Category Filter */}
-                    <div className="flex items-center gap-1.5 overflow-x-auto pb-1 no-scrollbar flex-1 min-w-0">
+                    <div className="flex flex-wrap items-center gap-1.5 flex-1 min-w-0">
                       {categories.map((cat) => (
                         <button
                           key={cat}
                           onClick={() => setSelectedCategory(cat)}
-                          className={`px-2.5 py-1 rounded-xl text-xs font-bold border transition-all flex-shrink-0 cursor-pointer whitespace-nowrap shadow-[0_2px_0_#000] active:translate-y-0.5 ${
+                          className={`px-2.5 py-1 rounded-xl text-[11px] sm:text-xs font-bold border transition-all flex-shrink-0 cursor-pointer whitespace-nowrap shadow-[0_2px_0_#000] active:translate-y-0.5 ${
                             selectedCategory === cat
                               ? 'bg-blue-500 text-white border-black font-black'
                               : 'bg-[#131520] text-gray-400 border-black hover:text-white'
                           }`}
                         >
-                          {cat === CATEGORY_ALL ? t('all') : cat}
+                          {cat === CATEGORY_ALL ? t('all') : jobCategoryLabel(cat)}
                         </button>
                       ))}
                     </div>
 
                     {/* Sort Dropdown */}
                     <div className="flex items-center gap-1.5 flex-shrink-0 justify-end">
-                      <SlidersHorizontal size={13} className="text-gray-400" />
+                      <SlidersHorizontal size={13} className="text-gray-400 shrink-0" />
                       <select
                         value={sortBy}
                         onChange={(e) => setSortBy(e.target.value as any)}
@@ -1178,9 +1298,9 @@ export const JobModal: React.FC<JobModalProps> = ({ onClose, coins, setCoins, ag
 
                 {/* Job Cards List */}
                 <div className="space-y-2.5">
-                  <div className="flex items-center justify-between text-xs font-black text-gray-400 px-1">
-                    <span>{t('listTitle', { count: filteredJobs.length })}</span>
-                    <span className="text-[10px] font-mono text-gray-500">{t('listHint')}</span>
+                  <div className="flex items-center justify-between gap-2 text-xs font-black text-gray-400 px-1">
+                    <span className="shrink-0">{t('listTitle', { count: filteredJobs.length })}</span>
+                    <span className="text-[10px] font-mono text-gray-500 text-right truncate">{t('listHint')}</span>
                   </div>
 
                   {filteredJobs.length === 0 ? (
@@ -1200,6 +1320,7 @@ export const JobModal: React.FC<JobModalProps> = ({ onClose, coins, setCoins, ag
                   ) : (
                     filteredJobs.map((job) => {
                       const isCurrent = currentJobId === job.id;
+                      const jt = jobText(job);
 
                       return (
                         <div
@@ -1209,27 +1330,27 @@ export const JobModal: React.FC<JobModalProps> = ({ onClose, coins, setCoins, ag
                             isCurrent ? 'ring-2 ring-amber-400 border-amber-400/80' : 'hover:border-blue-400/60'
                           }`}
                         >
-                          <div className="flex items-center justify-between gap-3">
-                            <div className="flex items-center gap-2.5 min-w-0">
+                          <div className="flex items-start justify-between gap-2.5">
+                            <div className="flex items-start gap-2.5 min-w-0 flex-1">
                               {/* Dynamic Job Icon Container */}
-                              <div className="w-9 h-9 rounded-xl bg-[#181a24] border border-black flex items-center justify-center text-blue-400 flex-shrink-0 shadow-inner">
+                              <div className="w-9 h-9 rounded-xl bg-[#181a24] border border-black flex items-center justify-center text-blue-400 flex-shrink-0 shadow-inner mt-0.5">
                                 {getJobIcon(job.iconName)}
                               </div>
 
-                              <div className="min-w-0">
+                              <div className="min-w-0 flex-1">
                                 <div className="flex items-center gap-1.5 flex-wrap">
-                                  <span className="text-white font-black text-sm truncate">{job.title}</span>
-                                  <span className={`text-[9px] font-bold px-1.5 py-0.2 rounded border ${job.badgeColor}`}>
-                                    {job.badge}
+                                  <span className="text-white font-black text-sm leading-snug">{jt.title}</span>
+                                  <span className={`text-[9px] font-bold px-1.5 py-0.2 rounded border whitespace-nowrap ${job.badgeColor}`}>
+                                    {jt.badge}
                                   </span>
                                   {isCurrent && (
-                                    <span className="bg-amber-400 text-black text-[9px] font-black px-1.5 py-0.2 rounded border border-black flex items-center gap-0.5">
+                                    <span className="bg-amber-400 text-black text-[9px] font-black px-1.5 py-0.2 rounded border border-black flex items-center gap-0.5 whitespace-nowrap">
                                       <CheckCircle2 size={10} />
                                       <span>{t('working')}</span>
                                     </span>
                                   )}
                                 </div>
-                                <div className="text-gray-400 text-[10px] font-mono mt-0.5 flex items-center gap-1 truncate">
+                                <div className="text-gray-400 text-[10px] font-mono mt-1 flex flex-wrap items-center gap-x-1 gap-y-0.5 leading-snug">
                                   {/* Clickable Employer Name */}
                                   <span
                                     onClick={(e) => {
@@ -1238,41 +1359,41 @@ export const JobModal: React.FC<JobModalProps> = ({ onClose, coins, setCoins, ag
                                     }}
                                     className="text-blue-300 hover:text-blue-200 underline cursor-pointer font-bold"
                                   >
-                                    {job.department}
+                                    {jt.department}
                                   </span>
                                   <span>·</span>
-                                  <span>{job.category}</span>
+                                  <span className="whitespace-nowrap">{jt.category}</span>
                                 </div>
                               </div>
                             </div>
 
                             <div className="text-right flex-shrink-0">
-                              <div className="text-amber-400 font-mono font-black text-sm sm:text-base">
+                              <div className="text-amber-400 font-mono font-black text-sm sm:text-base whitespace-nowrap">
                                 {job.dailySalary.toLocaleString()} {CURRENCY.symbol}
                               </div>
-                              <div className="text-gray-400 text-[9px] font-mono">{t('monthlyFormula')}</div>
+                              <div className="text-gray-400 text-[9px] font-mono whitespace-nowrap">{t('monthlyFormula')}</div>
                             </div>
                           </div>
 
                           {/* Bottom Quick Specs & Action Bar */}
                           <div className="flex items-center justify-between border-t border-black/40 pt-2 text-xs gap-2">
-                            <span className="text-gray-400 text-[10px] font-mono truncate">
-                              {t('threshold')}<span className="text-blue-300 font-bold">{job.reqSkill}</span>
+                            <span className="text-gray-400 text-[10px] font-mono leading-snug min-w-0">
+                              {t('threshold')}<span className="text-blue-300 font-bold">{jt.reqSkill}</span>
                             </span>
 
                             <div className="flex items-center gap-1.5 flex-shrink-0" onClick={(e) => e.stopPropagation()}>
                               <button
                                 onClick={() => setSelectedJobDetail(job)}
-                                className="bg-[#181a24] hover:bg-[#2b2f42] text-gray-200 text-xs font-bold px-2 py-1 rounded-xl border border-black shadow-[0_2px_0_#000] active:translate-y-0.5 cursor-pointer flex items-center gap-1"
+                                className="bg-[#181a24] hover:bg-[#2b2f42] text-gray-200 text-xs font-bold px-2 py-1 rounded-xl border border-black shadow-[0_2px_0_#000] active:translate-y-0.5 cursor-pointer flex items-center gap-1 whitespace-nowrap shrink-0"
                               >
-                                <FileCheck size={12} />
+                                <FileCheck size={12} className="shrink-0" />
                                 <span>{t('jobDetail')}</span>
                               </button>
 
                               <button
                                 onClick={() => handleApply(job)}
                                 disabled={isCurrent}
-                                className={`px-3 py-1 rounded-xl border-2 border-black font-black text-xs shadow-[0_2px_0_#000] cursor-pointer active:translate-y-0.5 transition-all ${
+                                className={`px-3 py-1 rounded-xl border-2 border-black font-black text-xs shadow-[0_2px_0_#000] cursor-pointer active:translate-y-0.5 whitespace-nowrap shrink-0 transition-all ${
                                   isCurrent
                                     ? 'bg-gray-700 text-gray-400 border-black cursor-default shadow-none'
                                     : 'bg-blue-600 hover:bg-blue-500 text-white'
@@ -1294,7 +1415,7 @@ export const JobModal: React.FC<JobModalProps> = ({ onClose, coins, setCoins, ag
             {activeTab === 'resume' && (
               <div className="space-y-3.5 animate-in fade-in duration-200">
                 {/* Header Summary Banner */}
-                <div className="bg-[#232635] border-2 border-black rounded-2xl p-4 shadow-[0_3px_0_#000] flex items-center justify-between gap-3">
+                <div className="bg-[#232635] border-2 border-black rounded-2xl p-4 shadow-[0_3px_0_#000] flex flex-wrap items-center justify-between gap-3">
                   <div className="flex items-center gap-2.5">
                     <div className="w-10 h-10 rounded-xl bg-blue-500/20 border border-blue-500/40 flex items-center justify-center text-blue-400 flex-shrink-0">
                       <Briefcase size={20} />
@@ -1308,7 +1429,7 @@ export const JobModal: React.FC<JobModalProps> = ({ onClose, coins, setCoins, ag
                   {currentJob ? (
                     <span className="bg-emerald-500/20 text-emerald-300 border border-emerald-500/50 text-xs font-black px-3 py-1 rounded-full flex items-center gap-1.5">
                       <UserCheck size={14} />
-                      <span>{t('onDuty', { job: currentJob.title })}</span>
+                      <span>{t('onDuty', { job: jobText(currentJob).title })}</span>
                     </span>
                   ) : (
                     <span className="bg-gray-700 text-gray-300 text-xs font-bold px-3 py-1 rounded-full">
@@ -1322,6 +1443,7 @@ export const JobModal: React.FC<JobModalProps> = ({ onClose, coins, setCoins, ag
                   {historyJobs.length > 0 ? (
                     historyJobs.map((job) => {
                       const isCurrent = currentJobId === job.id;
+                      const jt = jobText(job);
                       return (
                         <div
                           key={job.id}
@@ -1340,7 +1462,7 @@ export const JobModal: React.FC<JobModalProps> = ({ onClose, coins, setCoins, ag
                               </div>
                               <div className="min-w-0">
                                 <div className="flex items-center gap-2 flex-wrap">
-                                  <h4 className="text-white font-black text-base truncate">{job.title}</h4>
+                                  <h4 className="text-white font-black text-base truncate">{jt.title}</h4>
                                   {isCurrent ? (
                                     <span className="bg-emerald-500/20 text-emerald-300 border border-emerald-500/50 font-black text-[10px] px-2 py-0.5 rounded-full flex items-center gap-1">
                                       <UserCheck size={11} />
@@ -1356,7 +1478,7 @@ export const JobModal: React.FC<JobModalProps> = ({ onClose, coins, setCoins, ag
                                   onClick={() => setSelectedCompanyDetail(getCompanyInfo(job.department))}
                                   className="text-blue-400 hover:text-blue-300 text-xs font-mono mt-0.5 hover:underline text-left block truncate"
                                 >
-                                  {t('department', { department: job.department })}
+                                  {t('department', { department: jt.department })}
                                 </button>
                               </div>
                             </div>
@@ -1370,27 +1492,27 @@ export const JobModal: React.FC<JobModalProps> = ({ onClose, coins, setCoins, ag
                           {/* Controls Footer */}
                           <div className="flex items-center justify-between gap-2 pt-0.5">
                             <div className="text-xs text-gray-400 font-mono">
-                              {t('skill')}<span className="text-gray-200">{job.reqSkill}</span>
+                              {t('skill')}<span className="text-gray-200">{jt.reqSkill}</span>
                             </div>
-                            <div className="flex items-center gap-2">
+                            <div className="flex items-center gap-2 shrink-0">
                               <button
                                 onClick={() => setSelectedJobDetail(job)}
-                                className="bg-[#181a24] hover:bg-[#1f2230] text-gray-200 border border-black/80 px-3 py-1.5 rounded-xl font-bold text-xs shadow-[0_2px_0_#000] cursor-pointer"
+                                className="bg-[#181a24] hover:bg-[#1f2230] text-gray-200 border border-black/80 px-3 py-1.5 rounded-xl font-bold text-xs shadow-[0_2px_0_#000] cursor-pointer whitespace-nowrap shrink-0"
                               >
                                 {t('detailButton')}
                               </button>
                               {isCurrent ? (
                                 <button
                                   onClick={handleResign}
-                                  className="bg-red-950/40 hover:bg-red-900/60 text-red-400 border border-red-500/50 px-3 py-1.5 rounded-xl font-bold text-xs shadow-[0_2px_0_#000] cursor-pointer flex items-center gap-1"
+                                  className="bg-red-950/40 hover:bg-red-900/60 text-red-400 border border-red-500/50 px-3 py-1.5 rounded-xl font-bold text-xs shadow-[0_2px_0_#000] cursor-pointer flex items-center gap-1 whitespace-nowrap shrink-0"
                                 >
-                                  <LogOut size={13} />
+                                  <LogOut size={13} className="shrink-0" />
                                   <span>{t('resign')}</span>
                                 </button>
                               ) : (
                                 <button
                                   onClick={() => handleApply(job)}
-                                  className="bg-blue-600 hover:bg-blue-500 text-white border border-black px-3 py-1.5 rounded-xl font-black text-xs shadow-[0_2px_0_#000] cursor-pointer"
+                                  className="bg-blue-600 hover:bg-blue-500 text-white border border-black px-3 py-1.5 rounded-xl font-black text-xs shadow-[0_2px_0_#000] cursor-pointer whitespace-nowrap shrink-0"
                                 >
                                   {t('rejoin')}
                                 </button>

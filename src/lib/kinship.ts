@@ -4,6 +4,7 @@
 
 import relationship from 'relationship.js';
 import type { Kin } from './family';
+import i18n from '../i18n';
 
 type Gender = '男' | '女';
 
@@ -103,4 +104,143 @@ export const kinOfChain = (chain: string): Kin => {
   if (level === 0) return 'cousin';
   if (level === -1) return 'nephew';
   return 'other';
+};
+
+const GEN_LEVEL_KEY: Record<number, string> = {
+  4: 'g4',
+  3: 'g3',
+  2: 'g2',
+  1: 'g1',
+  0: 'g0',
+  [-1]: 'g_1',
+  [-2]: 'g_2',
+  [-3]: 'g_3',
+  [-4]: 'g_4',
+};
+
+/** 辈分名称的当前语言显示（不改动内部 `generationLabel` 以兼容既有关系链与存档） */
+export const generationLabelLocalized = (levelOrLabel: number | string): string => {
+  const level = typeof levelOrLabel === 'number' ? levelOrLabel : levelOfLabel(levelOrLabel);
+  const key = GEN_LEVEL_KEY[level];
+  if (key) {
+    return i18n.t(`family:generations.${key}` as never, { defaultValue: generationLabel(level) }) as string;
+  }
+  if (level > 0) {
+    return i18n.t('family:generations.distant');
+  }
+  return i18n.t('family:generations.descendantN', { n: -level });
+};
+
+const RELATION_KEY_MAP: Record<string, string> = {
+  '你自己': 'self',
+  '父亲': 'father', '爸爸': 'father',
+  '母亲': 'mother', '妈妈': 'mother',
+  '继父': 'stepfather', '继母': 'stepmother',
+  '祖父': 'grandfather', '爷爷': 'grandfather',
+  '祖母': 'grandmother', '奶奶': 'grandmother',
+  '外公': 'maternalGrandfather', '外祖父': 'maternalGrandfather', '姥爷': 'maternalGrandfather',
+  '外婆': 'maternalGrandmother', '外祖母': 'maternalGrandmother', '姥姥': 'maternalGrandmother',
+  '曾祖父': 'greatGrandfather', '太爷爷': 'greatGrandfather', '曾外祖父': 'greatGrandfather',
+  '曾祖母': 'greatGrandmother', '太奶奶': 'greatGrandmother', '曾外祖母': 'greatGrandmother',
+  '高祖父': 'greatGreatGrandfather', '高祖母': 'greatGreatGrandmother',
+  '丈夫': 'husband', '老公': 'husband',
+  '妻子': 'wife', '老婆': 'wife',
+  '哥哥': 'olderBrother', '兄': 'olderBrother',
+  '弟弟': 'youngerBrother', '弟': 'youngerBrother',
+  '姐姐': 'olderSister', '姐': 'olderSister',
+  '妹妹': 'youngerSister', '妹': 'youngerSister',
+  '儿子': 'son', '女儿': 'daughter',
+  '养子': 'adoptedSon', '养女': 'adoptedDaughter',
+  '私生子': 'illegitimateSon', '私生女': 'illegitimateDaughter',
+  '孙子': 'grandson', '孙女': 'granddaughter',
+  '外孙': 'maternalGrandson', '外孙女': 'maternalGranddaughter',
+  '曾孙': 'greatGrandson', '曾孙女': 'greatGranddaughter',
+  '外曾孙': 'greatGrandson', '外曾孙女': 'greatGranddaughter',
+  '玄孙': 'greatGreatGrandson', '玄孙女': 'greatGreatGranddaughter',
+  '叔叔': 'uncle', '叔父': 'uncle', '小叔': 'uncle',
+  '伯父': 'elderUncle', '伯伯': 'elderUncle', '大伯': 'elderUncle',
+  '舅舅': 'maternalUncle', '舅父': 'maternalUncle', '大舅': 'maternalUncle', '小舅': 'maternalUncle',
+  '姑姑': 'aunt', '小姑': 'aunt', '大姑': 'aunt', '姑妈': 'aunt',
+  '姨妈': 'maternalAunt', '姨母': 'maternalAunt', '阿姨': 'maternalAunt', '小姨': 'maternalAunt', '大姨': 'maternalAunt',
+  '叔公': 'granduncle', '叔祖父': 'granduncle', '伯公': 'granduncle', '舅公': 'granduncle',
+  '姑婆': 'grandaunt', '姑祖母': 'grandaunt', '姨婆': 'grandaunt',
+  '堂兄': 'cousinOlderMale', '堂哥': 'cousinOlderMale',
+  '堂弟': 'cousinYoungerMale',
+  '堂姐': 'cousinOlderFemale', '堂妹': 'cousinYoungerFemale',
+  '表哥': 'maternalCousinOlderMale', '表兄': 'maternalCousinOlderMale',
+  '姑表哥': 'maternalCousinOlderMale', '姑表兄': 'maternalCousinOlderMale',
+  '舅表哥': 'maternalCousinOlderMale', '舅表兄': 'maternalCousinOlderMale',
+  '姨表哥': 'maternalCousinOlderMale', '姨表兄': 'maternalCousinOlderMale',
+  '表弟': 'maternalCousinYoungerMale', '姑表弟': 'maternalCousinYoungerMale',
+  '舅表弟': 'maternalCousinYoungerMale', '姨表弟': 'maternalCousinYoungerMale',
+  '表姐': 'maternalCousinOlderFemale', '姑表姐': 'maternalCousinOlderFemale',
+  '舅表姐': 'maternalCousinOlderFemale', '姨表姐': 'maternalCousinOlderFemale',
+  '表妹': 'maternalCousinYoungerFemale', '姑表妹': 'maternalCousinYoungerFemale',
+  '舅表妹': 'maternalCousinYoungerFemale', '姨表妹': 'maternalCousinYoungerFemale',
+  '侄子': 'nephew', '侄儿': 'nephew',
+  '侄女': 'niece',
+  '外甥': 'sisterSon', '外甥女': 'sisterDaughter',
+  '儿媳': 'daughterInLaw', '媳妇': 'daughterInLaw',
+  '女婿': 'sonInLaw',
+  '嫂子': 'sisterInLaw', '大嫂': 'sisterInLaw', '弟妹': 'sisterInLaw', '弟媳': 'sisterInLaw',
+  '姐夫': 'brotherInLaw', '妹夫': 'brotherInLaw',
+  '伯母': 'auntByMarriage', '婶婶': 'auntByMarriage', '婶母': 'auntByMarriage', '舅妈': 'auntByMarriage', '舅母': 'auntByMarriage',
+  '姑父': 'uncleByMarriage', '姑丈': 'uncleByMarriage', '姨父': 'uncleByMarriage', '姨丈': 'uncleByMarriage',
+  '亲属': 'relative',
+};
+
+/** 亲属称谓的当前语言显示：zh-CN 保持原样，zh-TW / en 转换为对应语言称谓 */
+export const relationLabel = (rawRelation: string): string => {
+  if (!rawRelation || i18n.resolvedLanguage === 'zh-CN') {
+    return rawRelation;
+  }
+  const direct = RELATION_KEY_MAP[rawRelation];
+  if (direct) {
+    return i18n.t(`family:relations.${direct}` as never, { defaultValue: rawRelation }) as string;
+  }
+  if (/^第 \d+ 代孙辈$/.test(rawRelation) || Object.values(GENERATION_LABEL).includes(rawRelation) || rawRelation === '远祖辈') {
+    return generationLabelLocalized(rawRelation);
+  }
+  const possMatch = rawRelation.match(/^(.+)的(.+)$/);
+  if (possMatch) {
+    return i18n.t('family:relations.possessive', { name: possMatch[1], relation: relationLabel(possMatch[2]) });
+  }
+  // 兜底匹配罕见的 relationship.js 复合称谓
+  if (rawRelation.includes('玄孙')) {
+    return i18n.t(rawRelation.includes('女') ? 'family:relations.greatGreatGranddaughter' : 'family:relations.greatGreatGrandson');
+  }
+  if (rawRelation.includes('曾孙')) {
+    return i18n.t(rawRelation.includes('女') ? 'family:relations.greatGranddaughter' : 'family:relations.greatGrandson');
+  }
+  if (rawRelation.includes('孙')) {
+    return i18n.t(rawRelation.includes('女') ? 'family:relations.granddaughter' : 'family:relations.grandson');
+  }
+  if (rawRelation.includes('高祖')) {
+    return i18n.t(rawRelation.includes('母') || rawRelation.includes('奶') ? 'family:relations.greatGreatGrandmother' : 'family:relations.greatGreatGrandfather');
+  }
+  if (rawRelation.includes('曾祖')) {
+    return i18n.t(rawRelation.includes('母') || rawRelation.includes('奶') ? 'family:relations.greatGrandmother' : 'family:relations.greatGrandfather');
+  }
+  if (/[堂表]/.test(rawRelation)) {
+    if (rawRelation.includes('兄') || rawRelation.includes('哥')) return i18n.t('family:relations.cousinOlderMale');
+    if (rawRelation.includes('弟')) return i18n.t('family:relations.cousinYoungerMale');
+    if (rawRelation.includes('姐')) return i18n.t('family:relations.cousinOlderFemale');
+    if (rawRelation.includes('妹')) return i18n.t('family:relations.cousinYoungerFemale');
+  }
+  if (rawRelation.includes('侄') || rawRelation.includes('甥')) {
+    return i18n.t(rawRelation.includes('女') ? 'family:relations.niece' : 'family:relations.nephew');
+  }
+  if (/[叔伯舅]/.test(rawRelation)) {
+    return i18n.t('family:relations.uncle');
+  }
+  if (/[姑姨婶]/.test(rawRelation)) {
+    return i18n.t('family:relations.aunt');
+  }
+  if (/[媳婿嫂夫]/.test(rawRelation)) {
+    return i18n.t('family:relations.inLaw');
+  }
+  if (/[祖公婆]/.test(rawRelation)) {
+    return i18n.t('family:relations.elderKin');
+  }
+  return i18n.t('family:relations.relative');
 };

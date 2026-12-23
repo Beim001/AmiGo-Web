@@ -5,7 +5,7 @@ import { clampReputation, CHARITY_UNIT, charityRemaining } from '../lib/reputati
 import { eventDef, resolveOption, optionBlocked } from '../lib/simEvents';
 import { heirloomById } from '../lib/heirlooms';
 import { addCase, appealCase, loadCases, saveCases, suitCase } from '../lib/court';
-import { JAIL_REPUTATION, savePrison, sentenceTo, isInPrison } from '../lib/prison';
+import { JAIL_REPUTATION, crimeLabel, savePrison, sentenceTo, isInPrison } from '../lib/prison';
 import { CHILD_JOB_KEY } from '../lib/lineage';
 import { addLifeLog } from '../lib/lifeLog';
 import { CURRENT_JOB_KEY } from '../components/JobModal';
@@ -44,8 +44,14 @@ export const usePlayerActions = ({
     changeReputation(JAIL_REPUTATION);
     // 服刑期间可以到法院上诉（第 67.6 题）
     saveCases(addCase(loadCases(), appealCase(crime, gameYear, gameMonth)));
-    addLifeLog('大事', `因${crime}入狱`, `被判入狱 ${months} 个月，丢掉了工作，声望 ${JAIL_REPUTATION}。可以到法院上诉。`);
-    return t('jailed', { crime, months });
+    addLifeLog(
+      '大事',
+      `因${crime}入狱`,
+      `被判入狱 ${months} 个月，丢掉了工作，声望 ${JAIL_REPUTATION}。可以到法院上诉。`,
+      undefined,
+      { key: 'jailed', params: { crime, months, rep: JAIL_REPUTATION } },
+    );
+    return t('jailed', { crime: crimeLabel(crime), months });
   };
 
   /** 慈善捐款：每 10,000 ₽ 声望 +1，每个游戏月最多 +5 */
@@ -57,7 +63,12 @@ export const usePlayerActions = ({
     setCoins((c) => c - amount);
     changeReputation(gain);
     setCharity({ month: monthKey, gained: (charity?.month === monthKey ? charity.gained : 0) + gain });
-    if (amount >= 100000) addLifeLog('大事', '慷慨解囊', `向慈善会捐款 ${amount.toLocaleString()} ${CURRENCY.symbol}。`);
+    if (amount >= 100000) {
+      addLifeLog('大事', '慷慨解囊', `向慈善会捐款 ${amount.toLocaleString()} ${CURRENCY.symbol}。`, undefined, {
+        key: 'charityDonated',
+        params: { amount: amount.toLocaleString(), symbol: CURRENCY.symbol },
+      });
+    }
     return gain > 0 ? t('donate.thanks', { gain }) : t('donate.capped');
   };
 
@@ -78,7 +89,9 @@ export const usePlayerActions = ({
     setHealth(newHealth);
     setSimScore((n) => n + result.score);
     setSimEvents((prev) => prev.filter((e) => e.uid !== uid));
-    addLifeLog('大事', def.headline, `${option.label}：${result.text}`);
+    addLifeLog('大事', def.headline, `${option.label}：${result.text}`, undefined, {
+      simEvent: { id: def.id, optionIndex, succeeded: result.succeeded, jailed: Boolean(result.jail), symbol: CURRENCY.symbol },
+    });
     if (result.jail) showToast(jailPlayer(result.jail.crime, result.jail.months));
     // 受害或挨打后可到法院起诉（第 67.6 题）
     if (result.lawsuit) saveCases(addCase(loadCases(), suitCase(result.lawsuit, gameYear, gameMonth, inst.uid)));
@@ -86,10 +99,15 @@ export const usePlayerActions = ({
       const h = heirloomById(result.heirloom);
       const SOURCE: Record<string, string> = { army: '参军', rescue: '见义勇为', antique: '旧货摊' };
       setFamily((prev) => addHeirloom(prev, { id: result.heirloom!, source: SOURCE[def.id] ?? def.title, year: gameYear, month: gameMonth, keeper: '当家人' }));
-      if (h) addLifeLog('大事', `获得传家宝：${h.name}`, h.desc);
+      if (h) {
+        addLifeLog('大事', `获得传家宝：${h.name}`, h.desc, undefined, {
+          key: 'heirloomGained',
+          params: { heirloomId: h.id, name: h.name, desc: h.desc },
+        });
+      }
     }
     if (isRegistered && newHealth <= 0) {
-      addLifeLog('大事', '辞世', `${playerName} 离开了人世，享年 ${currentAge} 岁。`);
+      addLifeLog('大事', '辞世', `${playerName} 离开了人世，享年 ${currentAge} 岁。`, undefined, { key: 'died', params: { name: playerName, age: currentAge } });
       setShowSuccession(true);
     }
     return result;

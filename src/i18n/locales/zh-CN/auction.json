@@ -18,5 +18,11 @@
   "bid": "出价",
   "pass": "放弃",
   "won": "🎉 以 {{paid}} {{symbol}} 拍得，已收入家族传家宝",
-  "lost": "已结束：被其他竞买人以 {{price}} {{symbol}} 拍走"
+  "lost": "已结束：被其他竞买人以 {{price}} {{symbol}} 拍走",
+  "errors": {
+    "closed": "这件拍品已经结束竞拍",
+    "alreadyLeading": "你已经是最高出价者",
+    "tooLow": "出价不能低于 {{min}} {{symbol}}",
+    "belowStart": "出价不能低于起拍价 {{start}} {{symbol}}"
+  }
 }

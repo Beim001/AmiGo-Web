@@ -2,13 +2,14 @@ import React from 'react';
 import { ChevronLeft, Shirt, Crown, Gift } from 'lucide-react';
 import { CurrencyIcon } from './CurrencyIcon';
 import { CharacterAvatar } from './CharacterAvatar';
-import { CLOTHING } from '../data/clothing';
-import { Appearance, BARBER_PARTS, BARBER_COST, APPEARANCE_PARTS } from '../lib/appearance';
-import { GiftInventory, GIFT_QUALITY_STYLE, addGifts } from '../lib/gifts';
-import { drawGacha, hitLimitedPity, GACHA_PITY_KEY, INITIAL_PITY, PITY_RARE, PITY_LIMITED, RARITY_LABEL, PityState, Rarity } from '../lib/gacha';
+import { CLOTHING, clothingById, clothingText } from '../data/clothing';
+import { Appearance, BARBER_PARTS, BARBER_COST, APPEARANCE_PARTS, appearanceOptionLabel, appearancePartLabel } from '../lib/appearance';
+import { GiftInventory, GIFT_QUALITY_STYLE, addGifts, giftQualityLabel, giftText } from '../lib/gifts';
+import { drawGacha, hitLimitedPity, GACHA_PITY_KEY, INITIAL_PITY, PITY_RARE, PITY_LIMITED, rarityLabel, PityState, Rarity } from '../lib/gacha';
 import { unlockAchievement } from '../lib/achievements';
 import { loadStored, saveStored } from '../lib/storage';
 import { CURRENCY } from '../data/seasons';
+import { currencyName } from '../i18n';
 import { playSfx } from '../lib/audio';
 import { couponPrice, loadCouponLeft, saveCouponLeft } from '../lib/clothingCoupon';
 import { Trans, useTranslation } from 'react-i18next';
@@ -84,7 +85,27 @@ const ChestAnimation = ({ isDrawing, result, onComplete, onDrawAgain, drawCost, 
              <div className="text-yellow-300 font-black text-4xl mb-8 tracking-wider drop-shadow-[0_4px_0_#000] z-10">{t('rewards')}</div>
 
              <div className={`grid ${result.length > 1 ? 'grid-cols-5 gap-3' : 'grid-cols-1 gap-6'} w-full z-10`}>
-                {result.map((item: any, idx: number) => (
+                {result.map((item: any, idx: number) => {
+                  const displayName = (() => {
+                    if (item.type === 'clothing') {
+                      const c = clothingById(item.id);
+                      return c ? clothingText(c).name : item.name;
+                    }
+                    if (item.type === 'gift') {
+                      return giftText(item.id).name;
+                    }
+                    if (item.type === 'coin') {
+                      const dupMatch = typeof item.name === 'string' ? item.name.match(/^重复「(.+)」返还/) : null;
+                      if (dupMatch) {
+                        const matchedClothing = CLOTHING.find((c) => c.name === dupMatch[1]);
+                        const localizedClothing = matchedClothing ? clothingText(matchedClothing).name : dupMatch[1];
+                        return t('gachaDuplicate', { name: localizedClothing, refund: item.amount.toLocaleString(), currency: currencyName(CURRENCY) });
+                      }
+                      return `${item.amount.toLocaleString()} ${currencyName(CURRENCY)}`;
+                    }
+                    return item.name;
+                  })();
+                  return (
                   <div key={idx} className="flex flex-col items-center animate-in slide-in-from-bottom-8 fade-in" style={{ animationDelay: `${idx * 100}ms`, animationFillMode: 'both' }}>
                      <div className={`${result.length > 1 ? 'w-14 h-14 border-2' : 'w-24 h-24 border-4'} bg-gradient-to-b from-yellow-100 to-yellow-400 rounded-xl flex items-center justify-center border-white shadow-[0_0_15px_#fde047] relative overflow-hidden`}>
                         {item.type === 'coin' ? (
@@ -97,23 +118,23 @@ const ChestAnimation = ({ isDrawing, result, onComplete, onDrawAgain, drawCost, 
                         {item.type !== 'coin' && <div className="absolute -top-1 -right-1 text-xs">✨</div>}
                      {item.type === 'gift' && (
                        <div className={`absolute bottom-0 inset-x-0 text-center font-black ${result.length > 1 ? 'text-[7px]' : 'text-[10px]'} ${GIFT_QUALITY_STYLE[item.quality as keyof typeof GIFT_QUALITY_STYLE]}`}>
-                         {t('giftQuality', { quality: item.quality })}
+                         {t('giftQuality', { quality: giftQualityLabel(item.quality) })}
                        </div>
                      )}
                      {item.rarity && (
                        <div className={`absolute bottom-0 inset-x-0 text-center font-black ${result.length > 1 ? 'text-[7px]' : 'text-[10px]'} ${RARITY_STYLE[item.rarity as Rarity].badge}`}>
-                         {RARITY_LABEL[item.rarity as Rarity]}{item.isPity ? t('pity') : ''}
+                         {rarityLabel(item.rarity as Rarity)}{item.isPity ? t('pity') : ''}
                        </div>
                      )}
                      </div>
                      {result.length === 1 && (
                        <div className="text-white font-bold text-lg mt-3 text-center bg-black/50 px-3 py-1 rounded-full border border-gray-600">
-                         {item.name}
+                         {displayName}
                        </div>
                      )}
                      {result.length > 1 && item.type !== 'coin' && (
                        <div className={`text-white font-bold text-[9px] mt-1 text-center ${item.type === 'gift' ? 'bg-rose-600/80' : 'bg-purple-600/80'} px-1 py-0.5 rounded shadow-sm whitespace-nowrap overflow-hidden text-ellipsis max-w-full`}>
-                         {item.name}
+                         {displayName}
                        </div>
                      )}
                      {result.length > 1 && item.type === 'coin' && (
@@ -122,7 +143,8 @@ const ChestAnimation = ({ isDrawing, result, onComplete, onDrawAgain, drawCost, 
                        </div>
                      )}
                   </div>
-                ))}
+                  );
+                })}
              </div>
 
              {(() => {
@@ -319,7 +341,7 @@ export const ShopModal = ({
                <div className="flex-1 pt-1 z-10">
                  <h3 className="text-white text-3xl font-black drop-shadow-[0_2px_0_#000] leading-none mb-2 text-right tracking-wider">{t('gacha')}</h3>
                  <p className="text-white text-[10px] text-right font-extrabold drop-shadow-[0_1px_0_#000] leading-tight mt-1">
-                   <Trans t={t} i18nKey="gachaDesc" values={{ currency: CURRENCY.name }} components={{ gift: <span className="text-rose-200" />, br: <br />, adv: <span className="text-blue-300" />, rare: <span className="text-purple-300" />, limited: <span className="text-orange-300" /> }} />
+                   <Trans t={t} i18nKey="gachaDesc" values={{ currency: currencyName(CURRENCY) }} components={{ gift: <span className="text-rose-200" />, br: <br />, adv: <span className="text-blue-300" />, rare: <span className="text-purple-300" />, limited: <span className="text-orange-300" /> }} />
                  </p>
                  <div className="flex flex-col items-end mt-2 gap-1.5">
                    <div className="bg-[#c85ce6] border-2 border-[#9438ad] text-white text-[10px] px-3 py-0.5 rounded-full font-bold shadow-sm">
@@ -388,17 +410,19 @@ export const ShopModal = ({
                 }
               };
 
+              const ct = clothingText(item);
+
               return (
                 <div key={item.id} className={`${item.bg} border-2 border-black rounded-xl p-2 flex flex-col items-center shadow-[0_4px_0_#000] h-36`}>
-                  <span className="text-[#1f5c2b] text-[10px] font-black whitespace-nowrap mb-0.5 flex items-center gap-1">
-                    <span className={`${RARITY_STYLE[item.rarity].badge} text-[8px] px-1 rounded border border-black leading-tight`}>{RARITY_LABEL[item.rarity]}</span>
-                    {item.name}
+                  <span className="text-[#1f5c2b] text-[10px] font-black whitespace-nowrap mb-0.5 flex items-center gap-1 max-w-full overflow-hidden">
+                    <span className={`${RARITY_STYLE[item.rarity].badge} text-[8px] px-1 rounded border border-black leading-tight shrink-0`}>{rarityLabel(item.rarity)}</span>
+                    <span className="truncate">{ct.name}</span>
                   </span>
                   <div className="w-14 h-14 bg-[#5eb46d] rounded-lg border-2 border-black my-1 flex justify-center items-center relative overflow-hidden shrink-0">
                      <div className={`absolute inset-0 ${item.iconBg}`}></div>
                      {item.icon}
                   </div>
-                  <span className="text-black text-[10px] font-bold mb-1">{item.effect}</span>
+                  <span className="text-black text-[10px] font-bold mb-1 text-center truncate w-full">{ct.effect}</span>
                   <button
                     onClick={handleAction}
                     className={`w-full mt-auto bg-gradient-to-b ${isEquipped ? 'from-[#a1a1aa] to-[#71717a] text-white' : 'from-[#ffe56c] to-[#f5b822] text-black'} border-2 border-black font-black text-[11px] py-1 rounded-lg shadow-[0_2px_0_#000] active:translate-y-1 active:shadow-none flex justify-center items-center`}
@@ -429,14 +453,14 @@ export const ShopModal = ({
                 <div className="flex-1 space-y-1.5">
                   {APPEARANCE_PARTS.filter((p) => BARBER_PARTS.includes(p.key) && (p.key !== 'beard' || playerGender === '男')).map((p) => (
                     <div key={p.key} className="flex items-center gap-1 text-xs font-black text-white">
-                      <span className="w-8 text-gray-400">{p.label}</span>
+                      <span className="w-12 text-gray-400 truncate">{appearancePartLabel(p.key)}</span>
                       <button
                         onClick={() => setBarberDraft((d) => (d ? { ...d, [p.key]: (d[p.key] - 1 + p.options.length) % p.options.length } : d))}
                         className="px-2 bg-[#21232e] rounded border border-black cursor-pointer"
                       >
                         ◀
                       </button>
-                      <span className="flex-1 text-center">{p.options[barberDraft[p.key]]}</span>
+                      <span className="flex-1 text-center">{appearanceOptionLabel(p.key, barberDraft[p.key])}</span>
                       <button
                         onClick={() => setBarberDraft((d) => (d ? { ...d, [p.key]: (d[p.key] + 1) % p.options.length } : d))}
                         className="px-2 bg-[#21232e] rounded border border-black cursor-pointer"

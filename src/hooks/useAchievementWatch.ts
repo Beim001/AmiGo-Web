@@ -1,7 +1,7 @@
 import React from 'react';
-import { useTranslation } from 'react-i18next';
 import type { Game } from './useGameState';
-import { unlockAchievement, ACHIEVEMENTS, earnsNeet, ACHIEVEMENT_EVENT } from '../lib/achievements';
+import { unlockAchievement, ACHIEVEMENTS, achievementText, earnsNeet, ACHIEVEMENT_EVENT } from '../lib/achievements';
+import i18n from '../i18n';
 import { LAST_WORK_MONTH_KEY } from '../lib/monthly';
 import { loadStored } from '../lib/storage';
 import { CLOTHING } from '../data/clothing';
@@ -23,7 +23,6 @@ export const useAchievementWatch = ({
   showToast: (msg: string) => void;
   autoPlayCreditsIfComplete: () => void;
 }) => {
-  const { t } = useTranslation('app');
   const { isRegistered, coins, health, gameYear, gameMonth, ownedClothes, bankDeposit, family, simScore } = game.state;
 
   // 成就「啃老族」：去世时年满 NEET_MIN_AGE 岁，且这一世从没领过月薪或童工收入
@@ -43,7 +42,8 @@ export const useAchievementWatch = ({
       const def = ACHIEVEMENTS.find((a) => a.id === (e as CustomEvent).detail);
       if (def) {
         playSfx('achievement');
-        showToast(t('toast.achievement', { title: def.title, desc: def.desc }));
+        const { title, desc } = achievementText(def);
+        showToast(i18n.t('app:toast.achievement', { title, desc }));
       }
       autoPlayCreditsIfComplete();
     };

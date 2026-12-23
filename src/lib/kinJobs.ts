@@ -6,6 +6,9 @@ import { FamilyMemberView, FamilyState, KinJob, SPOUSE_MEMBER_ID, getOrigin, kin
 import { classById } from './lineage';
 import { PARENT_INCOME, parentIncome } from './allowance';
 import { currentRateEvent } from './bank';
+import { relationLabel } from './kinship';
+import { kinOccupationLabel } from './familyDisplay';
+import i18n from '../i18n';
 
 export const KIN_WORK_AGE = 18;
 export const KIN_RETIRE_AGE = 60;
@@ -51,7 +54,7 @@ export const monthlyKinJobs = (
   for (const m of members) {
     if (m.isPlayer || m.status === '已故' || m.age < KIN_WORK_AGE) continue;
     const prev = kinJobOf(state, m.id, m.name);
-    const who = `${m.relation} ${m.name}`;
+    const who = `${relationLabel(m.relation)} ${m.name}`;
     let next: KinJob;
     let note: string | null = null;
     if (!prev) {
@@ -62,21 +65,23 @@ export const monthlyKinJobs = (
       next = prev;
     } else if (m.age >= KIN_RETIRE_AGE) {
       next = { ...prev, status: 'retired' };
-      note = `${who} 退休了`;
+      note = i18n.t('family:kinJobNotes.retired', { who });
     } else if (prev.status === 'employed') {
       const r = rng();
       if (r < layoff) {
         next = { ...prev, status: 'unemployed' };
-        note = wave ? `📉 失业潮：${who} 丢了「${prev.title}」的工作` : `${who} 失业了`;
+        note = wave
+          ? i18n.t('family:kinJobNotes.waveLayoff', { who, job: kinOccupationLabel(prev.title) })
+          : i18n.t('family:kinJobNotes.layoff', { who });
       } else if (r < layoff + KIN_JOB_CHANGE_CHANCE) {
         next = employed(m.name, pickJob(classId, rng, prev.title), classId);
-        note = `${who} 改行做了${next.title}`;
+        note = i18n.t('family:kinJobNotes.changed', { who, job: kinOccupationLabel(next.title) });
       } else {
         next = prev;
       }
     } else if (rng() < rehire) {
       next = employed(m.name, pickJob(classId, rng), classId);
-      note = `${who} 重新找到工作：${next.title}`;
+      note = i18n.t('family:kinJobNotes.rehired', { who, job: kinOccupationLabel(next.title) });
     } else {
       next = prev;
     }

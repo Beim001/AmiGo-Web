@@ -1,4 +1,5 @@
 import { CURRENCY } from '../data/seasons';
+import i18n from '../i18n';
 // 成就（undefined.md 第 26 题）：完成时间记录现实时间；跨人生保留（重置人生不清除）
 
 export const ACHIEVEMENTS_KEY = 'amigo_achievements';
@@ -47,6 +48,16 @@ export const ACHIEVEMENTS: AchievementDef[] = [
   { id: 'beggar_king', title: '丐帮帮主', desc: '连续 4 个季度领取教会救济，期间没有工作，只靠救济活过一年', icon: 'soup' },
   { id: 'neet', title: '啃老族', desc: `活到 ${NEET_MIN_AGE} 岁以上去世，一辈子没领过月薪或童工收入`, icon: 'sofa' },
 ];
+
+/** 返回当前语言下的成就标题与描述 */
+export const achievementText = (ach: AchievementDef): { title: string; desc: string } => {
+  const translate = i18n.t.bind(i18n) as unknown as (key: string, opts?: Record<string, unknown>) => string;
+  const params = { symbol: CURRENCY.symbol, minAge: NEET_MIN_AGE };
+  return {
+    title: translate(`profile:achievement.items.${ach.id}.title`, { ...params, defaultValue: ach.title }),
+    desc: translate(`profile:achievement.items.${ach.id}.desc`, { ...params, defaultValue: ach.desc }),
+  };
+};
 
 /** 成就 id → 解锁时的现实时间（毫秒） */
 export type AchievementRecord = Record<string, number>;

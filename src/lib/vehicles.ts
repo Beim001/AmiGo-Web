@@ -9,8 +9,10 @@
 // - 马场：家族产业，每月繁育、卖马分红，战乱年份军马需求大；偶有马瘟，当月没有收入还要付兽医费。
 // - 职业：车夫需要马车执照；马夫、驯马师不需要。
 
+import i18n from '../i18n';
 import { loadStored, saveStored } from './storage';
 import { currentRateEvent } from './bank';
+import type { LifeLogI18n } from './lifeLog';
 
 export type LicenseId = 'carriage' | 'car';
 export type VehicleId = 'draft_horses' | 'riding_horse' | 'thoroughbred' | 'carriage' | 'car' | 'yacht' | 'tank' | 'helicopter' | 'ranch';
@@ -54,6 +56,24 @@ export const VEHICLES: VehicleDef[] = [
 ];
 
 export const VEHICLE_KIND_LABEL: Record<VehicleKind, string> = { horse: '马匹', vehicle: '车辆', special: '游艇与特种', estate: '产业' };
+
+/** 返回当前语言下的执照名称 */
+export const licenseName = (def: Pick<LicenseDef, 'id' | 'name'>): string => {
+  const translate = i18n.t.bind(i18n) as unknown as (key: string, opts?: Record<string, unknown>) => string;
+  return translate(`license:licenses.${def.id}`, { defaultValue: def.name });
+};
+
+/** 返回当前语言下的车马分类标签 */
+export const vehicleKindLabel = (kind: VehicleKind): string => i18n.t(`license:kinds.${kind}`);
+
+/** 返回当前语言下的车马或产业名称与描述 */
+export const vehicleText = (def: Pick<VehicleDef, 'id' | 'name' | 'desc'>): { name: string; desc: string } => {
+  const translate = i18n.t.bind(i18n) as unknown as (key: string, opts?: Record<string, unknown>) => string;
+  return {
+    name: translate(`license:vehicles.${def.id}.name`, { defaultValue: def.name }),
+    desc: translate(`license:vehicles.${def.id}.desc`, { defaultValue: def.desc }),
+  };
+};
 
 export const LICENSE_MIN_AGE = 16;
 /** 每月保养费占价格的比例（马场的经营开支已计入分红，不另收） */
@@ -137,29 +157,57 @@ export interface GarageContext {
 
 /** 不能考这本执照的原因；可以考时返回 null */
 export const licenseBlocked = (def: LicenseDef, ctx: GarageContext): string | null => {
-  if (!ctx.isRegistered) return '请先完成出生登记';
-  if (ctx.licenses.includes(def.id)) return `已持有${def.name}`;
-  if (ctx.year < def.fromYear) return `${def.fromYear} 年后才开设${def.name}考试`;
-  if (ctx.age < LICENSE_MIN_AGE) return `年满 ${LICENSE_MIN_AGE} 岁才能报考（当前 ${ctx.age} 岁）`;
-  if (ctx.coins < def.fee) return `考试费不足：需要 ${def.fee.toLocaleString()}`;
+  const name = licenseName(def);
+  if (!ctx.isRegistered) {
+    return i18n.t('license:blocked.notRegistered');
+  }
+  if (ctx.licenses.includes(def.id)) {
+    return i18n.t('license:blocked.alreadyLicensed', { name });
+  }
+  if (ctx.year < def.fromYear) {
+    return i18n.t('license:blocked.licenseYear', { year: def.fromYear, name });
+  }
+  if (ctx.age < LICENSE_MIN_AGE) {
+    return i18n.t('license:blocked.licenseAge', { min: LICENSE_MIN_AGE, age: ctx.age });
+  }
+  if (ctx.coins < def.fee) {
+    return i18n.t('license:blocked.examFeeShort', { fee: def.fee.toLocaleString() });
+  }
   return null;
 };
 
 /** 不能买的原因；可以买时返回 null */
 export const purchaseBlocked = (def: VehicleDef, ctx: GarageContext): string | null => {
-  if (!ctx.isRegistered) return '请先完成出生登记';
-  if (ctx.vehicles.includes(def.id)) return `家里已有${def.name}`;
-  if (ctx.year < def.fromYear) return `${def.fromYear} 年后才有${def.name}出售`;
-  if (ctx.coins < def.price) return `现金不足：需要 ${def.price.toLocaleString()}`;
+  const name = vehicleText(def).name;
+  if (!ctx.isRegistered) {
+    return i18n.t('license:blocked.notRegistered');
+  }
+  if (ctx.vehicles.includes(def.id)) {
+    return i18n.t('license:blocked.alreadyOwned', { name });
+  }
+  if (ctx.year < def.fromYear) {
+    return i18n.t('license:blocked.vehicleYear', { year: def.fromYear, name });
+  }
+  if (ctx.coins < def.price) {
+    return i18n.t('license:blocked.cashShort', { price: def.price.toLocaleString() });
+  }
   return null;
 };
 
 /** 不能买奴隶的原因；可以买时返回 null */
 export const slaveBlocked = (ctx: { isRegistered: boolean; year: number; coins: number; coachman: Coachman | null }): string | null => {
-  if (!ctx.isRegistered) return '请先完成出生登记';
-  if (ctx.coachman) return '家里已经有车夫';
-  if (ctx.year >= SLAVE_TRADE_ENDS) return '帝国灭亡后奴隶买卖已被废除';
-  if (ctx.coins < SLAVE_PRICE) return `现金不足：需要 ${SLAVE_PRICE.toLocaleString()}`;
+  if (!ctx.isRegistered) {
+    return i18n.t('license:blocked.notRegistered');
+  }
+  if (ctx.coachman) {
+    return i18n.t('license:blocked.hasCoachman');
+  }
+  if (ctx.year >= SLAVE_TRADE_ENDS) {
+    return i18n.t('license:blocked.slaveAbolished');
+  }
+  if (ctx.coins < SLAVE_PRICE) {
+    return i18n.t('license:blocked.cashShort', { price: SLAVE_PRICE.toLocaleString() });
+  }
   return null;
 };
 
@@ -208,14 +256,14 @@ export interface GarageSettlement {
   /** 结算后的车夫；与输入相同时为同一对象 */
   coachman: Coachman | null;
   notes: string[];
-  /** [标题, 描述] 写入人生日志 */
-  logs: Array<[string, string]>;
+  /** [标题, 描述, 可选多语言键] 写入人生日志 */
+  logs: Array<[string, string, LifeLogI18n?]>;
 }
 
 export const settleGarage = (input: GarageMonthInput, rng: () => number = Math.random): GarageSettlement => {
   const { vehicles, licenses, year } = input;
   const notes: string[] = [];
-  const logs: Array<[string, string]> = [];
+  const logs: Array<[string, string, LifeLogI18n?]> = [];
   const event = currentRateEvent(year);
 
   // 马场：先结算分红（马瘟当月没有收入，还要付兽医费）
@@ -225,12 +273,20 @@ export const settleGarage = (input: GarageMonthInput, rng: () => number = Math.r
   if (ranch) {
     if (rng() < RANCH_PLAGUE_CHANCE) {
       vetFee = RANCH_VET_FEE;
-      notes.push('🐴 马场闹马瘟，本月没有收成');
-      logs.push(['马场闹马瘟', `马匹染病，本月卖不出马，还要付兽医费 ${RANCH_VET_FEE.toLocaleString()}。`]);
+      notes.push(i18n.t('game:monthNotes.ranchPlague'));
+      logs.push([
+        '马场闹马瘟',
+        `马匹染病，本月卖不出马，还要付兽医费 ${RANCH_VET_FEE.toLocaleString()}。`,
+        { key: 'ranchPlague', params: { fee: RANCH_VET_FEE.toLocaleString() } },
+      ]);
     } else {
       const rate = RANCH_RETURN_MIN + rng() * (RANCH_RETURN_MAX - RANCH_RETURN_MIN);
       ranchIncome = Math.round(ranch.price * rate * (event ? RANCH_EVENT_MULTIPLIER : 1));
-      notes.push(`马场 +${ranchIncome.toLocaleString()}${event ? '（军马抢手）' : ''}`);
+      notes.push(
+        event
+          ? i18n.t('game:monthNotes.ranchIncomeWar', { amount: ranchIncome.toLocaleString() })
+          : i18n.t('game:monthNotes.ranchIncome', { amount: ranchIncome.toLocaleString() }),
+      );
     }
   }
 
@@ -241,23 +297,35 @@ export const settleGarage = (input: GarageMonthInput, rng: () => number = Math.r
   if (upkeep > 0) {
     if (input.cash + ranchIncome >= upkeep) {
       paid = upkeep;
-      notes.push(`车马开销 -${upkeep.toLocaleString()}`);
+      notes.push(i18n.t('game:monthNotes.vehicleUpkeep', { amount: upkeep.toLocaleString() }));
     } else {
       unpaid = true;
-      notes.push('⚠️ 养不起车马，本月只能步行');
+      notes.push(i18n.t('game:monthNotes.vehicleUnpaid'));
     }
   }
 
   // 车夫：欠薪的雇工辞工；买来的车夫可能逃跑
   if (coachman?.kind === 'hired' && unpaid) {
-    notes.push(`⚠️ 车夫${coachman.name}因欠薪辞工`);
-    logs.push([`车夫${coachman.name}辞工`, '付不起工钱，雇来的车夫辞工离开。']);
+    notes.push(i18n.t('game:monthNotes.coachmanQuit', { name: coachman.name }));
+    logs.push([
+      `车夫${coachman.name}辞工`,
+      '付不起工钱，雇来的车夫辞工离开。',
+      { key: 'coachmanQuit', params: { name: coachman.name } },
+    ]);
     coachman = null;
   } else if (coachman?.kind === 'slave') {
     const chance = unpaid ? SLAVE_ESCAPE_CHANCE_UNFED : event ? SLAVE_ESCAPE_CHANCE_EVENT : SLAVE_ESCAPE_CHANCE;
     if (rng() < chance) {
-      notes.push(`⚠️ 车夫${coachman.name}逃跑了`);
-      logs.push([`车夫${coachman.name}逃跑`, unpaid ? '断了口粮，买来的车夫趁夜逃走。' : event ? `趁${event.title}的动乱，买来的车夫逃走了。` : '买来的车夫趁夜逃走了。']);
+      notes.push(i18n.t('game:monthNotes.coachmanEscaped', { name: coachman.name }));
+      logs.push([
+        `车夫${coachman.name}逃跑`,
+        unpaid ? '断了口粮，买来的车夫趁夜逃走。' : event ? `趁${event.title}的动乱，买来的车夫逃走了。` : '买来的车夫趁夜逃走了。',
+        unpaid
+          ? { key: 'coachmanEscapedStarved', params: { name: coachman.name } }
+          : event
+            ? { key: 'coachmanEscapedUnrest', params: { name: coachman.name, event: event.title, rateEventYear: event.fromYear } }
+            : { key: 'coachmanEscaped', params: { name: coachman.name } },
+      ]);
       coachman = null;
     }
   }

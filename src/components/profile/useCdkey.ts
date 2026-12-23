@@ -3,7 +3,7 @@ import type React from 'react';
 import { TEST_CODE, isBetaVersion } from '../../lib/testCode';
 import { loadStored, saveStored } from '../../lib/storage';
 import { CURRENCY } from '../../data/seasons';
-import i18n from '../../i18n';
+import i18n, { currencyName } from '../../i18n';
 import { CLOTHING_COUPON_CODE, CLOTHING_COUPON_USES, loadCouponLeft, saveCouponLeft } from '../../lib/clothingCoupon';
 
 // 礼包码兑换：已兑换列表持久化；测试兑换码只在测试版本可用，可无限次兑换（第 57 题）
@@ -51,7 +51,7 @@ export const useCdkey = ({ setCoins, showToast, onRedeemTestCode }: {
     } else if (code === 'VALENTINE' || code === '2026' || code === '666666' || code === 'GIFT2026') {
       setCoins(prev => prev + 50000);
       markRedeemed(code);
-      showToast(i18n.t('profile:cdkeyToast.coins', { currency: CURRENCY.name }));
+      showToast(i18n.t('profile:cdkeyToast.coins', { currency: currencyName(CURRENCY) }));
     } else {
       showToast(i18n.t('profile:cdkeyToast.invalid'));
     }

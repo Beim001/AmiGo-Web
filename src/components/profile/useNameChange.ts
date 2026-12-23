@@ -288,7 +288,10 @@ export const useNameChange = ({ playerName, setPlayerName, setBilibiliAvatar, se
     setPlayerName(trimmed);
     setIsEditingName(false);
     const remaining = 2 - updatedTimestamps.length;
-    addLifeLog('成长', '改名', `改名为「${trimmed}」。`);
+    addLifeLog('成长', '改名', `改名为「${trimmed}」。`, undefined, {
+      key: 'renamed',
+      params: { name: trimmed },
+    });
     showToast(i18n.t('profile:nameChange.renamed', { name: trimmed, remaining }));
   };
 

@@ -12,9 +12,11 @@ import {
   ReliefRecord,
   applyRelief,
   earnsBeggarKing,
+  futureWelfareText,
   nextReliefRecord,
   parseReliefRecord,
   reliefBlocked,
+  reliefText,
 } from '../lib/welfare';
 import { loadStored, saveStored } from '../lib/storage';
 import { addLifeLog } from '../lib/lifeLog';
@@ -61,8 +63,17 @@ export const WelfareModal: React.FC<WelfareModalProps> = ({ onClose, coins, setC
     saveStored(RELIEF_KEY, next);
     if (earnsBeggarKing(next, loadStored<number | null>(LAST_WORK_MONTH_KEY, null))) unlockAchievement('beggar_king');
     const gain = r.coins ? `+${r.coins.toLocaleString()} ${CURRENCY.symbol}` : `健康 +${r.health - health}`;
-    addLifeLog('财富', `领取${relief.name}`, `家境困难，领到${relief.name}（${gain}）。`);
-    showToast(t('toast.received', { name: relief.name, gain: r.coins ? `+${r.coins.toLocaleString()} ${CURRENCY.symbol}` : t('healthGain', { amount: r.health - health }) }));
+    const rt = reliefText(relief);
+    addLifeLog(
+      '财富',
+      `领取${relief.name}`,
+      `家境困难，领到${relief.name}（${gain}）。`,
+      undefined,
+      r.coins
+        ? { key: 'welfareCash', params: { reliefId: relief.id, name: relief.name, amount: r.coins.toLocaleString(), symbol: CURRENCY.symbol } }
+        : { key: 'welfareHealth', params: { reliefId: relief.id, name: relief.name, amount: r.health - health } },
+    );
+    showToast(t('toast.received', { name: rt.name, gain: r.coins ? `+${r.coins.toLocaleString()} ${CURRENCY.symbol}` : t('healthGain', { amount: r.health - health }) }));
   };
 
   return (
@@ -105,11 +116,13 @@ export const WelfareModal: React.FC<WelfareModalProps> = ({ onClose, coins, setC
           {record && record.streak > 1 && <div className="text-[10px] text-gray-400 font-bold">{t('streak', { count: record.streak })}</div>}
         </div>
 
-        {RELIEFS.map((r) => (
+        {RELIEFS.map((r) => {
+          const rt = reliefText(r);
+          return (
           <div key={r.id} className="bg-[#21232e] border-2 border-black rounded-xl p-3 flex items-center justify-between gap-2 shadow-[0_2px_0_#000]">
             <div className="min-w-0">
-              <div className="text-white font-black text-xs">{r.name}</div>
-              <div className="text-[10px] text-gray-400 font-bold mt-0.5">{r.desc}</div>
+              <div className="text-white font-black text-xs">{rt.name}</div>
+              <div className="text-[10px] text-gray-400 font-bold mt-0.5">{rt.desc}</div>
               <div className="text-[11px] text-amber-300 font-black mt-1">
                 {r.coins ? `+${r.coins.toLocaleString()} ${CURRENCY.symbol}` : t('healthGain', { amount: r.health })}
               </div>
@@ -122,19 +135,23 @@ export const WelfareModal: React.FC<WelfareModalProps> = ({ onClose, coins, setC
               {t('receive')}
             </button>
           </div>
-        ))}
+          );
+        })}
 
         <div className="bg-[#2d2f3d] border-2 border-black rounded-2xl p-3 shadow-[0_3px_0_#000] space-y-2">
           <div className="text-white font-black text-sm">{t('others')}</div>
-          {FUTURE_WELFARE.map((w) => (
-            <div key={w.name} className="flex items-start gap-2 text-[11px] font-bold">
+          {FUTURE_WELFARE.map((w) => {
+            const ft = futureWelfareText(w);
+            return (
+            <div key={w.id} className="flex items-start gap-2 text-[11px] font-bold">
               <Lock size={13} className="text-gray-500 mt-0.5 shrink-0" />
               <div>
-                <span className="text-gray-300">{w.name}</span>
-                <span className="text-gray-500">{t('federalOnly', { note: w.note })}</span>
+                <span className="text-gray-300">{ft.name}</span>
+                <span className="text-gray-500">{t('federalOnly', { note: ft.note })}</span>
               </div>
             </div>
-          ))}
+            );
+          })}
         </div>
       </div>
     </div>

@@ -1,0 +1,18 @@
+{
+  "heirMeta": "{{relation}} · {{gender}} · {{age}} 歲",
+  "choose": "由 TA 繼承",
+  "title": "傳承家業",
+  "intro": "{{name}} 已辭世，享年 {{age}} 歲。請選擇由誰繼續書寫家族的故事。",
+  "rules": "繼承人將接手全部現金、存款、貸款、房產與股票，並獲得一半聲望。未滿 18 歲的繼承人，一半現金與存款由監護人代管，成年後返還。",
+  "keepRecords": "把 {{name}} 的人生大事寫入族譜（共 {{count}} 條），在「家族大事記」中永久保留",
+  "children": "子嗣",
+  "descendants": "孫輩及後代（可跳過子輩直接繼承）",
+  "siblings": "兄弟姐妹",
+  "noHeirs": "沒有在世的子嗣或年滿 {{age}} 歲的兄弟姐妹，只能重開人生。",
+  "restart": "重開人生（重新出生登記）",
+  "later": "稍後再決定",
+  "confirmRestart": "確定重開人生嗎？目前所有進度與資產都會清空。",
+  "confirmHeir": "確定由 {{relation}} {{name}} 繼承家業嗎？",
+  "cancel": "再想想",
+  "confirm": "確定"
+}

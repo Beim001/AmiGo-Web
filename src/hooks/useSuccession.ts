@@ -16,6 +16,7 @@ import { CURRENT_JOB_KEY, JOB_HISTORY_KEY } from '../components/JobModal';
 import type { Game } from './useGameState';
 import { CURRENCY } from '../data/seasons';
 import i18n from '../i18n';
+import { relationLabel } from '../lib/kinship';
 
 // 家族传承：角色去世后由子嗣或兄弟姐妹继承（第 21 题），50 岁后主动传位（第 58 题），子嗣逼宫（第 59 题）。
 // 未成年继承时一半家产交由监护人托管（第 25 题）。
@@ -117,7 +118,13 @@ export const useSuccession = ({ game, currentAge, playerOccupation, setShowSucce
       setBankDeposit(totals.deposit);
       setBankLoan(totals.loan);
       setGuardianship({ guardianName, held: custody.held, phase: 'holding', supportPerMonth: 0, supportMonthsLeft: 0 });
-      addLifeLog('财富', '监护托管', `${guardianName}代为管理一半家产 ${custody.held.toLocaleString()} ${CURRENCY.symbol}，成年后返还。`, { year: gameYear, month: gameMonth, age: heir.age });
+      addLifeLog(
+        '财富',
+        '监护托管',
+        `${guardianName}代为管理一半家产 ${custody.held.toLocaleString()} ${CURRENCY.symbol}，成年后返还。`,
+        { year: gameYear, month: gameMonth, age: heir.age },
+        { key: 'guardianshipStart', params: { guardian: guardianName, held: custody.held.toLocaleString(), symbol: CURRENCY.symbol } },
+      );
     } else {
       setGuardianship(null);
     }
@@ -128,8 +135,9 @@ export const useSuccession = ({ game, currentAge, playerOccupation, setShowSucce
       '继承家业',
       coup ? `联合族人逼宫，迫使 ${playerName} 退位，接过了家业。` : retire ? `${playerName} 退居幕后，作为${heir.relation}接过了家业。` : `${playerName} 辞世后，作为${heir.relation}继承了家业。`,
       { year: gameYear, month: gameMonth, age: heir.age },
+      { key: coup ? 'inheritCoup' : retire ? 'inheritRetire' : 'inheritDeath', params: { player: playerName, relation: heir.relation } },
     );
-    showToast(i18n.t(coup ? 'game:succession.coup' : retire ? 'game:succession.retire' : 'game:succession.inherit', { relation: heir.relation, heir: heir.name, player: playerName, age: heir.age, health: startHealth }));
+    showToast(i18n.t(coup ? 'game:succession.coup' : retire ? 'game:succession.retire' : 'game:succession.inherit', { relation: relationLabel(heir.relation), heir: heir.name, player: playerName, age: heir.age, health: startHealth }));
   };
   const [pendingCoup, setPendingCoup] = useState<string | null>(null);
   React.useEffect(() => {

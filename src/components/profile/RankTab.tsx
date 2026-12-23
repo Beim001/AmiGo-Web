@@ -57,27 +57,27 @@ export const RankTab = ({ rank, handleSyncBilibiliProfile, playerName, lazy, coi
       </div>
 
       {/* Board Selector (1: 财富榜, 3: 推演榜, 10: 本赛季, 11: 以往赛季) */}
-      <div className="grid grid-cols-4 bg-[#21232e] p-1 rounded-xl border-2 border-black gap-1 shadow-[0_2px_0_#000]">
+      <div className="grid grid-cols-2 sm:grid-cols-4 bg-[#21232e] p-1 rounded-xl border-2 border-black gap-1 shadow-[0_2px_0_#000]">
         <button
           onClick={() => setBoard(1)}
-          className={`py-1.5 text-xs font-black rounded-lg border transition-all cursor-pointer flex items-center justify-center gap-1 ${
+          className={`py-1.5 px-1.5 text-[11px] sm:text-xs font-black rounded-lg border transition-all cursor-pointer leading-tight flex items-center justify-center gap-1 ${
             board === 1
               ? 'bg-amber-400 text-black border-black shadow-[0_1px_0_#000]'
               : 'text-gray-400 border-transparent hover:text-white'
           }`}
         >
-          <CurrencyIcon size={13} />
+          <CurrencyIcon size={13} className="shrink-0" />
           <span>{t('rank.wealthBoard')}</span>
         </button>
         <button
           onClick={() => setBoard(3)}
-          className={`py-1.5 text-xs font-black rounded-lg border transition-all cursor-pointer flex items-center justify-center gap-1 ${
+          className={`py-1.5 px-1.5 text-[11px] sm:text-xs font-black rounded-lg border transition-all cursor-pointer leading-tight flex items-center justify-center gap-1 ${
             board === 3
               ? 'bg-sky-400 text-black border-black shadow-[0_1px_0_#000]'
               : 'text-gray-400 border-transparent hover:text-white'
           }`}
         >
-          <Swords size={13} />
+          <Swords size={13} className="shrink-0" />
           <span>{t('rank.simBoard')}</span>
         </button>
         {([
@@ -87,11 +87,11 @@ export const RankTab = ({ rank, handleSyncBilibiliProfile, playerName, lazy, coi
           <button
             key={id}
             onClick={() => setBoard(id)}
-            className={`py-1.5 text-xs font-black rounded-lg border transition-all cursor-pointer flex items-center justify-center gap-1 ${
+            className={`py-1.5 px-1.5 text-[11px] sm:text-xs font-black rounded-lg border transition-all cursor-pointer leading-tight flex items-center justify-center gap-1 ${
               board === id ? 'bg-yellow-400 text-black border-black shadow-[0_1px_0_#000]' : 'text-gray-400 border-transparent hover:text-white'
             }`}
           >
-            <Trophy size={13} />
+            <Trophy size={13} className="shrink-0" />
             <span>{label}</span>
           </button>
         ))}
@@ -159,7 +159,7 @@ export const RankTab = ({ rank, handleSyncBilibiliProfile, playerName, lazy, coi
       {/* Rank List Items */}
       <div className="bg-[#2d2f3d] border-2 border-black rounded-2xl p-2 shadow-[0_4px_0_#000] space-y-1.5">
         {rankList.map((item) => {
-          const isMe = item.nickname.includes(playerName) || item.nickname.includes('(你)');
+          const isMe = item.nickname.includes(playerName) || item.nickname.includes('(你)') || item.nickname.includes(t('rank.youSuffix'));
           return (
             <div
               key={item.rank}
@@ -231,7 +231,7 @@ export const RankTab = ({ rank, handleSyncBilibiliProfile, playerName, lazy, coi
       </div>
 
       <div className="text-center text-gray-500 text-[10px] font-bold">
-        * 排行榜数据通过 B站 Toy SDK 实时接入 · 跨终端同步
+        {t('rank.sdkFooter')}
       </div>
       </>
       )}

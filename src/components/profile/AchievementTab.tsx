@@ -1,7 +1,7 @@
 import React from 'react';
 import { Gem, Crown, Plane, Globe, Baby, Hospital, TrendingUp, Home, Heart, Users, Award, Scroll, GitFork, Gift, Trophy, Star, Flower2, HandHeart, Frown, Shirt, Scissors, Soup, Sofa } from 'lucide-react';
 import { CurrencyIcon } from '../CurrencyIcon';
-import { readAchievements, ACHIEVEMENTS, formatRealTime } from '../../lib/achievements';
+import { readAchievements, ACHIEVEMENTS, achievementText, formatRealTime } from '../../lib/achievements';
 import type { ProfileModalProps } from '../ProfileModal';
 import { useTranslation } from 'react-i18next';
 
@@ -34,6 +34,7 @@ export const AchievementTab = ({ onPlayCredits }: Pick<ProfileModalProps, 'onPla
       {ACHIEVEMENTS.map((ach) => {
         const at = record[ach.id];
         const Icon = icons[ach.icon] ?? Award;
+        const { title, desc } = achievementText(ach);
         return (
           <div
             key={ach.id}
@@ -44,12 +45,12 @@ export const AchievementTab = ({ onPlayCredits }: Pick<ProfileModalProps, 'onPla
             </div>
             <div className="flex-1 min-w-0">
               <div className="flex items-center justify-between">
-                <h4 className="text-white font-black text-xs">{ach.title}</h4>
+                <h4 className="text-white font-black text-xs">{title}</h4>
                 <span className={`text-[9px] font-black px-1.5 py-0.5 rounded border border-black ${at ? 'bg-emerald-900/80 text-emerald-300' : 'bg-gray-800 text-gray-400'}`}>
                   {at ? t('achievement.unlocked') : t('achievement.locked')}
                 </span>
               </div>
-              <p className="text-gray-300 text-[11px] font-bold mt-0.5">{ach.desc}</p>
+              <p className="text-gray-300 text-[11px] font-bold mt-0.5">{desc}</p>
               <div className="text-[10px] text-gray-400 font-mono mt-1">{at ? t('achievement.achievedAt', { time: formatRealTime(at) }) : t('achievement.notAchieved')}</div>
             </div>
           </div>

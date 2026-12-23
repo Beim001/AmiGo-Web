@@ -1,3 +1,4 @@
+import i18n from '../i18n';
 // 外貌系统（第 61 题）：捏脸 7 项、随年龄变化、子嗣遗传、「倾国倾城」特质。
 // - 出生登记时捏脸；之后只能在理发店改发型、发色、胡子（五官与肤色不变，遗传才有意义）
 // - 子嗣每一项外貌随机来自父亲或母亲，另有 MUTATION_CHANCE 概率随机突变
@@ -36,6 +37,20 @@ export const APPEARANCE_PARTS: Array<{ key: keyof Omit<Appearance, 'preset'>; la
   { key: 'brows', label: '眉毛', options: BROW_LABELS },
   { key: 'beard', label: '胡子', options: BEARD_LABELS },
 ];
+
+/** 返回当前语言下的捏脸部位名称 */
+export const appearancePartLabel = (key: keyof Omit<Appearance, 'preset'>): string =>
+  i18n.t(`game:appearance.parts.${key}`);
+
+/** 返回当前语言下的捏脸选项名称 */
+export const appearanceOptionLabel = (key: keyof Omit<Appearance, 'preset'>, index: number): string => {
+  const list = i18n.t(`game:appearance.options.${key}`, { returnObjects: true }) as unknown;
+  if (Array.isArray(list) && typeof list[index] === 'string') {
+    return list[index];
+  }
+  const part = APPEARANCE_PARTS.find((p) => p.key === key);
+  return part?.options[index] ?? String(index);
+};
 
 /** 理发店可以改的部位 */
 export const BARBER_PARTS: Array<keyof Appearance> = ['hair', 'hairColor', 'beard'];

@@ -3,7 +3,8 @@ import type { Game } from './useGameState';
 import { INITIAL_FAMILY_STATE, FOUNDER_START_HEALTH } from '../lib/family';
 import { randomTraits, withBirthPrivilege, traitNames } from '../lib/traits';
 import { Appearance, randomAppearance, rollBeauty, applyBeauty } from '../lib/appearance';
-import { rollClass, generateOrigin, CHILD_JOB_KEY, rollPlayerLifespan } from '../lib/lineage';
+import { rollClass, generateOrigin, CHILD_JOB_KEY, rollPlayerLifespan, classLabel } from '../lib/lineage';
+import { genderLabel } from '../i18n';
 import { applySurname } from '../lib/names';
 import { buildDefaultAccounts, saveAccounts as persistBankAccounts } from '../lib/bank';
 import { addLifeLog, clearLifeLog } from '../lib/lifeLog';
@@ -102,11 +103,28 @@ export const useLifeCycle = ({
     setAntibodies([]);
     setReputation(cls.startReputation);
     setGuardianship(null);
-    addLifeLog('成长', '出生登记', `出生于${cls.label}之家（${origin.surname}家族），性别${generatedGender}，特质：${traitNames(traits).join('、')}。`, { year: gameYear, month: gameMonth, age: 8 });
+    const localizedClass = classLabel(cls.id);
+    addLifeLog(
+      '成长',
+      '出生登记',
+      `出生于${cls.label}之家（${origin.surname}家族），性别${generatedGender}，特质：${traitNames(traits).join('、')}。`,
+      { year: gameYear, month: gameMonth, age: 8 },
+      {
+        key: 'birthRegistered',
+        params: {
+          classLabel: cls.label,
+          classId: cls.id,
+          surname: origin.surname,
+          gender: generatedGender,
+          traits: traitNames(traits).join('、'),
+          traitIds: traits.join(','),
+        },
+      },
+    );
     unlockAchievement('born');
     onRegistered();
-    showToast(t('toast.birthRegistered', { name: finalName, classLabel: cls.label, surname: origin.surname, gender: generatedGender }));
-    return { gender: generatedGender, age: 8, classLabel: cls.label, surname: origin.surname, name: finalName };
+    showToast(t('toast.birthRegistered', { name: finalName, classLabel: localizedClass, surname: origin.surname, gender: genderLabel(generatedGender) }));
+    return { gender: generatedGender, age: 8, classLabel: localizedClass, surname: origin.surname, name: finalName };
   };
 
   const handleResetLife = () => {

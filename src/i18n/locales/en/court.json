@@ -1,0 +1,43 @@
+{
+  "toast": {
+    "notRegistered": "Please complete Birth Registration first",
+    "noMoney": "Insufficient cash: {{cost}} required"
+  },
+  "title": "Imperial Court",
+  "noticeTitle": "Imperial Court Notice",
+  "notice": "Filing fee: {{fee}}; base win rate is 40% + Reputation ÷ 2%, capped at 90%. Win rate is halved against nobles; offenses other than offending a noble have conclusive evidence and are harder to appeal. You may hire a barrister ({{lawyerFee}}, win rate +{{lawyerBonus}}%). Each case can be tried once; a rejected appeal adds {{extra}} months to your sentence. Appeals are accepted only while imprisoned, and lawsuits must be filed within {{expire}} months.",
+  "noCases": "No pending cases available for trial",
+  "defendant": "Opposing party: {{name}}",
+  "noble": " (Noble)",
+  "date": "{{year}}-{{month}}",
+  "claim": " · Damages on victory: {{amount}}",
+  "appealHint": " · Immediate release with no criminal record on victory",
+  "hireLawyer": "Hire Barrister ({{fee}})",
+  "chance": "Est. win rate {{pct}}%",
+  "trial": "Trial ({{cost}})",
+  "history": "Verdict History",
+  "won": "Won",
+  "lost": "Lost",
+  "appealTitle": "Appeal: {{crime}}",
+  "defendants": {
+    "noble_clash": "The Offended Noble",
+    "prosecutor": "Imperial Prosecutor's Office",
+    "whipping_noble": "The Noble Who Whipped You",
+    "swindler": "Fraudulent Share Peddler",
+    "employer": "Delinquent Employer",
+    "robber": "Captured Highwayman"
+  },
+  "suits": {
+    "noble_assault": "Sue Noble for Assault",
+    "fraud": "Sue for Fraud",
+    "wage_theft": "Sue for Unpaid Wages",
+    "robbery": "Sue for Robbery"
+  },
+  "verdict": {
+    "appealWon": "Appeal won! Released immediately with no criminal record",
+    "appealWonComp": "Appeal won! Released immediately with no criminal record; {{defendant}} pays {{amount}} in damages",
+    "appealLost": "Appeal dismissed; sentence extended by {{months}} month(s)",
+    "suitWon": "Case won! {{defendant}} pays {{amount}} in damages",
+    "suitLost": "Case lost; filing fees forfeited"
+  }
+}

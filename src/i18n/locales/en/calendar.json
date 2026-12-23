@@ -1,0 +1,37 @@
+{
+  "weekdays": {
+    "d0": "Mon",
+    "d1": "Tue",
+    "d2": "Wed",
+    "d3": "Thu",
+    "d4": "Fri",
+    "d5": "Sat",
+    "d6": "Sun"
+  },
+  "title": "Calendar",
+  "year": "Year",
+  "yearValue": "Year {{year}}",
+  "current": "Current",
+  "chooseMonth": "Select Month",
+  "month": "Month {{month}}",
+  "board": "Calendar (Month {{month}})",
+  "salary": "Pay",
+  "today": "Now",
+  "monthlyIncome": "Monthly stipend & interest: ",
+  "cash": "Cash: {{coins}} {{symbol}}",
+  "advance": "Advance to Next Month (+1,500 {{symbol}} stipend)",
+  "events": {
+    "1": { "title": "New Year Revival", "desc": "New Year decrees are issued as factories resume full operation and markets brim with energy.", "tag": "New Year", "season": "Deep Winter" },
+    "2": { "title": "Winter Hunt & Fur Fair", "desc": "The Chamber of Commerce hosts the Winter Hunt; furs and warm garments sell briskly.", "tag": "Winter Fair", "season": "Late Winter" },
+    "3": { "title": "Spring Plowing & Low Rates", "desc": "Outlying estates begin spring sowing while the central bank lowers corporate lending rates.", "tag": "Spring", "season": "Early Spring" },
+    "4": { "title": "Steam & Industry Expo", "desc": "Cutting-edge steam engines and dynamos are exhibited, boosting attention on heavy industry stocks.", "tag": "Industry Expo", "season": "Mid Spring" },
+    "5": { "title": "Order of Commerce Honors", "desc": "The Treasury decorates top taxpayers and industrialists, lifting commercial prestige citywide.", "tag": "Honors", "season": "Early Summer" },
+    "6": { "title": "Midyear Dividends & Fair", "desc": "Major enterprises pay interim dividends as the semi-annual trade fair fills the city with capital.", "tag": "Dividends", "season": "Midsummer" },
+    "7": { "title": "Joint Naval Exercises", "desc": "Maritime forces hold harbor drills, putting shipbuilding and heavy industry in the spotlight.", "tag": "Naval Drills", "season": "High Summer" },
+    "8": { "title": "Hot Springs & Summer Retreat", "desc": "Society flocks to spa resorts; tonics and health services see booming demand.", "tag": "Spa Season", "season": "Late Summer" },
+    "9": { "title": "Autumn Harvest & Trade Fair", "desc": "Bumper crops flood the markets as cross-border trade hits record profits across the city.", "tag": "Harvest", "season": "Golden Autumn" },
+    "10": { "title": "Grand Opera Season", "desc": "The Opera House opens its gala season; bespoke attire and luxury goods draw high society.", "tag": "Opera Gala", "season": "Late Autumn" },
+    "11": { "title": "Winter Fuel & Coal Summit", "desc": "Merchants and households stockpile coal and stoves, driving brisk commodity trading.", "tag": "Fuel Prep", "season": "Early Winter" },
+    "12": { "title": "Year-End Settlement & Gala", "desc": "Annual statistics are released, banks settle yearly interest, and New Year banquets begin.", "tag": "Year-End", "season": "Year's End" }
+  }
+}

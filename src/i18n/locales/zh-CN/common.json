@@ -1,9 +1,39 @@
 {
+  "pageTitle": "AmiGO Lite - 阿米诺斯文明人生模拟器",
   "language": "语言",
   "listSeparator": "、",
+  "gender": {
+    "male": "男",
+    "female": "女"
+  },
+  "currencies": {
+    "imperial_ruble": "卢布",
+    "soviet_ruble": "卢布",
+    "nob_pound": "诺镑"
+  },
+  "seasons": {
+    "S1": {
+      "name": "第一赛季 · 卡罗尼亚帝国",
+      "desc": "1870 年起的卡罗尼亚帝国时代。"
+    }
+  },
   "duration": {
     "day": "{{count}} 天",
     "hour": "{{count}} 小时",
     "minute": "{{count}} 分"
+  },
+  "nameValidation": {
+    "tooShort": "角色昵称至少需要 2 个字符",
+    "tooLong": "角色昵称长度不能超过 10 个字符",
+    "whitespace": "角色昵称包含空格或不可见特殊字符",
+    "symbolsOnly": "角色昵称不能全为特殊符号",
+    "restricted": "包含受限或违规词汇 [{{word}}] ({{category}})",
+    "categories": {
+      "official": "官方与系统伪冒",
+      "abusive": "低俗/辱骂与不文明",
+      "cheating": "违规外挂/私交易",
+      "proxy": "违规翻墙与网络代理",
+      "political": "政治与合规敏感"
+    }
   }
 }

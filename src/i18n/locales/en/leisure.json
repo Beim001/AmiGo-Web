@@ -1,0 +1,76 @@
+{
+  "taste": {
+    "elegant": "Refined Pastime · Reputation +1 (max +1/month total)",
+    "vulgar": "Lowbrow Pastime · Reputation -1",
+    "neutral": "Win competitions to earn Reputation"
+  },
+  "compete": {
+    "horse_race": "Entry fee {{fee}}; rides your best horse (thoroughbreds have much higher odds than riding horses)",
+    "cockfight": "Entry fee {{fee}}; your fighting cock dies if you lose",
+    "bullfight": "Win rate depends on Health; losing causes severe injury",
+    "wrestling": "Win rate depends on Age & Health (peak at 20–30); losing causes injury"
+  },
+  "competeLabel": "Compete in Person: ",
+  "toast": {
+    "notRegistered": "Please complete Birth Registration first",
+    "noMoney": "Insufficient cash: {{cost}} required",
+    "boughtCock": "🐓 Purchased a fighting cock"
+  },
+  "title": "Leisure & Entertainment",
+  "rules": "Each venue can be visited once per month. The house takes a 10% cut on bets (negative long-term return). Bets start at {{min}} and are capped at half your cash; minimum age {{age}} to wager.",
+  "stake": "Wager Amount",
+  "max": "Max",
+  "visited": "Visited This Month",
+  "theater": "Attend Theater ({{cost}}, Health +{{health}})",
+  "bet": "Bet \"{{name}}\"",
+  "competeButton": "Compete",
+  "buyCock": "Buy Fighting Cock ({{cost}})",
+  "venues": {
+    "theater": { "name": "Theater", "venue": "North City Grand Theater", "desc": "Stages Russian operas and local epic recitals that refresh body and spirit." },
+    "casino": { "name": "Casino", "venue": "Harbor Gambling Den", "desc": "High-low dice tables with a 10% house cut." },
+    "horse_race": { "name": "Horse Racing", "venue": "Imperial Racecourse", "desc": "A high-society racetrack where you can wager or enter your own horse." },
+    "cockfight": { "name": "Cockfighting", "venue": "Market Cockfight Pit", "desc": "A boisterous street ring where you can wager or enter your own fighting cock." },
+    "bullfight": { "name": "Bullfighting", "venue": "Suburban Bullring", "desc": "A mortal duel between matador and bull — brave contenders win instant fame." },
+    "wrestling": { "name": "Wrestling", "venue": "Festival Wrestling Ring", "desc": "Traditional wrestling bouts decided by age and physical strength." }
+  },
+  "contenders": {
+    "big": "High",
+    "small": "Low",
+    "matadorWins": "Matador {{name}} Wins",
+    "bullWins": "Bull Wins",
+    "horses": ["Windchaser", "Crimson Blaze", "Snowhoof", "Black Tempest", "Goldmane", "Cloudstepper", "Frostwing", "Nightgleam"],
+    "cocks": ["Redcrest General", "Blackwing Tyrant", "Goldclaw", "Ironbeak", "Whiteplume", "Dapple"]
+  },
+  "blocked": {
+    "notRegistered": "Please complete Birth Registration first",
+    "betAge": "Must be at least age {{age}} to wager",
+    "betMin": "Minimum wager is {{min}}",
+    "betMax": "Maximum wager is half your cash ({{max}})",
+    "competeAge": "Must be at least age {{age}} to compete",
+    "needHorse": "Buy a Riding Horse or Thoroughbred in the Carriage & Horse Market first",
+    "entryFeeShort": "Insufficient entry fee: {{fee}} required",
+    "needCock": "Purchase a fighting cock first",
+    "ageRange": "Competitors must be aged {{min}}–{{max}}",
+    "healthMin": "Health must be at least {{min}} to compete",
+    "cannotCompete": "You cannot compete in person at this venue"
+  },
+  "result": {
+    "banner": "[{{name}}] {{text}}",
+    "repDelta": ", Reputation {{delta}}",
+    "healthDelta": "Health {{delta}}",
+    "repGain": "Reputation +{{rep}}",
+    "theaterDone": "Enjoyed a performance at {{venue}}; Health +{{health}}{{rep}}",
+    "raidedStake": "Constables raided {{venue}}, confiscating your {{stake}} wager; {{jail}}",
+    "raided": "Constables raided {{venue}}; {{jail}}",
+    "betWon": "Backed \"{{pick}}\" and won {{payout}}{{rep}}",
+    "betLost": "Backed \"{{pick}}\", winner was \"{{winner}}\" — lost {{amount}}{{rep}}",
+    "horseWon": "Rode your {{horse}} to first place, winning {{prize}}",
+    "horseLost": "Your {{horse}} missed first place; entry fee forfeited",
+    "cockWon": "Your fighting cock won three bouts in a row for {{prize}}",
+    "cockLost": "Your fighting cock was killed in the pit",
+    "bullWon": "Subdued the bull to roaring applause, winning {{prize}}",
+    "bullLost": "Gored by the bull and carried from the ring",
+    "wrestleWon": "Threw three rivals to claim the crown, winning {{prize}}",
+    "wrestleLost": "Thrown by your opponent and injured"
+  }
+}

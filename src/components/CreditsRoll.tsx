@@ -1,6 +1,6 @@
 import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { X, RotateCcw } from 'lucide-react';
-import { CREDIT_SECTIONS, CREDITS_INTRO, creditsHeadline } from '../data/credits';
+import { CREDIT_SECTIONS, creditSectionTitle, creditsHeadline, creditsIntro } from '../data/credits';
 import { APP_VERSION } from '../version';
 import { useTranslation } from 'react-i18next';
 
@@ -89,15 +89,15 @@ export const CreditsRoll: React.FC<CreditsRollProps> = ({ rank, loading, onClose
           >
             <div className="space-y-4">
               <p className="text-yellow-300 text-lg font-black leading-relaxed">{creditsHeadline(rank)}</p>
-              {CREDITS_INTRO.map((line) => (
-                <p key={line} className="text-white text-sm font-bold">
+              {creditsIntro().map((line, idx) => (
+                <p key={idx} className="text-white text-sm font-bold">
                   {line}
                 </p>
               ))}
             </div>
             {CREDIT_SECTIONS.map((section) => (
-              <div key={section.title} className="space-y-3">
-                <h3 className="text-amber-400 text-xs font-black tracking-widest">{section.title}</h3>
+              <div key={section.id} className="space-y-3">
+                <h3 className="text-amber-400 text-xs font-black tracking-widest">{creditSectionTitle(section)}</h3>
                 {section.names.map((name, i) => (
                   <p key={`${name}-${i}`} className="text-white text-base font-black break-words">
                     {name}

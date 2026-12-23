@@ -17,5 +17,27 @@
   "trial": "开庭（{{cost}}）",
   "history": "判决记录",
   "won": "胜诉",
-  "lost": "败诉"
+  "lost": "败诉",
+  "appealTitle": "上诉：{{crime}}",
+  "defendants": {
+    "noble_clash": "受冲撞的贵族",
+    "prosecutor": "帝国检察署",
+    "whipping_noble": "鞭打你的贵族",
+    "swindler": "兜售假认购证的骗子",
+    "employer": "拖欠工钱的东家",
+    "robber": "落网的劫匪"
+  },
+  "suits": {
+    "noble_assault": "起诉贵族伤人",
+    "fraud": "起诉诈骗",
+    "wage_theft": "起诉欠薪",
+    "robbery": "起诉抢劫"
+  },
+  "verdict": {
+    "appealWon": "上诉胜诉，当庭释放，不留前科",
+    "appealWonComp": "上诉胜诉，当庭释放，不留前科，{{defendant}}赔偿 {{amount}}",
+    "appealLost": "上诉被驳回，刑期加 {{months}} 个月",
+    "suitWon": "胜诉，{{defendant}}赔偿 {{amount}}",
+    "suitLost": "败诉，白花了诉讼费"
+  }
 }

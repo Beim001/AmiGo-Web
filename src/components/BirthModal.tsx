@@ -20,9 +20,10 @@ import {
 import { CurrencyIcon } from './CurrencyIcon';
 import { validatePlayerName } from '../utils/sensitiveWords';
 import { CharacterAvatar } from './CharacterAvatar';
-import { Appearance, APPEARANCE_PARTS, randomAppearance } from '../lib/appearance';
+import { Appearance, APPEARANCE_PARTS, appearanceOptionLabel, appearancePartLabel, randomAppearance } from '../lib/appearance';
 import { CURRENCY } from '../data/seasons';
 import { useTranslation } from 'react-i18next';
+import { genderLabel } from '../i18n';
 
 export interface BirthModalProps {
   onClose: () => void;
@@ -150,7 +151,7 @@ export const BirthModal: React.FC<BirthModalProps> = ({
         setIsEditing(false);
         return;
       }
-      showToast(t('toast.registered', { name: regRes.name ?? trimmed, classLabel: regRes.classLabel ?? '', surname: regRes.surname ?? '', gender: regRes.gender }));
+      showToast(t('toast.registered', { name: regRes.name ?? trimmed, classLabel: regRes.classLabel ?? '', surname: regRes.surname ?? '', gender: genderLabel(regRes.gender) }));
     } else {
       showToast(t('toast.renamed', { name: trimmed }));
     }
@@ -399,11 +400,11 @@ export const BirthModal: React.FC<BirthModalProps> = ({
                     <div className="flex-1 space-y-1">
                       {APPEARANCE_PARTS.map((p) => (
                         <div key={p.key} className="flex items-center gap-1 text-[11px] font-black text-white">
-                          <span className="w-8 text-gray-400">{p.label}</span>
+                          <span className="w-12 text-gray-400 truncate">{appearancePartLabel(p.key)}</span>
                           <button type="button" onClick={() => cycle(p.key, p.options.length, -1)} className="px-1.5 bg-[#181a24] rounded border border-black cursor-pointer">
                             ◀
                           </button>
-                          <span className="flex-1 text-center">{p.options[face[p.key] ?? 0]}</span>
+                          <span className="flex-1 text-center">{appearanceOptionLabel(p.key, face[p.key] ?? 0)}</span>
                           <button type="button" onClick={() => cycle(p.key, p.options.length, 1)} className="px-1.5 bg-[#181a24] rounded border border-black cursor-pointer">
                             ▶
                           </button>

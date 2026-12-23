@@ -1,0 +1,82 @@
+{
+  "toast": {
+    "licensed": "🪪 考取{{name}}",
+    "boughtRep": "購入{{name}}，聲望 +{{rep}}",
+    "bought": "購入{{name}}",
+    "sold": "出售{{name}}，入帳 +{{amount}}",
+    "notRegistered": "請先完成出生登記",
+    "hasCoachman": "家裡已經有車夫",
+    "hired": "僱用車夫{{name}}，月薪 {{wage}}",
+    "boughtSlave": "買下車夫{{name}}，聲望 {{rep}}",
+    "freed": "還{{name}}自由，聲望 +{{rep}}",
+    "fired": "辭退車夫{{name}}"
+  },
+  "tabs": {
+    "license": "執照",
+    "market": "車馬市場",
+    "coachman": "車夫"
+  },
+  "title": "駕照管理",
+  "travelling": "🐎 出行有車馬代步：付得起開銷的月份健康恢復 +{{bonus}}",
+  "walking": "🚶 目前出行靠步行",
+  "rules": "馬車要配挽馬，由持照的本人或車夫駕駛；汽車需本人持汽車執照；騎乘馬、名駒可直接騎。馬匹車輛每月按價格 1% 付保養。車馬與車夫屬於家族，傳承後保留；執照是個人證件，繼承人需重新報考。",
+  "examAge": "年滿 {{age}} 歲可報考。持馬車執照可應徵「車夫」。",
+  "examFee": "考試費 {{fee}}",
+  "examFrom": " · {{year}} 年起開考",
+  "owned": "✅ 已持有",
+  "takeExam": "報考",
+  "resale": "轉賣價 {{price}}",
+  "reputation": " · 聲望 +{{rep}}",
+  "ranch": " · 每月繁育賣馬分紅，戰亂年份 ×1.5；{{chance}}% 鬧馬瘟（獸醫費 {{fee}}）",
+  "upkeep": " · 每月保養 {{fee}}",
+  "locked": "本時代未開放（{{year}} 年起）",
+  "sell": "出售",
+  "buy": "購買",
+  "coachmanHired": "僱來的車夫：{{name}}",
+  "coachmanSlave": "買來的車夫：{{name}}",
+  "noCoachman": "家裡還沒有車夫",
+  "hiredDesc": "月薪 {{wage}}；付不起工錢會辭工",
+  "slaveDesc": "每月口糧 {{food}}；每月可能逃跑，動亂年份與斷糧時更容易逃",
+  "coachmanHint": "有車夫替你駕馬車，本人沒有馬車執照也能出行",
+  "free": "還他自由",
+  "fire": "辭退",
+  "hireTitle": "僱用車夫",
+  "hireDesc": "從車馬行僱一名熟手，月薪 {{wage}}。",
+  "hire": "僱用",
+  "slaveMarket": "奴隸市場",
+  "slaveMarketDesc": "身價 {{price}}，每月口糧 {{food}}；聲望 {{rep}}，可能逃跑；{{year}} 年帝國滅亡後廢除。",
+  "buySlave": "買下",
+  "licenses": {
+    "carriage": "馬車執照",
+    "car": "汽車執照"
+  },
+  "kinds": {
+    "horse": "馬匹",
+    "vehicle": "車輛",
+    "special": "遊艇與特種",
+    "estate": "產業"
+  },
+  "vehicles": {
+    "draft_horses": { "name": "挽馬（一對）", "desc": "壯實耐勞的挽馬，套上馬車才能出行。" },
+    "riding_horse": { "name": "騎乘馬", "desc": "溫順的騎乘馬，不用馬車也能代步。" },
+    "thoroughbred": { "name": "名駒", "desc": "血統純正的阿哈爾捷金名駒，權貴競相收藏。" },
+    "carriage": { "name": "四輪馬車", "desc": "輕便四輪馬車，需配挽馬，由持照的本人或車夫駕駛。" },
+    "car": { "name": "汽車", "desc": "從歐洲進口的內燃機汽車，需持汽車執照駕駛。" },
+    "yacht": { "name": "蒸汽遊艇", "desc": "停泊在廳和港的私人蒸汽遊艇，宴請賓客的排場。" },
+    "tank": { "name": "坦克", "desc": "大戰中出現的履帶裝甲車，退役後流入私人收藏。" },
+    "helicopter": { "name": "直升飛機", "desc": "能垂直起降的旋翼飛機。" },
+    "ranch": { "name": "馬場", "desc": "城郊的家族馬場，繁育幼馬出售，戰亂年份軍馬搶手。" }
+  },
+  "blocked": {
+    "notRegistered": "請先完成出生登記",
+    "alreadyLicensed": "已持有{{name}}",
+    "licenseYear": "{{year}} 年後才開設{{name}}考試",
+    "licenseAge": "年滿 {{min}} 歲才能報考（當前 {{age}} 歲）",
+    "examFeeShort": "考試費不足：需要 {{fee}}",
+    "alreadyOwned": "家裡已有{{name}}",
+    "vehicleYear": "{{year}} 年後才有{{name}}出售",
+    "cashShort": "現金不足：需要 {{price}}",
+    "hasCoachman": "家裡已經有車夫",
+    "slaveAbolished": "帝國滅亡後奴隸買賣已被廢除"
+  }
+}

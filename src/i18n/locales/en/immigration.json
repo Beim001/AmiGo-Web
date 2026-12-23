@@ -1,0 +1,188 @@
+{
+  "toast": {
+    "notRegistered": "❌ Complete Birth Registration to obtain citizenship before applying for overseas residency",
+    "alreadyHas": "⚠️ You already hold permanent residency in [{{country}}]",
+    "feeShort": "❌ Insufficient fee! {{cost}} {{symbol}} required, you have {{coins}} {{symbol}}",
+    "assetsShort": "❌ Asset requirement not met! [{{country}}] requires personal reserves ≥ {{amount}} {{symbol}}",
+    "healthShort": "❌ Health requirement not met! Medical exam requires Health ≥ {{min}} (current: {{health}})",
+    "granted": "🎉 Congratulations! Permanent residency granted by [{{country}}]! Fee paid: {{cost}} {{symbol}}",
+    "naturalizeFee": "❌ Naturalization certificate fee is {{fee}} {{symbol}}",
+    "naturalized": "👑 Oath completed! You are now a citizen of [{{country}}] with full political and economic rights!"
+  },
+  "countryTitle": "{{country}} · Immigration",
+  "title": "Immigration & Residency",
+  "tabs": {
+    "offices": "Offices",
+    "residencies": "Residencies",
+    "naturalize": "Naturalization"
+  },
+  "unregistered": {
+    "title": "Citizenship Not Yet Registered",
+    "desc": "You have not completed Birth Registration. Foreign immigration offices require valid domestic citizenship before processing residency or naturalization.",
+    "go": "Go to Birth Registration"
+  },
+  "search": "Search countries...",
+  "granted": "Granted",
+  "programCount": "{{count}} programs",
+  "office": "{{country}} Immigration Office",
+  "backToList": "Back",
+  "fee": "Fee",
+  "assetsRequired": "Assets Required:",
+  "healthRequired": "Health Required:",
+  "healthValue": "≥{{min}}",
+  "rules": "Program Rules",
+  "apply": "Apply for Residency ({{cost}} {{symbol}})",
+  "none": {
+    "title": "No Overseas Residencies Yet",
+    "desc": "You currently hold Aminoac citizenship only. Browse Immigration Offices to apply for overseas residency.",
+    "browse": "Browse Immigration Programs"
+  },
+  "ownedList": "Held Residencies ({{count}})",
+  "certified": "Certified",
+  "naturalizedTag": "Naturalized",
+  "active": "Residency Active",
+  "holder": "Holder: ",
+  "cardNo": "Card No.: ",
+  "issued": "Issued: {{date}}",
+  "applyNaturalize": "Apply to Naturalize in [{{country}}]",
+  "law": {
+    "title": "Sovereign Naturalization Law",
+    "desc": "Holders of permanent residency may file a Declaration of Naturalization with the interior ministry, take the oath of allegiance, and acquire dual citizenship with full political and diplomatic protection.",
+    "noneTitle": "No Eligible Permanent Residency",
+    "noneDesc": "Obtain permanent residency abroad first before taking the oath of naturalization."
+  },
+  "naturalizedAt": "Naturalized on {{year}}.{{month}}",
+  "canNaturalize": "Eligible for naturalization",
+  "citizen": "Full Citizen",
+  "oath": "Take Oath",
+  "officeShort": "{{country}} Immigration",
+  "detail": {
+    "lore": "Historical Background",
+    "requirements": "Eligibility Requirements",
+    "perks": "Holder Rights & Ongoing Perks",
+    "submit": "Submit Application Now ({{cost}} {{symbol}})"
+  },
+  "back": "Back",
+  "ceremony": {
+    "title": "[{{country}}] Naturalization Ceremony",
+    "heading": "Sign the Oath of Allegiance",
+    "oath": "I, [{{name}}], solemnly swear to uphold the charter and sovereign laws of [{{country}}], faithfully fulfill the duties of citizenship, and abide under Imperial law.",
+    "swearer": "Applicant:",
+    "cardNo": "Residency Permit No.:",
+    "fee": "Notarization Fee:",
+    "sign": "Sign Oath & Naturalize (Pay 3,000 {{symbol}})"
+  },
+  "cancel": "Cancel",
+  "countries": {
+    "GBR": "British Empire",
+    "USA": "United States of America",
+    "FRA": "French Third Republic",
+    "CHE": "Swiss Confederation",
+    "PRU": "German Empire",
+    "RUS": "Russian Empire"
+  },
+  "programs": {
+    "gbr_pr": {
+      "title": "Indefinite Leave to Remain (ILR)",
+      "cardName": "British Empire Permanent Residency Charter",
+      "categoryLabel": "Imperial Bond Investor",
+      "requirements": [
+        "Hold valid Aminoac citizenship",
+        "Subscribe to British Consols ≥ 15,000 {{symbol}}",
+        "No Admiralty Court warrants"
+      ],
+      "benefits": [
+        "Permanent residence and trading rights across the British Empire and dominions",
+        "Free commercial privileges in the City of London and Crown territories",
+        "Fast-track commercial credit approval with Lloyd's of London"
+      ],
+      "perkDescription": "Global access and commercial residency across the Empire on which the sun never sets.",
+      "lore": "A cornerstone Victorian statute granting international capitalists indefinite leave to reside, invest, and own property worldwide."
+    },
+    "usa_pr": {
+      "title": "New World Pioneer Permanent Resident Card",
+      "cardName": "United States Permanent Resident Card (PR Card)",
+      "categoryLabel": "Pioneer Settlement",
+      "requirements": [
+        "Hold valid Aminoac citizenship",
+        "Liquid cash or bank savings ≥ 8,000 {{symbol}}",
+        "Health ≥ 60 (fit for frontier settlement)"
+      ],
+      "benefits": [
+        "Priority claims to western farms and mines under the Homestead Act",
+        "Exemption from double taxation on Wall Street railway and industrial holdings",
+        "Permanent settlement and commercial enterprise rights across America"
+      ],
+      "perkDescription": "Permanent settlement and enterprise rights across the United States with frontier land privileges.",
+      "lore": "A landmark Reconstruction-era and westward-expansion statute awarding permanent residency and land charters to enterprising immigrants."
+    },
+    "fra_pr": {
+      "title": "Left Bank Arts & Commerce Permanent Card",
+      "cardName": "Carte de Séjour Permanent - Paris",
+      "categoryLabel": "Distinguished Talent",
+      "requirements": [
+        "Hold valid Aminoac citizenship",
+        "Personal reserve assets ≥ 12,000 {{symbol}}",
+        "Uphold the contractual freedoms of the French Civil Code"
+      ],
+      "benefits": [
+        "Visa-free settlement in Paris, Lyon, and the French Riviera",
+        "Long-term public medical relief and sanatorium discounts in France",
+        "Lifelong unrestricted residency and salon patronage across France"
+      ],
+      "perkDescription": "Permanent French residency offering refined European living and public health protection.",
+      "lore": "A lifetime foreign residency charter granted by the French Ministry of the Interior, prized by artists, bankers, and thinkers."
+    },
+    "che_pr": {
+      "title": "Permanent Neutrality Settlement Permit (C Permit)",
+      "cardName": "Permis d’établissement Suisse (Permit C)",
+      "categoryLabel": "Neutral Haven",
+      "requirements": [
+        "Hold valid Aminoac citizenship",
+        "Swiss bank or Zurich reserves ≥ 30,000 {{symbol}}",
+        "No belligerent military service or criminal record"
+      ],
+      "benefits": [
+        "Permanent residency and asylum protection across all 26 Swiss cantons",
+        "Secret bank accounts shielded from wartime seizure and international freezes",
+        "Highest-tier Zurich private banking secrecy and legal asset protection"
+      ],
+      "perkDescription": "Premier permanently neutral residency shielding personal wealth under strict banking secrecy.",
+      "lore": "Nested in the Alps, the permanently neutral Confederation grants distinguished families unmatched sanctuary and asset security."
+    },
+    "pru_pr": {
+      "title": "Ruhr Industry & Engineering Settlement Charter",
+      "cardName": "Kaiserliche Niederlassungserlaubnis",
+      "categoryLabel": "Industrial Specialist",
+      "requirements": [
+        "Hold valid Aminoac citizenship",
+        "Liquid reserves ≥ 10,000 {{symbol}}",
+        "Health ≥ 70 (meets heavy-industry medical standards)"
+      ],
+      "benefits": [
+        "Chartered engineer residency at Berlin machine works and Krupp heavy industry",
+        "Imperial Guild pension and comprehensive craftsman insurance",
+        "Priority patent and invention protection across the German Empire"
+      ],
+      "perkDescription": "Industrial specialist pathway with Imperial guild privileges and patent protection.",
+      "lore": "The highest-tier technical permanent residency charter created by Prussia and the German Empire to attract master engineers."
+    },
+    "rus_pr": {
+      "title": "St. Petersburg First Guild Merchant Charter",
+      "cardName": "Russian Empire First Guild Residency Patent",
+      "categoryLabel": "Imperial Guild Merchant",
+      "requirements": [
+        "Hold valid Aminoac citizenship",
+        "Pay St. Petersburg Royal Guild deposit ≥ 18,000 {{symbol}}",
+        "Abide by Winter Palace trade codes and tariff treaties"
+      ],
+      "benefits": [
+        "Trans-Eurasian trade franchise from the Baltic Sea to Siberia",
+        "Wear the Tsar's First Guild Gold Medal with local administrative exemptions",
+        "Cross-imperial Eurasian commerce under Winter Palace protection"
+      ],
+      "perkDescription": "Top-tier Tsarist merchant guild residency conferring prestigious commercial standing.",
+      "lore": "A special patent opened by the Russian Empire to major foreign merchants, bestowing privileges akin to commercial nobility."
+    }
+  }
+}

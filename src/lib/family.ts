@@ -8,11 +8,13 @@
 // - 主角去世后可由年满 HEIR_MIN_AGE 岁的子嗣或兄弟姐妹继承，家族世系以继承人为「你」重新排列
 
 import { randomTraits, inheritTraits, fertilityMultiplier, twinChanceFor, fertileMaxAge } from './traits';
+import type { LifeLogI18n } from './lifeLog';
 import { randomFullName, MALE_GIVEN_NAMES, FEMALE_GIVEN_NAMES } from './names';
 import { inheritAntibodies } from './disease';
 import { Appearance, randomAppearance, inheritAppearance, rollBeauty, applyBeauty, stableAppearance, seededRng } from './appearance';
 import { OwnedHeirloom, VALENTINE_DEFAULT_HEIRLOOMS } from './heirlooms';
-import { chainOfTitle, chainLevel, levelOfLabel, kinOfChain, relationTitle, generationLabel, childWord, parentWord, spouseWord, siblingWord, joinChain, isLineal } from './kinship';
+import { chainOfTitle, chainLevel, levelOfLabel, kinOfChain, relationTitle, generationLabel, childWord, parentWord, spouseWord, siblingWord, joinChain, isLineal, relationLabel } from './kinship';
+import i18n from '../i18n';
 
 export type Gender = '男' | '女';
 export type InteractionKind = 'spar' | 'consult' | 'gift';
@@ -610,10 +612,10 @@ export const ESTRANGED_AFFINITY_DECAY = 3;
 
 /** 能否为这位家人强制相亲；可以时返回 null */
 export const canArrangeMarriage = (member: FamilyMemberView): string | null => {
-  if (member.depth === undefined || member.depth > MATCHMAKING_MAX_DEPTH) return '只能为子女和孙辈安排相亲';
-  if (member.status === '已故') return '这位家人已经过世';
-  if (member.married) return '已经成家了';
-  if (member.age < MATCHMAKING_MIN_AGE) return `${MATCHMAKING_MIN_AGE} 岁以上仍未婚才能强制相亲`;
+  if (member.depth === undefined || member.depth > MATCHMAKING_MAX_DEPTH) return i18n.t('family:arrangeBlocked.depth');
+  if (member.status === '已故') return i18n.t('family:arrangeBlocked.deceased');
+  if (member.married) return i18n.t('family:arrangeBlocked.married');
+  if (member.age < MATCHMAKING_MIN_AGE) return i18n.t('family:arrangeBlocked.minAge', { age: MATCHMAKING_MIN_AGE });
   return null;
 };
 
@@ -646,7 +648,7 @@ export const arrangeMarriage = (
 export interface FamilyLifeResult {
   state: FamilyState;
   /** 本月家族里发生的事（用于提示与日志） */
-  notes: Array<{ title: string; desc: string }>;
+  notes: Array<{ title: string; desc: string; i18n?: LifeLogI18n }>;
 }
 
 /** 每月：配偶寿终则丧偶；每一代成年后代成家、生育下一代 */
@@ -660,7 +662,7 @@ export const monthlyFamilyLife = (
   /** 当家人性别：决定提示中的称谓（孙子 / 外孙等） */
   playerGender: string | null = null,
 ): FamilyLifeResult => {
-  const notes: Array<{ title: string; desc: string; record: boolean }> = [];
+  const notes: Array<{ title: string; desc: string; record: boolean; i18n?: LifeLogI18n }> = [];
   let next = state;
   const surname = getOrigin(state).surname;
   const pg = playerGender === '男' || playerGender === '女' ? playerGender : null;
@@ -673,7 +675,12 @@ export const monthlyFamilyLife = (
       formerSpouses: [...getFormerSpouses(next), { ...s, divorcedYear: year, divorcedMonth: month, widowed: true }],
       events: [...next.events, { year, month, title: '丧偶', desc: `${s.name} 离开了人世，享年 ${year - s.birthYear} 岁。` }],
     };
-    notes.push({ title: `${s.name} 离世`, desc: `配偶 ${s.name} 享年 ${year - s.birthYear} 岁。`, record: false });
+    notes.push({
+      title: `${s.name} 离世`,
+      desc: `配偶 ${s.name} 享年 ${year - s.birthYear} 岁。`,
+      record: false,
+      i18n: { key: 'spouseDied', params: { name: s.name, age: year - s.birthYear } },
+    });
   }
 
   const usedNames = new Set<string>(allDescendants(state.children).map((c) => c.name));
@@ -691,7 +698,12 @@ export const monthlyFamilyLife = (
             ...child,
             spouse: { name: cand.name, gender: cand.gender, birthYear: year - cand.age, occupation: cand.occupation, marriedYear: year, marriedMonth: month, traits: cand.traits ?? [], lifespan: rollKinLifespan(rng), appearance: spouseAppearance(cand, rng) },
           };
-          notes.push({ title: `${c.name} 成家`, desc: `${c.name} 与 ${cand.name}（${cand.occupation}）结为夫妻。`, record: depth <= FAMILY_NOTE_MAX_DEPTH });
+          notes.push({
+            title: `${c.name} 成家`,
+            desc: `${c.name} 与 ${cand.name}（${cand.occupation}）结为夫妻。`,
+            record: depth <= FAMILY_NOTE_MAX_DEPTH,
+            i18n: { key: 'childMarried', params: { name: c.name, spouse: cand.name, occupation: cand.occupation } },
+          });
         }
       }
       // 包办婚姻：磨合中的每月判定结局；与家族生分的好感持续下降
@@ -700,14 +712,29 @@ export const monthlyFamilyLife = (
         if (r < ARRANGED_CONTENT_CHANCE) {
           child = { ...child, arranged: 'content' };
           addAffinity(c.id, ARRANGED_CONTENT_AFFINITY);
-          notes.push({ title: `${c.name} 婚后和睦`, desc: `${c.name} 与 ${child.spouse!.name} 日久生情，对这门亲事渐渐满意。`, record: true });
+          notes.push({
+            title: `${c.name} 婚后和睦`,
+            desc: `${c.name} 与 ${child.spouse!.name} 日久生情，对这门亲事渐渐满意。`,
+            record: true,
+            i18n: { key: 'childArrangedContent', params: { name: c.name, spouse: child.spouse!.name } },
+          });
         } else if (r < ARRANGED_CONTENT_CHANCE + ARRANGED_DIVORCE_CHANCE) {
-          notes.push({ title: `${c.name} 离婚`, desc: `${c.name} 始终不满家里包办的婚事，与 ${child.spouse!.name} 离婚。`, record: true });
+          notes.push({
+            title: `${c.name} 离婚`,
+            desc: `${c.name} 始终不满家里包办的婚事，与 ${child.spouse!.name} 离婚。`,
+            record: true,
+            i18n: { key: 'childArrangedDivorce', params: { name: c.name, spouse: child.spouse!.name } },
+          });
           child = { ...child, spouse: undefined, arranged: undefined };
           addAffinity(c.id, -ARRANGED_DIVORCE_AFFINITY);
         } else if (r < ARRANGED_CONTENT_CHANCE + ARRANGED_DIVORCE_CHANCE + ARRANGED_ESTRANGE_CHANCE) {
           child = { ...child, arranged: 'estranged' };
-          notes.push({ title: `${c.name} 与家族生分`, desc: `${child.spouse!.name} 常吹枕边风，${c.name} 对家族越来越疏远。`, record: true });
+          notes.push({
+            title: `${c.name} 与家族生分`,
+            desc: `${child.spouse!.name} 常吹枕边风，${c.name} 对家族越来越疏远。`,
+            record: true,
+            i18n: { key: 'childArrangedEstranged', params: { name: c.name, spouse: child.spouse!.name } },
+          });
         }
       }
       if (child.spouse && child.arranged === 'estranged') addAffinity(c.id, -ESTRANGED_AFFINITY_DECAY);
@@ -750,10 +777,16 @@ export const monthlyFamilyLife = (
           });
         }
         child = { ...child, kids: [...kids, ...born] };
+        const bornNames = born.map((b) => b.name).join('、');
+        const bornRelations = born.map((b) => relationTitle(joinChain(chain, childWord(b.gender)), pg, false, generationLabel(-depth - 1))).join('、');
         notes.push({
           title: `${c.name} 喜得${twins ? '双胞胎' : born[0].gender === '女' ? '千金' : '麟儿'}`,
-          desc: `${born.map((b) => b.name).join('、')} 降生，是你的${born.map((b) => relationTitle(joinChain(chain, childWord(b.gender)), pg, false, generationLabel(-depth - 1))).join('、')}。`,
+          desc: `${bornNames} 降生，是你的${bornRelations}。`,
           record: depth <= FAMILY_NOTE_MAX_DEPTH,
+          i18n: {
+            key: twins ? 'grandchildTwins' : born[0].gender === '女' ? 'grandchildDaughter' : 'grandchildSon',
+            params: { parent: c.name, names: bornNames, relations: bornRelations },
+          },
         });
       }
     }
@@ -780,7 +813,7 @@ export const monthlyFamilyLife = (
     for (const [id, d] of Object.entries(affinityDelta)) affinity[id] = Math.max(0, Math.min(100, (affinity[id] ?? CHILD_INITIAL_AFFINITY) + d));
     next = { ...next, affinity };
   }
-  return { state: next, notes: notes.filter((n) => n.record || n.title.includes('离世')).map(({ title, desc }) => ({ title, desc })) };
+  return { state: next, notes: notes.filter((n) => n.record || n.title.includes('离世')).map(({ title, desc, i18n }) => ({ title, desc, i18n })) };
 };
 
 // ---------- 同房与领养（第 60 题，默认值） ----------
@@ -797,11 +830,11 @@ export const marriedYears = (state: FamilyState, year: number, month: number) =>
 /** 是否可以领养；不可以时返回原因 */
 export const adoptionBlocked = (state: FamilyState, year: number, month: number): string | null => {
   const s = state.spouse;
-  if (!s) return '已婚才能领养';
-  if (state.children.length >= MAX_CHILDREN) return `子嗣已达 ${MAX_CHILDREN} 人上限`;
-  if (state.children.some((c) => !c.adopted && c.otherParentName === s.name)) return `你和 ${s.name} 已有亲生子女`;
+  if (!s) return i18n.t('family:adoptBlocked.unmarried');
+  if (state.children.length >= MAX_CHILDREN) return i18n.t('family:adoptBlocked.maxChildren', { max: MAX_CHILDREN });
+  if (state.children.some((c) => !c.adopted && c.otherParentName === s.name)) return i18n.t('family:adoptBlocked.hasBio', { spouse: s.name });
   const y = marriedYears(state, year, month);
-  if (y < ADOPTION_MARRIED_YEARS) return `婚后满 ${ADOPTION_MARRIED_YEARS} 年仍没有孩子才能领养（还需 ${Math.ceil(ADOPTION_MARRIED_YEARS - y)} 年）`;
+  if (y < ADOPTION_MARRIED_YEARS) return i18n.t('family:adoptBlocked.years', { years: ADOPTION_MARRIED_YEARS, left: Math.ceil(ADOPTION_MARRIED_YEARS - y) });
   return null;
 };
 
@@ -882,8 +915,8 @@ export const checkCoup = (state: FamilyState, members: FamilyMemberView[], class
     if (ambition >= COUP_AMBITION && m.affinity <= COUP_AFFINITY) {
       const n = (prev[m.id] ?? 0) + 1;
       streak[m.id] = n;
-      if (n === 1) warnings.push(`⚠️ ${m.relation} ${m.name} 野心勃勃，对你心怀不满`);
-      if (n === COUP_MONTHS - 1) warnings.push(`⚠️ ${m.relation} ${m.name} 正在联络族人，再不安抚就要逼宫了`);
+      if (n === 1) warnings.push(i18n.t('family:coupWarnings.start', { relation: relationLabel(m.relation), name: m.name }));
+      if (n === COUP_MONTHS - 1) warnings.push(i18n.t('family:coupWarnings.imminent', { relation: relationLabel(m.relation), name: m.name }));
       if (n >= COUP_MONTHS && !coupBy) coupBy = m.id;
     }
   }
@@ -1223,15 +1256,15 @@ export const monthlyFamilyDrift = (state: FamilyState, members: FamilyMemberView
 // ---------- 互动 ----------
 
 export const canInteract = (state: FamilyState, member: FamilyMemberView, year: number, month: number): string | null => {
-  if (member.isPlayer) return '无法与自己互动';
-  if (member.status === '已故') return `${member.name} 已经故去`;
-  if (state.lastInteraction[member.id] === yearMonthKey(year, month)) return `本月已与 ${member.name} 互动过，下个月再来吧`;
+  if (member.isPlayer) return i18n.t('family:interactBlocked.self');
+  if (member.status === '已故') return i18n.t('family:interactBlocked.deceased', { name: member.name });
+  if (state.lastInteraction[member.id] === yearMonthKey(year, month)) return i18n.t('family:interactBlocked.alreadyMonth', { name: member.name });
   return null;
 };
 
 export const canDoInteraction = (member: FamilyMemberView, kind: InteractionKind, playerAge: number): string | null => {
-  if (kind === 'spar' && member.status === '远游') return `${member.name} 正在远游，无法当面切磋`;
-  if (kind === 'consult' && member.age <= playerAge) return '只能向比你年长的家人请教';
+  if (kind === 'spar' && member.status === '远游') return i18n.t('family:interactBlocked.traveling', { name: member.name });
+  if (kind === 'consult' && member.age <= playerAge) return i18n.t('family:interactBlocked.consultOlder');
   return null;
 };
 

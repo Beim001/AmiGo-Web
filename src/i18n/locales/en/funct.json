@@ -1,0 +1,30 @@
+{
+  "title": "Services",
+  "comingSoon": "Coming Soon",
+  "comingSoonTitle": "{{label}} (Coming Soon)",
+  "comingSoonToast": "\"{{label}}\" is coming soon — stay tuned",
+  "tiles": {
+    "stock": { "label": "Stocks", "sub": "Equity Trading" },
+    "finance": { "label": "Banking", "sub": "Assets & Credit" },
+    "birth": { "label": "Birth Registry", "sub": "Citizen Cert." },
+    "marriage": { "label": "Marriage", "sub": "Civil Union" },
+    "visa": { "label": "Visas", "sub": "Travel Permits" },
+    "immigrate": { "label": "Migrate", "sub": "Residency" },
+    "gender": { "label": "Gender Rights", "sub": "Identity Update" },
+    "housing": { "label": "Real Estate", "sub": "Property Market" },
+    "job": { "label": "Jobs", "sub": "Careers & Pay" },
+    "tax": { "label": "Taxes", "sub": "Income Tax" },
+    "cost": { "label": "Subsidies", "sub": "Cost of Living" },
+    "company": { "label": "Enterprise", "sub": "Company Registry" },
+    "hospital": { "label": "Healthcare", "sub": "Hospital & Clinic" },
+    "license": { "label": "Licenses", "sub": "Mounts & Vehicles" },
+    "education": { "label": "Academy", "sub": "Education & Degrees" },
+    "welfare": { "label": "Welfare", "sub": "Relief & Charity" },
+    "court": { "label": "Court", "sub": "Trials & Appeals" },
+    "prison": { "label": "Prison", "sub": "Sentences" },
+    "org": { "label": "Societies", "sub": "Parties & Clubs" },
+    "movement": { "label": "Movements", "sub": "Rallies & Petitions" },
+    "map_srv": { "label": "City Map", "sub": "Public Facilities" },
+    "entertainment": { "label": "Leisure", "sub": "Theater, Racing & Arena" }
+  }
+}

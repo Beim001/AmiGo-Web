@@ -1,0 +1,30 @@
+{
+  "title": "功能",
+  "comingSoon": "即將開放",
+  "comingSoonTitle": "{{label}}（即將開放）",
+  "comingSoonToast": "「{{label}}」即將開放，敬請期待",
+  "tiles": {
+    "stock": { "label": "交易所", "sub": "股票交易" },
+    "finance": { "label": "財務銀行", "sub": "資產與信用體系" },
+    "birth": { "label": "出生登記", "sub": "新生兒證明" },
+    "marriage": { "label": "結婚登記", "sub": "婚姻關係" },
+    "visa": { "label": "簽證申辦", "sub": "出入境許可" },
+    "immigrate": { "label": "移民居留", "sub": "入籍申請" },
+    "gender": { "label": "性別權利", "sub": "身分資訊更新" },
+    "housing": { "label": "住房地產", "sub": "不動產買賣" },
+    "job": { "label": "就業招聘", "sub": "職場求職" },
+    "tax": { "label": "稅單查詢", "sub": "個人所得稅" },
+    "cost": { "label": "物價補貼", "sub": "生活成本" },
+    "company": { "label": "企業事務", "sub": "公司登記" },
+    "hospital": { "label": "醫療服務", "sub": "醫院診療" },
+    "license": { "label": "駕照管理", "sub": "車輛換證" },
+    "education": { "label": "教育學府", "sub": "入學證明" },
+    "welfare": { "label": "社會福利", "sub": "養老救濟金" },
+    "court": { "label": "法院訴訟", "sub": "法庭調解" },
+    "prison": { "label": "監獄服刑", "sub": "前科記錄" },
+    "org": { "label": "社團政黨", "sub": "組織管理" },
+    "movement": { "label": "公民運動", "sub": "示威遊行" },
+    "map_srv": { "label": "社區地圖", "sub": "公共設施" },
+    "entertainment": { "label": "文娛休閒", "sub": "劇院、賽馬、鬥雞與摔跤" }
+  }
+}

@@ -1,4 +1,72 @@
 // 帝国证券交易所：股票数据、行情推进与开户资格（纯函数，便于测试）
+import i18n from '../i18n';
+import { relationLabel } from './kinship';
+import { kinOccupationLabel } from './familyDisplay';
+
+const SECTOR_KEY_MAP: Record<string, string> = {
+  '重工': 'heavy',
+  '医药': 'pharma',
+  '工坊': 'workshop',
+  '物流': 'logistics',
+  '矿业': 'mining',
+  '科技': 'tech',
+  '消费': 'consumer',
+  '金融': 'finance',
+};
+
+export const sectorLabel = (sector: string): string => {
+  const key = SECTOR_KEY_MAP[sector];
+  if (!key) {
+    return sector;
+  }
+  return i18n.t(`stock:sectors.${key}` as never, { defaultValue: sector }) as string;
+};
+
+export const stockText = (stock: Pick<StockItem, 'id' | 'name' | 'desc' | 'sector'>): { name: string; desc: string; sector: string } => ({
+  name: i18n.t(`stock:stocks.${stock.id}.name` as never, { defaultValue: stock.name }) as string,
+  desc: i18n.t(`stock:stocks.${stock.id}.desc` as never, { defaultValue: stock.desc }) as string,
+  sector: sectorLabel(stock.sector),
+});
+
+export const stockNameByIdOrRaw = (idOrName: string): string => {
+  const matched = INITIAL_STOCKS.find((s) => s.id === idOrName || s.name === idOrName);
+  if (!matched) {
+    return idOrName;
+  }
+  return stockText(matched).name;
+};
+
+const localizeTradingDay = (rawTime: string): string => {
+  const match = rawTime.match(/^交易日 #(\d+)$/);
+  if (match) {
+    return i18n.t('stock:tradingDay', { day: match[1] });
+  }
+  return rawTime;
+};
+
+export const stockNewsText = (news: StockNewsItem): { title: string; desc: string; time: string } => {
+  if (news.id === 'n1') {
+    return {
+      title: i18n.t('stock:initialNews.title'),
+      desc: i18n.t('stock:initialNews.desc'),
+      time: localizeTradingDay(news.time),
+    };
+  }
+  const tplIdx = NEWS_TEMPLATES.findIndex((tpl) => tpl.text === news.title);
+  const title = tplIdx >= 0
+    ? (i18n.t(`stock:newsTemplates.t${tplIdx}` as never, { defaultValue: news.title }) as string)
+    : news.title;
+  const descMatch = news.desc.match(/交易日 #(\d+)[^0-9]*([\d.]+)%/);
+  const desc = descMatch
+    ? i18n.t('stock:newsDesc', { day: descMatch[1], vol: descMatch[2] })
+    : news.desc;
+  return { title, desc, time: localizeTradingDay(news.time) };
+};
+
+export const tradeLogText = (log: StockTradeLog): { stockName: string; time: string } => ({
+  stockName: stockNameByIdOrRaw(log.stockName),
+  time: localizeTradingDay(log.time),
+});
 
 export interface StockItem {
   id: string;
@@ -302,8 +370,12 @@ export interface FinanceBackgroundInput {
 /** 返回满足条件的说明（例如「你曾任交易所代理经纪人」），不满足返回 null */
 export const findFinanceBackground = (input: FinanceBackgroundInput, jobTitleOf: (id: string) => string | undefined): string | null => {
   const financeJob = input.jobIds.find((id) => FINANCE_JOB_IDS.includes(id));
-  if (financeJob) return `${input.playerName}（你）曾任「${jobTitleOf(financeJob) ?? financeJob}」`;
+  if (financeJob) {
+    return i18n.t('stock:financeBg.self', { name: input.playerName, job: jobTitleOf(financeJob) ?? financeJob });
+  }
   const member = input.familyMembers.find((m) => isFinanceOccupation(m.occupation));
-  if (member) return `${member.relation} ${member.name} 从事「${member.occupation}」`;
+  if (member) {
+    return i18n.t('stock:financeBg.member', { relation: relationLabel(member.relation), name: member.name, occupation: kinOccupationLabel(member.occupation) });
+  }
   return null;
 };

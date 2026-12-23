@@ -29,5 +29,28 @@
   "barberNoMoney": "余额不足！理发需要 {{cost}} {{symbol}}",
   "barberDone": "💇 理发完成（-{{cost}} {{symbol}}）",
   "haircut": "理发 {{cost}} {{symbol}}",
-  "barberHint": "五官与肤色是天生的，只能改发型、发色和胡子。"
+  "barberHint": "五官与肤色是天生的，只能改发型、发色和胡子。",
+  "rarities": {
+    "advanced": "高级",
+    "rare": "稀有",
+    "limited": "限定"
+  },
+  "gachaDuplicate": "重复「{{name}}」返还 {{refund}} {{currency}}",
+  "clothing": {
+    "knight": { "name": "骑士盔甲", "effect": "防御力+10" },
+    "casual": { "name": "休闲卫衣", "effect": "魅力+5" },
+    "mage": { "name": "法师长袍", "effect": "魔力+15" },
+    "worker": { "name": "粗布工装", "effect": "工厂与码头的日常" },
+    "student": { "name": "学堂制服", "effect": "立领黑呢学生装" },
+    "padded": { "name": "农家棉袄", "effect": "厚实暖和过寒冬" },
+    "maid": { "name": "女佣围裙", "effect": "大宅里的帮佣装" },
+    "vest": { "name": "商人马甲", "effect": "怀表链与呢绒马甲" },
+    "tailcoat": { "name": "燕尾礼服", "effect": "出入沙龙的正装" },
+    "chapan": { "name": "民族长袍", "effect": "中亚条纹长袍" },
+    "military": { "name": "帝国军装", "effect": "肩章与铜扣" },
+    "victorian": { "name": "维多利亚长裙", "effect": "蕾丝高领与裙撑" },
+    "shawl": { "name": "流苏披肩", "effect": "绣花披肩配长裙" },
+    "court": { "name": "宫廷礼服", "effect": "觐见皇室的盛装" },
+    "noblecoat": { "name": "贵族大衣", "effect": "毛领双排扣大衣" }
+  }
 }

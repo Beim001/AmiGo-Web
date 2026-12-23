@@ -1,0 +1,692 @@
+{
+  "title": "日誌",
+  "all": "全部",
+  "age": "{{age}}歲",
+  "sampleHint": "以下為範例日誌。完成出生登記後，這裡會自動記錄你的人生大事。",
+  "emptyLife": "人生的篇章才剛剛開始。",
+  "emptyCategory": "這個分類下還沒有記錄。",
+  "self": "你",
+  "gender": {
+    "male": "男",
+    "female": "女"
+  },
+  "simFormat": "{{option}}：{{result}}",
+  "categories": {
+    "growth": "成長",
+    "career": "事業",
+    "wealth": "財富",
+    "travel": "出行",
+    "health": "健康",
+    "milestone": "大事",
+    "achievement": "成就",
+    "turning": "轉折"
+  },
+  "samples": {
+    "s1": {
+      "title": "出生降臨",
+      "desc": "你出生在卡羅尼亞帝國首都一個普通家庭，響亮而清脆的啼哭聲劃破了冷冽的清晨。",
+      "tag": "幼年"
+    },
+    "s2": {
+      "title": "啟蒙入學",
+      "desc": "父母將你送入社區公立小學。你展現了對機械構件與算術邏輯的濃厚興趣。",
+      "tag": "學業"
+    },
+    "s3": {
+      "title": "發明比賽獲獎",
+      "desc": "利用廢舊齒輪和發條製作了一個自動定時鬧鐘，獲得青少年科技組二等獎。",
+      "tag": "榮譽"
+    },
+    "s4": {
+      "title": "帝國理工學院錄取",
+      "desc": "以優異成績考入帝國理工學院工程系，正式踏上了獨立探索人生與科學的道路。",
+      "tag": "轉折"
+    },
+    "s5": {
+      "title": "開啟首份工作",
+      "desc": "畢業後加入卡羅尼亞重工集團，成為一名助理機械工程師，獲得了第一筆薪資。",
+      "tag": "就業"
+    },
+    "s6": {
+      "title": "締結良緣",
+      "desc": "與相知相愛的心儀對象在首都大教堂舉辦了溫馨婚禮，組建了美滿的小家庭。",
+      "tag": "婚姻"
+    },
+    "s7": {
+      "title": "創立機械研製所",
+      "desc": "拿出多年積蓄與摯友合夥創立「未來機械研製所」，正式開啟自主創業征程。",
+      "tag": "創業"
+    },
+    "s8": {
+      "title": "新世紀資產大突破",
+      "desc": "研製的新型發條引擎獲得皇室專利認證，工坊獲得巨額訂單，財富大幅提升！",
+      "tag": "里程碑"
+    }
+  },
+  "simEvents": {
+    "wallet": {
+      "headline": "街頭撿到一只鼓鼓的錢包！",
+      "opt0": "交給巡捕房",
+      "opt1": "悄悄據為己有",
+      "r0": "失主登門道謝，送上 100 {{symbol}} 酬謝。",
+      "r1s": "沒人發現，你多了 800 {{symbol}}。",
+      "r1f": "被巡捕抓個正著，罰款 300 {{symbol}}。",
+      "r1j": "還被關進巡捕房拘留了一個月。"
+    },
+    "cold": {
+      "headline": "西伯利亞寒潮南下，氣溫驟降！",
+      "opt0": "添置冬衣",
+      "opt1": "硬扛過去",
+      "r0": "新棉衣暖和又厚實，平安過冬。",
+      "r1s": "咬咬牙挺過去了，什麼事也沒有。",
+      "r1f": "受了風寒，大病一場。"
+    },
+    "tonic": {
+      "headline": "市集來了賣補品的商販",
+      "opt0": "買正經補品",
+      "opt1": "買便宜偏方",
+      "r0": "補品藥效紮實，氣色好了不少。",
+      "r1s": "偏方居然很靈，精神百倍。",
+      "r1f": "偏方吃壞了肚子，躺了好幾天。"
+    },
+    "cholera_rumor": {
+      "headline": "城中傳言霍亂又要來了",
+      "opt0": "閉門不出一陣子",
+      "opt1": "照常出門",
+      "r0": "躲了半個月，少掙了些錢，但平平安安。",
+      "r1s": "只是虛驚一場。",
+      "r1f": "不幸染上急症，上吐下瀉。"
+    },
+    "swim": {
+      "headline": "小夥伴約你去河邊游泳",
+      "opt0": "不去",
+      "opt1": "跟著去",
+      "r0": "你留在家裡，什麼也沒發生。",
+      "r1s": "玩得痛快，身體也結實了。",
+      "r1f": "嗆水溺水，被救上來時嚇壞了。"
+    },
+    "delivery": {
+      "headline": "鄰居請你幫忙送一趟貨",
+      "opt0": "推辭",
+      "opt1": "幫忙送貨",
+      "r0": "你婉言推辭了。",
+      "r1s": "貨送到了，老闆給了 200 {{symbol}}。",
+      "r1f": "路上摔了一跤，膝蓋磕破了。"
+    },
+    "soup": {
+      "headline": "教會在碼頭邊設了施粥棚",
+      "opt0": "排隊領粥",
+      "opt1": "去碼頭搶活",
+      "r0": "一碗熱粥下肚，身上暖和多了。",
+      "r1s": "扛了一天包，掙到 300 {{symbol}}。",
+      "r1f": "被貨箱砸傷了肩膀。"
+    },
+    "lend": {
+      "headline": "老朋友上門借錢",
+      "opt0": "婉言拒絕",
+      "opt1": "借給他",
+      "r0": "朋友有些失望地走了。",
+      "r1s": "朋友如約歸還，還多給了 500 {{symbol}} 利息。",
+      "r1f": "朋友杳無音訊，5,000 {{symbol}} 打了水漂。"
+    },
+    "gamble": {
+      "headline": "有人邀你去地下賭局",
+      "opt0": "不去",
+      "opt1": "下注 2,000 {{symbol}}",
+      "r0": "你繞道回家了。",
+      "r1s": "手氣正旺，贏了 4,000 {{symbol}}！",
+      "r1f": "輸得精光，2,000 {{symbol}} 沒了。",
+      "r1j": "散場時撞上巡捕查抄，被拘留了一個月。"
+    },
+    "overtime": {
+      "headline": "工頭要大家連夜加班趕工",
+      "opt0": "準時下班",
+      "opt1": "留下加班",
+      "r0": "你按時回家休息。",
+      "r1s": "熬了幾個通宵，多掙了 1,500 {{symbol}}。",
+      "r1f": "多掙了 1,500 {{symbol}}，但累倒在工位上。"
+    },
+    "mine_invest": {
+      "headline": "蒸汽工礦實業公開募資！",
+      "opt0": "不投",
+      "opt1": "投資 20,000 {{symbol}}",
+      "r0": "你決定把錢留在手裡。",
+      "r1s": "礦脈豐富，分紅 45,000 {{symbol}}！",
+      "r1f": "勘探失敗，20,000 {{symbol}} 血本無歸。"
+    },
+    "relatives": {
+      "headline": "遠房親戚登門拜訪",
+      "opt0": "設宴款待",
+      "opt1": "推說沒空",
+      "r0": "賓主盡歡，親戚滿意而歸。",
+      "r1s": "親戚識趣地走了。",
+      "r1f": "親戚賴著不走，臨走還借走了 2,000 {{symbol}}。"
+    },
+    "old_injury": {
+      "headline": "舊傷又隱隱作痛",
+      "opt0": "找大夫看看",
+      "opt1": "忍著",
+      "r0": "大夫開了幾副藥，疼痛緩解了。",
+      "r1s": "過幾天自己就好了。",
+      "r1f": "越拖越重，臥床半月。"
+    },
+    "partner_shop": {
+      "headline": "老相識邀你合夥開鋪子",
+      "opt0": "不參與",
+      "opt1": "出資 50,000 {{symbol}}",
+      "r0": "你婉拒了合夥的邀請。",
+      "r1s": "生意興隆，你分得 90,000 {{symbol}}。",
+      "r1f": "鋪子倒閉，50,000 {{symbol}} 虧光。"
+    },
+    "elixir": {
+      "headline": "江湖郎中兜售「長壽丹」",
+      "opt0": "不買",
+      "opt1": "買一顆",
+      "r0": "你搖搖頭走開了。",
+      "r1s": "居然真的精神矍鑠起來。",
+      "r1f": "丹藥裡摻了鉛粉，身體更差了。"
+    },
+    "army": {
+      "headline": "帝國軍徵兵告示貼滿街頭",
+      "opt0": "不報名",
+      "opt1": "應徵入伍",
+      "r0": "你繼續過著平靜的日子。",
+      "r1s": "你在邊境立下戰功，榮獲帝國軍功勳章，退役時領到 3,000 {{symbol}} 犒賞。",
+      "r1f": "你在一次衝突中負傷，提前退役。"
+    },
+    "rescue": {
+      "headline": "有人在河邊落水了！",
+      "opt0": "大聲呼救",
+      "opt1": "跳下去救人",
+      "r0": "巡捕趕來把人救了上來。",
+      "r1s": "你把人救上了岸。她的家族登門道謝，贈予家徽戒指與 2,000 {{symbol}}。",
+      "r1f": "水流太急，你被沖出好遠才爬上岸，大病一場。"
+    },
+    "antique": {
+      "headline": "舊貨攤上有一只蒙塵的懷錶",
+      "opt0": "不買",
+      "opt1": "花 3,000 {{symbol}} 買下",
+      "r0": "你搖搖頭走開了。",
+      "r1s": "經鑑定是真正的古董航海懷錶！",
+      "r1f": "拿去一驗，原來是仿品。"
+    },
+    "grandkids": {
+      "headline": "孫輩們來看望你了",
+      "opt0": "發紅包",
+      "opt1": "不發",
+      "r0": "看著孩子們歡天喜地，你心情大好。",
+      "r1s": "一家人吃了頓團圓飯。",
+      "r1f": "一家人吃了頓團圓飯。"
+    },
+    "smuggle": {
+      "headline": "碼頭有人找你夾帶俄貨",
+      "opt0": "拒絕",
+      "opt1": "夾帶一箱",
+      "r0": "你搖搖頭走開了。",
+      "r1s": "貨物順利出手，賺了 6,000 {{symbol}}。",
+      "r1f": "被關稅局當場查獲。"
+    },
+    "theft": {
+      "headline": "富商的錢袋沒繫緊",
+      "opt0": "走開",
+      "opt1": "順手摸走",
+      "r0": "你擠出人群，沒再回頭。",
+      "r1s": "得手了，錢袋裡有 1,500 {{symbol}}。",
+      "r1f": "被富商的隨從當場按住。"
+    },
+    "brawl": {
+      "headline": "酒館裡有人辱罵你的家族",
+      "opt0": "忍氣吞聲",
+      "opt1": "動手教訓他",
+      "r0": "你放下酒杯離開了酒館。",
+      "r1s": "三拳兩腳把人打趴下，出了口惡氣。",
+      "r1f": "打得頭破血流，巡捕趕到把你帶走。"
+    },
+    "forgery": {
+      "headline": "同僚邀你偽造貨運票據",
+      "opt0": "回絕",
+      "opt1": "合夥幹一票",
+      "r0": "你裝作沒聽懂。",
+      "r1s": "帳目沒被查出，分到 10,000 {{symbol}}。",
+      "r1f": "稽查員對帳時發現了破綻。"
+    },
+    "noble_clash": {
+      "headline": "街上衝撞了貴族的馬車",
+      "opt0": "跪地賠罪",
+      "opt1": "據理力爭",
+      "r0": "挨了幾鞭子，老爺罵罵咧咧地走了。可以到法院起訴他傷人。",
+      "r1s": "圍觀的百姓紛紛幫腔，老爺悻悻離去。",
+      "r1f": "巡捕以衝撞貴族的罪名把你押進大牢。"
+    },
+    "swindled": {
+      "headline": "有人兜售鐵路股份認購證",
+      "opt0": "不買",
+      "opt1": "買下 5,000 {{symbol}}",
+      "r0": "你沒有理會他。",
+      "r1s": "認購證真的漲了，淨賺 5,000 {{symbol}}。",
+      "r1f": "認購證是偽造的，那位先生早已不見蹤影。可以到法院起訴追討。"
+    },
+    "wage_theft": {
+      "headline": "東家拖欠你兩個月工錢",
+      "opt0": "去法院告他",
+      "opt1": "帶人上門討",
+      "r0": "你到法院遞了狀子，等著開庭。",
+      "r1s": "東家怕事鬧大，當場結清 4,000 {{symbol}}。",
+      "r1f": "被東家的打手轟了出來。還可以到法院起訴。"
+    },
+    "robbery": {
+      "headline": "夜路上遇到劫匪",
+      "opt0": "交出錢包",
+      "opt1": "奮力反抗",
+      "r0": "劫匪拿了錢揚長而去。巡捕事後抓到了人，可以起訴追贓。",
+      "r1s": "你大喊著撲上去，劫匪被嚇跑了。",
+      "r1f": "被刺傷了胳膊，錢也被搶走。巡捕事後抓到了人，可以起訴追贓。"
+    }
+  },
+  "entries": {
+    "bankOpen": {
+      "title": "在{{bank}}開戶",
+      "desc": "卡號 {{card}}。"
+    },
+    "bankLoan": {
+      "title": "向{{bank}}貸款",
+      "desc": "借入 {{amount}} {{symbol}}。"
+    },
+    "courtWon": {
+      "title": "{{title}}勝訴",
+      "desc": "{{text}}（花費 {{cost}}）。"
+    },
+    "courtLost": {
+      "title": "{{title}}敗訴",
+      "desc": "{{text}}（花費 {{cost}}）。"
+    },
+    "courtWonLawyer": {
+      "title": "{{title}}勝訴",
+      "desc": "{{text}}（花費 {{cost}}，請了律政士）。"
+    },
+    "courtLostLawyer": {
+      "title": "{{title}}敗訴",
+      "desc": "{{text}}（花費 {{cost}}，請了律政士）。"
+    },
+    "arrangedMarriage": {
+      "title": "為{{member}}包辦婚事",
+      "desc": "{{member}}奉家主之命與 {{spouse}}（{{occupation}}）成婚。"
+    },
+    "genderChanged": {
+      "title": "變更法定性別",
+      "desc": "法定性別由「{{fromGender}}」更正為「{{toGender}}」。"
+    },
+    "hospitalRecovery": {
+      "title": "轉危為安",
+      "desc": "在{{hospital}}接受「{{treatment}}」，健康 {{from}} → {{to}}。"
+    },
+    "diseaseCured": {
+      "title": "治癒{{disease}}",
+      "desc": "在{{hospital}}就醫痊癒。"
+    },
+    "diseaseCuredSimple": {
+      "title": "治癒{{disease}}",
+      "desc": "簡潔模式自動就醫。"
+    },
+    "propertyBought": {
+      "title": "購入房產「{{title}}」",
+      "desc": "位於{{district}}，花費 {{price}} {{symbol}}。"
+    },
+    "propertySold": {
+      "title": "出售房產「{{title}}」",
+      "desc": "扣除交易稅費後入帳 {{refund}} {{symbol}}。"
+    },
+    "propertySoldWithArrears": {
+      "title": "出售房產「{{title}}」",
+      "desc": "扣除交易稅費並結清欠費 {{arrears}} {{symbol}}後入帳 {{refund}} {{symbol}}。"
+    },
+    "propertyArrearsPaid": {
+      "title": "結清「{{title}}」的欠費",
+      "desc": "補交居家開銷 {{arrears}} {{symbol}}。"
+    },
+    "propertyRented": {
+      "title": "租住「{{title}}」",
+      "desc": "位於{{district}}，月租 {{rent}} {{symbol}}。"
+    },
+    "propertyRepossessed": {
+      "title": "房產「{{title}}」被收回",
+      "desc": "拖欠居家開銷超過 {{months}} 個月（共 {{arrears}} {{symbol}}），房產被收回抵債。"
+    },
+    "residencyGranted": {
+      "title": "獲得{{country}}永久居留",
+      "desc": "{{cardName}}，卡號 {{cardNo}}。"
+    },
+    "naturalized": {
+      "title": "入籍{{country}}",
+      "desc": "完成宣誓，正式加入{{country}}國籍。"
+    },
+    "jobHired": {
+      "title": "入職「{{job}}」",
+      "desc": "進入{{department}}任職，日薪 {{salary}} {{symbol}}。"
+    },
+    "jobResigned": {
+      "title": "辭去「{{job}}」",
+      "desc": "離開{{department}}，暫時待業。"
+    },
+    "childJobStarted": {
+      "title": "開始做童工：{{job}}",
+      "desc": "{{desc}}"
+    },
+    "childJobEnded": {
+      "title": "結束童工生涯",
+      "desc": "不再做「{{job}}」，可以正式求職了。"
+    },
+    "leisureBetWon": {
+      "title": "{{venue}}：押中「{{pick}}」",
+      "desc": "在{{venue}}押中「{{pick}}」，贏回 {{payout}}。"
+    },
+    "leisureBetLost": {
+      "title": "{{venue}}：押「{{pick}}」失利",
+      "desc": "在{{venue}}押「{{pick}}」，開出「{{winner}}」，輸掉 {{amount}}。"
+    },
+    "leisureCompete": {
+      "title": "{{venue}}：{{headline}}",
+      "desc": "{{text}}"
+    },
+    "licensePassed": {
+      "title": "考取{{name}}",
+      "desc": "交考試費 {{fee}}，取得{{name}}。"
+    },
+    "vehicleBought": {
+      "title": "購入{{name}}",
+      "desc": "花費 {{price}}。"
+    },
+    "vehicleBoughtRep": {
+      "title": "購入{{name}}",
+      "desc": "花費 {{price}}，聲望 +{{rep}}。"
+    },
+    "vehicleSold": {
+      "title": "出售{{name}}",
+      "desc": "轉賣入帳 {{refund}}。"
+    },
+    "coachmanHired": {
+      "title": "僱用車夫{{name}}",
+      "desc": "月薪 {{wage}}。"
+    },
+    "coachmanBought": {
+      "title": "買下車夫{{name}}",
+      "desc": "在奴隸市場花 {{price}} 買下{{name}}趕車，聲望 {{rep}}。"
+    },
+    "coachmanFreed": {
+      "title": "釋放車夫{{name}}",
+      "desc": "還{{name}}自由，聲望 +{{rep}}。"
+    },
+    "coachmanFired": {
+      "title": "辭退車夫{{name}}",
+      "desc": "不再僱用車夫。"
+    },
+    "ranchPlague": {
+      "title": "馬場鬧馬瘟",
+      "desc": "馬匹染病，本月賣不出馬，還要付獸醫費 {{fee}}。"
+    },
+    "coachmanQuit": {
+      "title": "車夫{{name}}辭工",
+      "desc": "付不起工錢，僱來的車夫辭工離開。"
+    },
+    "coachmanEscapedStarved": {
+      "title": "車夫{{name}}逃跑",
+      "desc": "斷了口糧，買來的車夫趁夜逃走。"
+    },
+    "coachmanEscapedUnrest": {
+      "title": "車夫{{name}}逃跑",
+      "desc": "趁{{event}}的動亂，買來的車夫逃走了。"
+    },
+    "coachmanEscaped": {
+      "title": "車夫{{name}}逃跑",
+      "desc": "買來的車夫趁夜逃走了。"
+    },
+    "marry": {
+      "title": "與 {{name}} 結婚",
+      "desc": "{{gender}} · {{age}} 歲 · {{occupation}}，在帝國民政署登記結婚。"
+    },
+    "divorce": {
+      "title": "與 {{name}} 離婚",
+      "desc": "在帝國民政署辦理了離婚手續。"
+    },
+    "adoptGirl": {
+      "title": "領養 {{child}}",
+      "desc": "與 {{spouse}} 婚後多年無子，領養了 {{age}} 歲的女孩。"
+    },
+    "adoptBoy": {
+      "title": "領養 {{child}}",
+      "desc": "與 {{spouse}} 婚後多年無子，領養了 {{age}} 歲的男孩。"
+    },
+    "auctionBuyout": {
+      "title": "拍得傳家寶：{{name}}",
+      "desc": "在北城拍賣會以 {{paid}} {{symbol}} 一口價買下。"
+    },
+    "auctionWon": {
+      "title": "拍得傳家寶：{{name}}",
+      "desc": "在北城拍賣會以 {{paid}} {{symbol}} 落槌拍得。"
+    },
+    "heirloomGained": {
+      "title": "獲得傳家寶：{{name}}",
+      "desc": "{{desc}}"
+    },
+    "prisonReleasedEarly": {
+      "title": "打點出獄",
+      "desc": "花 {{cost}} 打點獄卒，提前出獄，留下前科（{{years}} 年）。"
+    },
+    "prisonReduced": {
+      "title": "打點獄卒",
+      "desc": "花 {{cost}} 減刑 {{months}} 個月。"
+    },
+    "prisonCompleted": {
+      "title": "刑滿出獄",
+      "desc": "因{{crime}}服刑 {{sentence}} 個月期滿出獄，留下前科（{{years}} 年）。"
+    },
+    "jailed": {
+      "title": "因{{crime}}入獄",
+      "desc": "被判入獄 {{months}} 個月，丟掉了工作，聲望 {{rep}}。可以到法院上訴。"
+    },
+    "stockBigProfit": {
+      "title": "股票大賺：{{stock}}",
+      "desc": "賣出 {{shares}} 股，盈利 {{amount}} {{symbol}}。"
+    },
+    "stockBigLoss": {
+      "title": "股票重虧：{{stock}}",
+      "desc": "賣出 {{shares}} 股，虧損 {{amount}} {{symbol}}。"
+    },
+    "stockOpened": {
+      "title": "開立證券帳戶",
+      "desc": "開戶資格：{{background}}。"
+    },
+    "stockQuickBuy": {
+      "title": "一鍵買入股票",
+      "desc": "{{summary}}，共 {{cost}} {{symbol}}。"
+    },
+    "stockQuickSellProfit": {
+      "title": "一鍵賣出全部股票",
+      "desc": "收回 {{revenue}} {{symbol}}，賺了 {{amount}} {{symbol}}。"
+    },
+    "stockQuickSellLoss": {
+      "title": "一鍵賣出全部股票",
+      "desc": "收回 {{revenue}} {{symbol}}，虧了 {{amount}} {{symbol}}。"
+    },
+    "passportIssued": {
+      "title": "申領護照",
+      "desc": "護照編號 {{passportNo}}。"
+    },
+    "visaGranted": {
+      "title": "獲得{{country}}簽證",
+      "desc": "{{visaType}}，有效期至 {{expire}}。"
+    },
+    "travelAbroad": {
+      "title": "出訪{{country}}",
+      "desc": "{{story}}"
+    },
+    "welfareCash": {
+      "title": "領取{{name}}",
+      "desc": "家境困難，領到{{name}}（+{{amount}} {{symbol}}）。"
+    },
+    "welfareHealth": {
+      "title": "領取{{name}}",
+      "desc": "家境困難，領到{{name}}（健康 +{{amount}}）。"
+    },
+    "renamed": {
+      "title": "改名",
+      "desc": "改名為「{{name}}」。"
+    },
+    "immunityGained": {
+      "title": "獲得{{disease}}抗體",
+      "desc": "痊癒後身體產生了抗體，不會再患這種病。"
+    },
+    "vaccineSuccess": {
+      "title": "接種{{disease}}疫苗",
+      "desc": "接種成功，獲得了抗體。"
+    },
+    "vaccineSuccessSimple": {
+      "title": "接種{{disease}}疫苗",
+      "desc": "簡潔模式自動接種，獲得了抗體。"
+    },
+    "vaccineFailed": {
+      "title": "接種{{disease}}疫苗",
+      "desc": "這次接種沒有產生抗體。"
+    },
+    "vaccineKids": {
+      "title": "孩子們接種{{disease}}疫苗",
+      "desc": "為 {{count}} 個孩子接種，花費 {{total}} {{symbol}}。"
+    },
+    "birthRegistered": {
+      "title": "出生登記",
+      "desc": "出生於{{classLabel}}之家（{{surname}}家族），性別{{gender}}，特質：{{traits}}。"
+    },
+    "charityDonated": {
+      "title": "慷慨解囊",
+      "desc": "向慈善會捐款 {{amount}} {{symbol}}。"
+    },
+    "died": {
+      "title": "辭世",
+      "desc": "{{name}} 離開了人世，享年 {{age}} 歲。"
+    },
+    "maintenanceNoEffect": {
+      "title": "保養調理",
+      "desc": "為{{who}}做了一次保養，這次沒有明顯效果。"
+    },
+    "maintenanceGained": {
+      "title": "保養獲得「{{trait}}」",
+      "desc": "{{who}}透過保養獲得了「{{trait}}」，生育年齡上限延長。"
+    },
+    "maintenanceGainedSimple": {
+      "title": "{{who}}保養獲得「{{trait}}」",
+      "desc": "簡潔模式自動保養。"
+    },
+    "guardianshipStart": {
+      "title": "監護託管",
+      "desc": "{{guardian}}代為管理一半家產 {{held}} {{symbol}}，成年後返還。"
+    },
+    "guardianshipReturned": {
+      "title": "領回託管資產",
+      "desc": "成年了！{{guardian}}返還託管資產 {{held}} {{symbol}}。"
+    },
+    "guardianshipEnded": {
+      "title": "贍養義務結束",
+      "desc": "對{{guardian}}的贍養義務已結束。"
+    },
+    "inheritCoup": {
+      "title": "繼承家業",
+      "desc": "聯合族人逼宮，迫使 {{player}} 退位，接過了家業。"
+    },
+    "inheritRetire": {
+      "title": "繼承家業",
+      "desc": "{{player}} 退居幕後，作為{{relation}}接過了家業。"
+    },
+    "inheritDeath": {
+      "title": "繼承家業",
+      "desc": "{{player}} 辭世後，作為{{relation}}繼承了家業。"
+    },
+    "diseaseContractedNoHeal": {
+      "title": "患上{{disease}}",
+      "desc": "這種病不會自癒，須儘快就醫。"
+    },
+    "diseaseContractedSelfHeal": {
+      "title": "患上{{disease}}",
+      "desc": "約 {{months}} 個月可自癒。"
+    },
+    "diseaseRecovered": {
+      "title": "{{disease}}痊癒",
+      "desc": "熬過病痛，身體逐漸康復。"
+    },
+    "twinsBorn": {
+      "title": "喜得雙胞胎",
+      "desc": "{{names}} 降生。"
+    },
+    "daughterBorn": {
+      "title": "喜得千金",
+      "desc": "{{names}} 降生。"
+    },
+    "sonBorn": {
+      "title": "喜得麟兒",
+      "desc": "{{names}} 降生。"
+    },
+    "illegitimateDaughter": {
+      "title": "私生女降生",
+      "desc": "與 {{parent}} 所生的 {{name}} 降生。"
+    },
+    "illegitimateSon": {
+      "title": "私生子降生",
+      "desc": "與 {{parent}} 所生的 {{name}} 降生。"
+    },
+    "spouseDied": {
+      "title": "{{name}} 離世",
+      "desc": "配偶 {{name}} 享年 {{age}} 歲。"
+    },
+    "childMarried": {
+      "title": "{{name}} 成家",
+      "desc": "{{name}} 與 {{spouse}}（{{occupation}}）結為夫妻。"
+    },
+    "childArrangedContent": {
+      "title": "{{name}} 婚後和睦",
+      "desc": "{{name}} 與 {{spouse}} 日久生情，對這門親事漸漸滿意。"
+    },
+    "childArrangedDivorce": {
+      "title": "{{name}} 離婚",
+      "desc": "{{name}} 始終不滿家裡包辦的婚事，與 {{spouse}} 離婚。"
+    },
+    "childArrangedEstranged": {
+      "title": "{{name}} 與家族生分",
+      "desc": "{{spouse}} 常吹枕邊風，{{name}} 對家族越來越疏遠。"
+    },
+    "grandchildTwins": {
+      "title": "{{parent}} 喜得雙胞胎",
+      "desc": "{{names}} 降生，是你的{{relations}}。"
+    },
+    "grandchildDaughter": {
+      "title": "{{parent}} 喜得千金",
+      "desc": "{{names}} 降生，是你的{{relations}}。"
+    },
+    "grandchildSon": {
+      "title": "{{parent}} 喜得麟兒",
+      "desc": "{{names}} 降生，是你的{{relations}}。"
+    },
+    "familySplit": {
+      "title": "{{relation}} {{name}} 分家",
+      "desc": "長期對當家人不滿，攜一支族人分家出走，分走 {{share}} {{symbol}}。"
+    },
+    "classPromoted": {
+      "title": "家族躋身{{classLabel}}",
+      "desc": "{{reason}}"
+    },
+    "classDemoted": {
+      "title": "家道中落，跌回{{classLabel}}",
+      "desc": "家族資產長期縮水。"
+    },
+    "decadeBirthday": {
+      "title": "{{age}} 歲",
+      "desc": "迎來 {{age}} 歲生日。"
+    },
+    "healthCritical": {
+      "title": "健康告急",
+      "desc": "健康跌至 {{health}}，需要儘快休養或就醫。"
+    },
+    "crisisEntered": {
+      "title": "時局：{{title}}",
+      "desc": "{{desc}}"
+    }
+  }
+}

@@ -36,6 +36,7 @@ import {
 import { CurrencyIcon } from './CurrencyIcon';
 import { CURRENCY } from '../data/seasons';
 import { useTranslation } from 'react-i18next';
+import i18n from '../i18n';
 import { livesIn, propertyUpkeep, REPOSSESS_AFTER_MONTHS } from '../lib/homeUpkeep';
 
 export interface PropertyItem {
@@ -202,6 +203,43 @@ export const HOUSING_MARKET_PROPERTIES: PropertyItem[] = [
 
 // 装潢等级名称的翻译键，下标即 renovationTier
 const RENOVATION_TIER_KEYS = ['renovation.t0', 'renovation.t1', 'renovation.t2', 'renovation.t3'] as const;
+
+const PROPERTY_CATEGORY_KEY_MAP: Record<string, string> = {
+  '住宅公寓': 'apartment',
+  '独栋公馆': 'mansion',
+  '商住洋楼': 'rowhouse',
+  '豪华庄园': 'estate',
+  '地标商业': 'landmark',
+};
+
+export const propertyCategoryLabel = (category: string): string => {
+  const key = PROPERTY_CATEGORY_KEY_MAP[category];
+  if (!key) {
+    return category;
+  }
+  return i18n.t(`housing:categories.${key}` as never, { defaultValue: category }) as string;
+};
+
+export const propertyText = (propOrId: string | Pick<PropertyItem, 'id' | 'title' | 'district'>) => {
+  const id = typeof propOrId === 'string' ? propOrId : propOrId.id;
+  const tpl = HOUSING_MARKET_PROPERTIES.find((p) => p.id === id);
+  const fallbackTitle = typeof propOrId === 'string' ? (tpl?.title ?? id) : propOrId.title;
+  const fallbackDistrict = typeof propOrId === 'string' ? (tpl?.district ?? '') : propOrId.district;
+  const tags = i18n.t(`housing:properties.${id}.tags` as never, { returnObjects: true }) as unknown;
+  const features = i18n.t(`housing:properties.${id}.features` as never, { returnObjects: true }) as unknown;
+  return {
+    title: i18n.t(`housing:properties.${id}.title` as never, { defaultValue: fallbackTitle }) as string,
+    district: i18n.t(`housing:properties.${id}.district` as never, { defaultValue: fallbackDistrict }) as string,
+    category: tpl ? propertyCategoryLabel(tpl.category) : '',
+    layout: i18n.t(`housing:properties.${id}.layout` as never, { defaultValue: tpl?.layout ?? '' }) as string,
+    floor: i18n.t(`housing:properties.${id}.floor` as never, { defaultValue: tpl?.floor ?? '' }) as string,
+    orientation: i18n.t(`housing:properties.${id}.orientation` as never, { defaultValue: tpl?.orientation ?? '' }) as string,
+    unitType: i18n.t(`housing:properties.${id}.unitType` as never, { defaultValue: tpl?.unitType ?? '' }) as string,
+    tags: Array.isArray(tags) ? (tags as string[]) : (tpl?.tags ?? []),
+    description: i18n.t(`housing:properties.${id}.description` as never, { defaultValue: tpl?.description ?? '' }) as string,
+    features: Array.isArray(features) ? (features as string[]) : (tpl?.features ?? []),
+  };
+};
 const RENOVATION_COST_RATIO = [0, 0.1, 0.25, 0.45]; // 占买入价比例
 const RENOVATION_VALUE_BONUS = [1.0, 1.18, 1.45, 1.85]; // 增值倍数
 const RENOVATION_RENT_BONUS = [1.0, 1.25, 1.6, 2.2]; // 租金倍数
@@ -297,10 +335,12 @@ export const HousingModal: React.FC<HousingModalProps> = ({
 
   // 当前住址名称
   const primaryOwned = ownedProperties.find((p) => p.isPrimaryResidence);
-  const currentResidenceName = primaryOwned
-    ? `${primaryOwned.title} (${primaryOwned.district})`
-    : currentRental
-    ? t('residenceRenting', { title: currentRental.title })
+  const primaryText = primaryOwned ? propertyText({ id: primaryOwned.propertyId, title: primaryOwned.title, district: primaryOwned.district }) : null;
+  const currentRentalText = currentRental ? propertyText({ id: currentRental.propertyId, title: currentRental.title, district: currentRental.district }) : null;
+  const currentResidenceName = primaryText
+    ? `${primaryText.title} (${primaryText.district})`
+    : currentRentalText
+    ? t('residenceRenting', { title: currentRentalText.title })
     : t('noResidence');
 
   // 购买房产
@@ -343,14 +383,19 @@ export const HousingModal: React.FC<HousingModalProps> = ({
       setCurrentRental(null);
     }
 
-    addLifeLog('财富', `购入房产「${item.title}」`, `位于${item.district}，花费 ${item.price.toLocaleString()} ${CURRENCY.symbol}。`);
-    showToast(t('toast.bought', { title: item.title }));
+    const pt = propertyText(item);
+    addLifeLog('财富', `购入房产「${item.title}」`, `位于${item.district}，花费 ${item.price.toLocaleString()} ${CURRENCY.symbol}。`, undefined, {
+      key: 'propertyBought',
+      params: { propertyId: item.id, title: item.title, district: item.district, price: item.price.toLocaleString(), symbol: CURRENCY.symbol },
+    });
+    showToast(t('toast.bought', { title: pt.title }));
     setSelectedPropDetail(null);
     setActiveTab('owned');
   };
 
   // 出售房产
   const handleSellProperty = (owned: OwnedProperty) => {
+    const pt = propertyText({ id: owned.propertyId, title: owned.title, district: owned.district });
     const arrears = owned.upkeepArrears || 0;
     const refund = Math.max(0, Math.floor(owned.currentValue * 0.96) - arrears); // 扣除4%交易税费，并先结清居家开销欠费
     setCoins((prev) => prev + refund);
@@ -363,12 +408,21 @@ export const HousingModal: React.FC<HousingModalProps> = ({
     });
 
     const arrearsText = arrears > 0 ? `并结清欠费 ${arrears.toLocaleString()} ${CURRENCY.symbol}` : '';
-    addLifeLog('财富', `出售房产「${owned.title}」`, `扣除交易税费${arrearsText}后到账 ${refund.toLocaleString()} ${CURRENCY.symbol}。`);
-    showToast(arrears > 0 ? t('toast.soldWithArrears', { title: owned.title, arrears: arrears.toLocaleString(), refund: refund.toLocaleString(), symbol: CURRENCY.symbol }) : t('toast.sold', { title: owned.title, refund: refund.toLocaleString(), symbol: CURRENCY.symbol }));
+    addLifeLog(
+      '财富',
+      `出售房产「${owned.title}」`,
+      `扣除交易税费${arrearsText}后到账 ${refund.toLocaleString()} ${CURRENCY.symbol}。`,
+      undefined,
+      arrears > 0
+        ? { key: 'propertySoldWithArrears', params: { propertyId: owned.propertyId, title: owned.title, arrears: arrears.toLocaleString(), refund: refund.toLocaleString(), symbol: CURRENCY.symbol } }
+        : { key: 'propertySold', params: { propertyId: owned.propertyId, title: owned.title, refund: refund.toLocaleString(), symbol: CURRENCY.symbol } },
+    );
+    showToast(arrears > 0 ? t('toast.soldWithArrears', { title: pt.title, arrears: arrears.toLocaleString(), refund: refund.toLocaleString(), symbol: CURRENCY.symbol }) : t('toast.sold', { title: pt.title, refund: refund.toLocaleString(), symbol: CURRENCY.symbol }));
   };
 
   // 结清居家开销欠费（第 76 题）
   const handlePayArrears = (owned: OwnedProperty) => {
+    const pt = propertyText({ id: owned.propertyId, title: owned.title, district: owned.district });
     const arrears = owned.upkeepArrears || 0;
     if (arrears <= 0) return;
     if (coins < arrears) {
@@ -377,12 +431,16 @@ export const HousingModal: React.FC<HousingModalProps> = ({
     }
     setCoins((prev) => prev - arrears);
     setOwnedProperties((prev) => prev.map((p) => (p.id === owned.id ? { ...p, upkeepArrears: 0, upkeepArrearsMonths: 0 } : p)));
-    addLifeLog('财富', `结清「${owned.title}」的欠费`, `补交居家开销 ${arrears.toLocaleString()} ${CURRENCY.symbol}。`);
-    showToast(t('toast.arrearsPaid', { title: owned.title, arrears: arrears.toLocaleString(), symbol: CURRENCY.symbol }));
+    addLifeLog('财富', `结清「${owned.title}」的欠费`, `补交居家开销 ${arrears.toLocaleString()} ${CURRENCY.symbol}。`, undefined, {
+      key: 'propertyArrearsPaid',
+      params: { propertyId: owned.propertyId, title: owned.title, arrears: arrears.toLocaleString(), symbol: CURRENCY.symbol },
+    });
+    showToast(t('toast.arrearsPaid', { title: pt.title, arrears: arrears.toLocaleString(), symbol: CURRENCY.symbol }));
   };
 
   // 切换出租状态
   const handleToggleRentOut = (owned: OwnedProperty) => {
+    const pt = propertyText({ id: owned.propertyId, title: owned.title, district: owned.district });
     if (owned.isPrimaryResidence && !owned.isRentedOut) {
       showToast(t('toast.primaryCannotRent'));
       return;
@@ -400,13 +458,14 @@ export const HousingModal: React.FC<HousingModalProps> = ({
 
     showToast(
       owned.isRentedOut
-        ? t('toast.rentStopped', { title: owned.title })
-        : t('toast.rentListed', { title: owned.title, rent: owned.rentPerMonth.toLocaleString(), symbol: CURRENCY.symbol })
+        ? t('toast.rentStopped', { title: pt.title })
+        : t('toast.rentListed', { title: pt.title, rent: owned.rentPerMonth.toLocaleString(), symbol: CURRENCY.symbol })
     );
   };
 
   // 设为主要居所
   const handleSetPrimary = (owned: OwnedProperty) => {
+    const pt = propertyText({ id: owned.propertyId, title: owned.title, district: owned.district });
     if (owned.isRentedOut) {
       showToast(t('toast.rentedCannotLive'));
       return;
@@ -424,11 +483,12 @@ export const HousingModal: React.FC<HousingModalProps> = ({
       setCurrentRental(null);
     }
 
-    showToast(t('toast.movedIn', { title: owned.title }));
+    showToast(t('toast.movedIn', { title: pt.title }));
   };
 
   // 翻新升级房产
   const handleUpgradeRenovation = (owned: OwnedProperty) => {
+    const pt = propertyText({ id: owned.propertyId, title: owned.title, district: owned.district });
     if (owned.renovationTier >= 3) {
       showToast(t('toast.maxRenovation'));
       return;
@@ -462,11 +522,12 @@ export const HousingModal: React.FC<HousingModalProps> = ({
       })
     );
 
-    showToast(t('toast.renovated', { title: owned.title, tier: t(RENOVATION_TIER_KEYS[nextTier]) }));
+    showToast(t('toast.renovated', { title: pt.title, tier: t(RENOVATION_TIER_KEYS[nextTier]) }));
   };
 
   // 租赁签约
   const handleSignRentalLease = (item: PropertyItem) => {
+    const pt = propertyText(item);
     if (!isRegistered) {
       showToast(t('toast.registerToRent'));
       return;
@@ -498,8 +559,11 @@ export const HousingModal: React.FC<HousingModalProps> = ({
       }))
     );
 
-    addLifeLog('财富', `租住「${item.title}」`, `位于${item.district}，月租 ${item.rentPerMonth.toLocaleString()} ${CURRENCY.symbol}。`);
-    showToast(t('toast.rented', { title: item.title, deposit: deposit.toLocaleString(), symbol: CURRENCY.symbol }));
+    addLifeLog('财富', `租住「${item.title}」`, `位于${item.district}，月租 ${item.rentPerMonth.toLocaleString()} ${CURRENCY.symbol}。`, undefined, {
+      key: 'propertyRented',
+      params: { propertyId: item.id, title: item.title, district: item.district, rent: item.rentPerMonth.toLocaleString(), symbol: CURRENCY.symbol },
+    });
+    showToast(t('toast.rented', { title: pt.title, deposit: deposit.toLocaleString(), symbol: CURRENCY.symbol }));
     setActiveTab('rent');
   };
 
@@ -559,7 +623,7 @@ export const HousingModal: React.FC<HousingModalProps> = ({
           <div className="bg-[#242738] border-2 border-amber-500/80 px-4 py-1.5 rounded-xl shadow-[0_2px_0_#000] flex items-center gap-2 max-w-[220px]">
             <Building2 size={16} className="text-amber-400 flex-shrink-0" />
             <span className="text-amber-300 text-sm font-black tracking-wider truncate">
-              {selectedPropDetail ? t('detailTitle', { title: selectedPropDetail.title }) : t('title')}
+              {selectedPropDetail ? t('detailTitle', { title: propertyText(selectedPropDetail).title }) : t('title')}
             </span>
           </div>
         </div>
@@ -572,7 +636,7 @@ export const HousingModal: React.FC<HousingModalProps> = ({
 
       {/* Category Navigation Tabs */}
       {!selectedPropDetail && (
-        <div className="bg-[#181a24] border-b-2 border-black px-3.5 py-2.5 flex items-center justify-between gap-2 flex-shrink-0 overflow-x-auto no-scrollbar">
+        <div className="bg-[#181a24] border-b-2 border-black px-2.5 py-2 grid grid-cols-4 gap-1.5 flex-shrink-0">
           {[
             { id: 'market', label: t('tabs.market'), icon: Building2, count: HOUSING_MARKET_PROPERTIES.length },
             { id: 'owned', label: t('tabs.owned'), icon: Home, count: ownedProperties.length },
@@ -588,17 +652,17 @@ export const HousingModal: React.FC<HousingModalProps> = ({
                   setActiveTab(tab.id as any);
                   setSelectedPropDetail(null);
                 }}
-                className={`flex-1 py-2.5 px-3 rounded-xl text-xs font-black flex items-center justify-center gap-2 transition-all border-2 border-black shadow-[0_2px_0_#000] active:translate-y-0.5 cursor-pointer whitespace-nowrap ${
+                className={`py-2 px-1.5 rounded-xl text-[10px] sm:text-xs font-black leading-tight flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1.5 transition-all border-2 border-black shadow-[0_2px_0_#000] active:translate-y-0.5 cursor-pointer ${
                   isActive
                     ? 'bg-amber-400 text-black border-black font-black'
                     : 'bg-[#222533] text-gray-400 hover:text-white hover:bg-[#2a2e3f]'
                 }`}
               >
-                <Icon size={15} className={isActive ? 'text-black' : 'text-gray-400'} />
-                <span>{tab.label}</span>
+                <Icon size={14} className={`shrink-0 ${isActive ? 'text-black' : 'text-gray-400'}`} />
+                <span className="truncate max-w-full">{tab.label}</span>
                 {typeof tab.count === 'number' && tab.count > 0 && (
                   <span
-                    className={`text-[11px] px-2 py-0.5 rounded-full font-mono font-bold ml-0.5 ${
+                    className={`hidden sm:inline text-[10px] px-1.5 py-0.5 rounded-full font-mono font-bold ${
                       isActive ? 'bg-black text-amber-300' : 'bg-black/50 text-gray-300'
                     }`}
                   >
@@ -615,6 +679,7 @@ export const HousingModal: React.FC<HousingModalProps> = ({
       <div className="flex-1 overflow-y-auto p-4 sm:p-5 space-y-4 custom-scrollbar bg-[#141620]">
         {selectedPropDetail ? (
           (() => {
+            const pt = propertyText(selectedPropDetail);
             const isOwned = ownedProperties.some((p) => p.propertyId === selectedPropDetail.id);
             const unitPrice = Math.round(selectedPropDetail.price / selectedPropDetail.area);
             const annualYield = ((selectedPropDetail.rentPerMonth * 12 * 100) / selectedPropDetail.price).toFixed(1);
@@ -628,10 +693,10 @@ export const HousingModal: React.FC<HousingModalProps> = ({
                     <div className="space-y-1.5">
                       <div className="flex items-center gap-2 flex-wrap">
                         <span className="text-[10px] font-medium px-2.5 py-0.5 rounded-md bg-[#2b2f42] text-gray-200 border border-black/40">
-                          {selectedPropDetail.category}
+                          {pt.category}
                         </span>
                         <span className="text-[10px] font-mono font-medium px-2 py-0.5 rounded-md bg-amber-500/20 text-amber-300 border border-amber-500/40">
-                          {selectedPropDetail.district}
+                          {pt.district}
                         </span>
                         {isOwned ? (
                           <span className="text-[10px] font-mono font-bold px-2 py-0.5 rounded-md bg-emerald-950/60 text-emerald-300 border border-emerald-500/30 flex items-center gap-1">
@@ -650,7 +715,7 @@ export const HousingModal: React.FC<HousingModalProps> = ({
                         )}
                       </div>
                       <h2 className="text-white font-black text-lg sm:text-xl tracking-wide">
-                        {selectedPropDetail.title}
+                        {pt.title}
                       </h2>
                     </div>
                   </div>
@@ -698,15 +763,15 @@ export const HousingModal: React.FC<HousingModalProps> = ({
                     </div>
                     <div className="bg-[#161823] p-2.5 rounded-xl border border-black space-y-0.5">
                       <span className="text-gray-400 text-[10px]">{t('detail.layout')}</span>
-                      <div className="font-bold text-white text-sm">{selectedPropDetail.layout}</div>
+                      <div className="font-bold text-white text-sm">{pt.layout}</div>
                     </div>
                     <div className="bg-[#161823] p-2.5 rounded-xl border border-black space-y-0.5">
                       <span className="text-gray-400 text-[10px]">{t('detail.orientation')}</span>
-                      <div className="font-bold text-white text-sm">{selectedPropDetail.orientation}</div>
+                      <div className="font-bold text-white text-sm">{pt.orientation}</div>
                     </div>
                     <div className="bg-[#161823] p-2.5 rounded-xl border border-black space-y-0.5">
                       <span className="text-gray-400 text-[10px]">{t('detail.floor')}</span>
-                      <div className="font-bold text-white text-sm">{selectedPropDetail.floor}</div>
+                      <div className="font-bold text-white text-sm">{pt.floor}</div>
                     </div>
                     <div className="bg-[#161823] p-2.5 rounded-xl border border-black space-y-0.5">
                       <span className="text-gray-400 text-[10px]">{t('detail.comfort')}</span>
@@ -726,7 +791,7 @@ export const HousingModal: React.FC<HousingModalProps> = ({
                     <span>{t('detail.description')}</span>
                   </div>
                   <p className="text-gray-300 bg-[#161823] p-3.5 rounded-2xl border border-black/60 leading-relaxed font-sans">
-                    {selectedPropDetail.description}
+                    {pt.description}
                   </p>
                 </div>
 
@@ -737,7 +802,7 @@ export const HousingModal: React.FC<HousingModalProps> = ({
                     <span>{t('detail.features')}</span>
                   </div>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                    {selectedPropDetail.features.map((feat, i) => (
+                    {pt.features.map((feat, i) => (
                       <div
                         key={i}
                         className="bg-[#161823] p-2.5 rounded-xl border border-black flex items-center gap-2 text-gray-200"
@@ -763,16 +828,16 @@ export const HousingModal: React.FC<HousingModalProps> = ({
                 </div>
 
                 {/* Bottom Sticky Action Bar */}
-                <div className="bg-[#1a1d28] border-2 border-black rounded-2xl p-3.5 sm:p-4 shadow-[0_4px_0_#000] flex items-center justify-between gap-3 sticky bottom-2 z-30">
+                <div className="bg-[#1a1d28] border-2 border-black rounded-2xl p-3 sm:p-4 shadow-[0_4px_0_#000] flex flex-wrap sm:flex-nowrap items-center justify-between gap-2 sticky bottom-2 z-30">
                   <button
                     type="button"
                     onClick={() => setSelectedPropDetail(null)}
-                    className="px-4 py-2.5 bg-[#262939] hover:bg-[#32364a] text-gray-200 border-2 border-black rounded-xl text-xs font-black shadow-[0_2px_0_#000] active:translate-y-0.5 cursor-pointer transition-all"
+                    className="px-3 py-2 bg-[#262939] hover:bg-[#32364a] text-gray-200 border-2 border-black rounded-xl text-xs font-black shadow-[0_2px_0_#000] active:translate-y-0.5 cursor-pointer transition-all shrink-0"
                   >
                     {t('detail.backToList')}
                   </button>
 
-                  <div className="flex items-center gap-2 flex-1 justify-end">
+                  <div className="flex flex-wrap items-center gap-2 flex-1 justify-end">
                     {isOwned ? (
                       <button
                         type="button"
@@ -780,9 +845,9 @@ export const HousingModal: React.FC<HousingModalProps> = ({
                           setSelectedPropDetail(null);
                           setActiveTab('owned');
                         }}
-                        className="py-2.5 px-4 bg-emerald-500 hover:bg-emerald-400 text-black border-2 border-black rounded-xl text-xs font-black shadow-[0_2px_0_#000] active:translate-y-0.5 cursor-pointer transition-all flex items-center gap-1.5"
+                        className="py-2 px-3.5 bg-emerald-500 hover:bg-emerald-400 text-black border-2 border-black rounded-xl text-xs font-black shadow-[0_2px_0_#000] active:translate-y-0.5 cursor-pointer transition-all flex items-center gap-1.5"
                       >
-                        <Home size={15} />
+                        <Home size={14} className="shrink-0" />
                         <span>{t('detail.goManage')}</span>
                       </button>
                     ) : (
@@ -791,13 +856,13 @@ export const HousingModal: React.FC<HousingModalProps> = ({
                           type="button"
                           onClick={() => handleSignRentalLease(selectedPropDetail)}
                           disabled={!isRegistered}
-                          className={`py-2.5 px-3.5 rounded-xl border-2 border-black text-xs font-black shadow-[0_2px_0_#000] active:translate-y-0.5 transition-all flex items-center gap-1.5 ${
+                          className={`py-2 px-3 rounded-xl border-2 border-black text-[11px] sm:text-xs font-black shadow-[0_2px_0_#000] active:translate-y-0.5 transition-all flex items-center gap-1 ${
                             !isRegistered
                               ? 'bg-gray-700 text-gray-400 border-gray-600 cursor-not-allowed opacity-60'
                               : 'bg-[#2b2f42] hover:bg-[#363c55] text-white cursor-pointer'
                           }`}
                         >
-                          <Key size={14} />
+                          <Key size={13} className="shrink-0" />
                           <span>{t('detail.rentNow', { amount: (selectedPropDetail.rentPerMonth * 3).toLocaleString(), symbol: CURRENCY.symbol })}</span>
                         </button>
 
@@ -805,13 +870,13 @@ export const HousingModal: React.FC<HousingModalProps> = ({
                           type="button"
                           onClick={() => handleBuyProperty(selectedPropDetail)}
                           disabled={!isRegistered || coins < selectedPropDetail.price}
-                          className={`py-2.5 px-4 rounded-xl border-2 border-black text-xs font-black shadow-[0_2px_0_#000] active:translate-y-0.5 transition-all flex items-center gap-1.5 ${
+                          className={`py-2 px-3 rounded-xl border-2 border-black text-[11px] sm:text-xs font-black shadow-[0_2px_0_#000] active:translate-y-0.5 transition-all flex items-center gap-1 ${
                             !isRegistered || coins < selectedPropDetail.price
                               ? 'bg-gray-700 text-gray-400 border-gray-600 cursor-not-allowed opacity-60'
                               : 'bg-amber-400 hover:bg-amber-300 text-black cursor-pointer'
                           }`}
                         >
-                          <Coins size={14} />
+                          <Coins size={13} className="shrink-0" />
                           <span>{t('detail.buyNow', { amount: selectedPropDetail.price.toLocaleString(), symbol: CURRENCY.symbol })}</span>
                         </button>
                       </>
@@ -865,7 +930,7 @@ export const HousingModal: React.FC<HousingModalProps> = ({
                         : 'bg-[#222534] text-gray-400 hover:text-white'
                     }`}
                   >
-                    {cat === CATEGORY_ALL ? t('all') : cat}
+                    {cat === CATEGORY_ALL ? t('all') : propertyCategoryLabel(cat)}
                   </button>
                 ))}
               </div>
@@ -894,6 +959,7 @@ export const HousingModal: React.FC<HousingModalProps> = ({
             {/* Property Cards List */}
             <div className="space-y-3.5">
               {filteredAndSortedProperties.map((item) => {
+                const pt = propertyText(item);
                 const isOwned = ownedProperties.some((p) => p.propertyId === item.id);
                 const unitPrice = Math.round(item.price / item.area);
                 const annualYield = ((item.rentPerMonth * 12 * 100) / item.price).toFixed(1);
@@ -908,10 +974,10 @@ export const HousingModal: React.FC<HousingModalProps> = ({
                       <div className="min-w-0 flex-1">
                         <div className="flex items-center gap-2 flex-wrap">
                           <h3 className="text-white font-black text-sm sm:text-base tracking-wide truncate">
-                            {item.title}
+                            {pt.title}
                           </h3>
                           <span className="text-[10px] font-medium px-2 py-0.5 rounded-md bg-[#2b2f42] text-gray-300 border border-black/40">
-                            {item.category}
+                            {pt.category}
                           </span>
                           <span className="text-[10px] font-mono font-medium px-1.5 py-0.5 rounded-md bg-emerald-950/60 text-emerald-300 border border-emerald-500/30">
                             {t('list.onSale')}
@@ -920,15 +986,15 @@ export const HousingModal: React.FC<HousingModalProps> = ({
 
                         {/* Specs row (Real Estate style) */}
                         <div className="flex items-center gap-2 text-xs text-gray-400 font-mono mt-1.5 flex-wrap">
-                          <span className="text-gray-200 font-bold">{item.layout}</span>
+                          <span className="text-gray-200 font-bold">{pt.layout}</span>
                           <span className="text-gray-500">|</span>
                           <span className="text-gray-200 font-bold">{item.area} ㎡</span>
                           <span className="text-gray-500">|</span>
-                          <span>{item.orientation}</span>
+                          <span>{pt.orientation}</span>
                           <span className="text-gray-500">|</span>
-                          <span>{item.district}</span>
+                          <span>{pt.district}</span>
                           <span className="text-gray-500">|</span>
-                          <span>{item.floor}</span>
+                          <span>{pt.floor}</span>
                         </div>
                       </div>
 
@@ -945,7 +1011,7 @@ export const HousingModal: React.FC<HousingModalProps> = ({
 
                     {/* Tags Row */}
                     <div className="flex flex-wrap gap-1.5 text-[10px]">
-                      {item.tags.map((tag, i) => (
+                      {pt.tags.map((tag, i) => (
                         <span
                           key={i}
                           className="bg-[#171924] text-gray-300 px-2.5 py-1 rounded-lg border border-black/60 font-medium"
@@ -975,7 +1041,7 @@ export const HousingModal: React.FC<HousingModalProps> = ({
                     </div>
 
                     {/* Action Buttons Bar */}
-                    <div className="flex items-center justify-between pt-2.5 border-t border-black/40 gap-2.5">
+                    <div className="flex flex-wrap items-center justify-between pt-2.5 border-t border-black/40 gap-2">
                       <div className="text-xs text-gray-400 font-mono">
                         {isOwned ? (
                           <span className="text-emerald-400 font-bold flex items-center gap-1.5">
@@ -987,11 +1053,11 @@ export const HousingModal: React.FC<HousingModalProps> = ({
                         )}
                       </div>
 
-                      <div className="flex items-center gap-2">
+                      <div className="flex flex-wrap items-center gap-1.5 ml-auto">
                         <button
                           type="button"
                           onClick={() => setSelectedPropDetail(item)}
-                          className="px-3 py-1.5 rounded-xl border border-black bg-[#2c3044] hover:bg-[#383d57] text-gray-200 text-xs font-bold shadow-[0_2px_0_#000] active:translate-y-0.5 cursor-pointer"
+                          className="px-2.5 py-1.5 rounded-xl border border-black bg-[#2c3044] hover:bg-[#383d57] text-gray-200 text-[11px] sm:text-xs font-bold shadow-[0_2px_0_#000] active:translate-y-0.5 cursor-pointer whitespace-nowrap"
                         >
                           {t('list.detail')}
                         </button>
@@ -1000,7 +1066,7 @@ export const HousingModal: React.FC<HousingModalProps> = ({
                           type="button"
                           onClick={() => handleSignRentalLease(item)}
                           disabled={!isRegistered || isOwned}
-                          className={`px-3 py-1.5 rounded-xl border-2 border-black text-xs font-bold shadow-[0_2px_0_#000] active:translate-y-0.5 transition-all ${
+                          className={`px-2.5 py-1.5 rounded-xl border-2 border-black text-[11px] sm:text-xs font-bold shadow-[0_2px_0_#000] active:translate-y-0.5 transition-all whitespace-nowrap ${
                             !isRegistered || isOwned
                               ? 'bg-gray-700 text-gray-400 border-gray-600 cursor-not-allowed opacity-60'
                               : 'bg-[#2b2f42] hover:bg-[#363c55] text-white cursor-pointer'
@@ -1013,7 +1079,7 @@ export const HousingModal: React.FC<HousingModalProps> = ({
                           type="button"
                           onClick={() => handleBuyProperty(item)}
                           disabled={!isRegistered || coins < item.price}
-                          className={`px-3.5 py-1.5 rounded-xl border-2 border-black text-xs font-black shadow-[0_2px_0_#000] active:translate-y-0.5 transition-all flex items-center gap-1 ${
+                          className={`px-3 py-1.5 rounded-xl border-2 border-black text-[11px] sm:text-xs font-black shadow-[0_2px_0_#000] active:translate-y-0.5 transition-all flex items-center gap-1 whitespace-nowrap ${
                             !isRegistered || coins < item.price
                               ? 'bg-gray-700 text-gray-400 border-gray-600 cursor-not-allowed opacity-60'
                               : 'bg-amber-400 hover:bg-amber-300 text-black cursor-pointer'
@@ -1093,7 +1159,7 @@ export const HousingModal: React.FC<HousingModalProps> = ({
             ) : (
               <div className="space-y-3.5">
                 {ownedProperties.map((owned) => {
-                  const template = HOUSING_MARKET_PROPERTIES.find((t) => t.id === owned.propertyId);
+                  const pt = propertyText({ id: owned.propertyId, title: owned.title, district: owned.district });
                   const nextTier = owned.renovationTier + 1;
                   const canUpgrade = owned.renovationTier < 3;
                   const upgradeCost = canUpgrade
@@ -1109,7 +1175,7 @@ export const HousingModal: React.FC<HousingModalProps> = ({
                       <div className="flex items-start justify-between gap-3 border-b border-black/60 pb-3">
                         <div>
                           <div className="flex items-center gap-2 flex-wrap">
-                            <span className="text-white font-black text-sm sm:text-base">{owned.title}</span>
+                            <span className="text-white font-black text-sm sm:text-base">{pt.title}</span>
                             {owned.isPrimaryResidence && (
                               <span className="bg-amber-500/20 text-amber-300 border border-amber-500/40 text-[10px] font-bold px-2 py-0.5 rounded-md flex items-center gap-1">
                                 <Crown size={11} />
@@ -1123,7 +1189,7 @@ export const HousingModal: React.FC<HousingModalProps> = ({
                             )}
                           </div>
                           <div className="text-xs text-gray-400 font-mono mt-1">
-                            {owned.district} · {template?.layout || t('owned.defaultLayout')} · {t(RENOVATION_TIER_KEYS[owned.renovationTier])}
+                            {pt.district} · {pt.layout || t('owned.defaultLayout')} · {t(RENOVATION_TIER_KEYS[owned.renovationTier])}
                           </div>
                         </div>
 
@@ -1241,11 +1307,11 @@ export const HousingModal: React.FC<HousingModalProps> = ({
                       {t('rent.active')}
                     </span>
                     <h3 className="text-white font-black text-sm sm:text-base mt-1.5">
-                      {currentRental.title}
+                      {currentRentalText?.title ?? currentRental.title}
                     </h3>
                     <div className="flex items-center gap-1.5 text-gray-400 text-xs mt-1">
                       <MapPin size={13} className="text-amber-400" />
-                      <span>{currentRental.district}</span>
+                      <span>{currentRentalText?.district ?? currentRental.district}</span>
                     </div>
                   </div>
 
@@ -1298,20 +1364,22 @@ export const HousingModal: React.FC<HousingModalProps> = ({
             {/* Rental Listings */}
             <div className="space-y-3">
               <div className="text-xs font-bold text-gray-300 px-1">{t('rent.listTitle')}</div>
-              {HOUSING_MARKET_PROPERTIES.slice(0, 4).map((item) => (
+              {HOUSING_MARKET_PROPERTIES.slice(0, 4).map((item) => {
+                const pt = propertyText(item);
+                return (
                 <div
                   key={item.id}
                   className="bg-[#202331] border-2 border-black rounded-2xl p-3.5 sm:p-4 shadow-[0_2px_0_#000] flex items-center justify-between gap-3.5"
                 >
                   <div className="min-w-0 flex-1">
                     <div className="flex items-center gap-2">
-                      <span className="text-white font-bold text-xs sm:text-sm truncate">{item.title}</span>
+                      <span className="text-white font-bold text-xs sm:text-sm truncate">{pt.title}</span>
                       <span className="text-[10px] text-gray-400 bg-[#161823] px-2 py-0.5 rounded border border-black/40">
-                        {item.unitType}
+                        {pt.unitType}
                       </span>
                     </div>
                     <div className="text-gray-400 text-[10px] font-mono mt-1 truncate">
-                      {item.district} · {item.area}㎡ · {item.orientation}
+                      {pt.district} · {item.area}㎡ · {pt.orientation}
                     </div>
                   </div>
 
@@ -1337,7 +1405,8 @@ export const HousingModal: React.FC<HousingModalProps> = ({
                     </button>
                   </div>
                 </div>
-              ))}
+                );
+              })}
             </div>
           </div>
         )}

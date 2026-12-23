@@ -1,0 +1,52 @@
+{
+  "toast": {
+    "copied": "已複製公民身分編號",
+    "stamped": "已加蓋出生登記公章",
+    "royalSurname": "你出生在皇族納海王朝，家族姓只能是「{{surname}}」",
+    "registered": "已完成出生登記：{{name}}，{{classLabel}}之家 · {{surname}}家族，性別【{{gender}}】",
+    "renamed": "已更新公民姓名【{{name}}】"
+  },
+  "error": {
+    "nameRequired": "請輸入名字",
+    "nameInvalid": "姓名不合規，請修改後重試"
+  },
+  "title": "出生登記",
+  "citizen": "合法公民身分",
+  "age": "({{age}} 歲)",
+  "legalFemale": "法定性別：女",
+  "legalMale": "法定性別：男",
+  "idNumber": "公民身分編號",
+  "copyHint": "點擊複製",
+  "status": "公民狀態",
+  "effective": "正式生效",
+  "initialAge": "初始年齡",
+  "initialAgeValue": "8 歲",
+  "issuer": "簽發機構：阿米諾斯民政公署",
+  "era": "登記紀元：西元 {{year}} 年",
+  "stampHint": "點擊加蓋公章",
+  "stampOffice": "阿米諾斯民政署",
+  "stampName": "【出生登記章】",
+  "editName": "修改姓名",
+  "genderRights": "性別權利",
+  "nameLabel": "公民姓名（名 · 姓，合計 2–10 字）",
+  "randomName": "隨機姓名",
+  "givenName": "名",
+  "givenNamePlaceholder": "例如 阿德弟吉",
+  "surname": "姓（家族姓）",
+  "surnamePlaceholder": "留空則隨機",
+  "surnameLocked": "家族姓在出生登記時確定，不能修改",
+  "surnameHint": "家族會沿用這個姓；留空則隨機",
+  "preview": "{{length}}/10 · 預覽：{{name}}",
+  "face": "捏臉",
+  "random": "隨機",
+  "faceHint": "預覽為成年後的樣子。五官與膚色出生後不能再改，髮型、髮色、鬍子可以在商城的理髮店修改。鬍子只有男性顯示；少數人天生「傾國傾城」，會使用特殊外貌。",
+  "notes": {
+    "title": "登記說明",
+    "n1": "• 生理性別將在登記時由系統完全隨機確定（登記完成後可在「性別權利」中更正）。",
+    "n2": "• 登記成功後將確立合法公民身分，產生公民身分編號並加蓋登記公章，初始年齡確立為 8 歲。",
+    "n3": "• 家族會沿用你填寫的姓；留空則按出身隨機。家族階層仍隨機決定，若出生在皇族，家族姓固定為納海。"
+  },
+  "cancel": "取消",
+  "save": "儲存修改",
+  "submit": "完成出生登記"
+}

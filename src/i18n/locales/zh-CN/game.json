@@ -19,5 +19,125 @@
     "childTooYoung": "子女年满 18 岁才能接班",
     "grandchildTooYoung": "孙辈年满 18 岁才能接班"
   },
-  "godMode": "🛠️ 测试兑换码生效：无限现金、无限体力、无限寿命，已解锁全部成就（新增 {{added}} 项）。本赛季成绩不计入排行。"
+  "godMode": "🛠️ 测试兑换码生效：无限现金、无限体力、无限寿命，已解锁全部成就（新增 {{added}} 项）。本赛季成绩不计入排行。",
+  "classes": {
+    "beggar": "乞丐",
+    "commoner": "平民",
+    "modest": "小康",
+    "middle": "中产",
+    "merchant": "富商",
+    "noble": "贵族",
+    "royal": "皇族"
+  },
+  "promotions": {
+    "beggar": "告别流浪，有了安身之所。",
+    "commoner": "家境日渐殷实。",
+    "modest": "置下体面产业，跻身城中中产。",
+    "middle": "生意兴隆，成为一方富商。",
+    "merchant": "家财万贯、声名远扬，蒙帝皇恩准受封爵位。"
+  },
+  "idleOccupation": {
+    "beggarChild": "流浪孩童",
+    "student": "学堂学生",
+    "unemployed": "待业"
+  },
+  "childJobs": {
+    "cj1": { "title": "擦鞋童", "desc": "在北城车站前替旅客擦皮鞋。" },
+    "cj2": { "title": "报童", "desc": "清晨沿街叫卖《帝国远东日报》。" },
+    "cj3": { "title": "作坊学徒", "desc": "在铁匠或木匠作坊打下手，学一门手艺。" },
+    "cj4": { "title": "纺织厂童工", "desc": "在纺纱机间穿梭接线头，一站就是十几个小时。" },
+    "cj5": { "title": "矿场拣煤童", "desc": "在煤堆里分拣煤块，满身煤灰，咳嗽不止。" }
+  },
+  "reputation": {
+    "legend": "名震帝国",
+    "renowned": "名声远扬",
+    "respected": "受人尊敬",
+    "known": "小有名气",
+    "unknown": "无名之辈"
+  },
+  "traits": {
+    "fertile": { "name": "易孕", "desc": "夫妻任一方有此特质：生育概率 ×2" },
+    "twins": { "name": "双胞胎体质", "desc": "夫妻任一方有此特质：双胞胎概率提高到 20%" },
+    "infertile": { "name": "不孕", "desc": "夫妻任一方有此特质：无法生育" },
+    "robust": { "name": "体魄强健", "desc": "患病概率 ×0.5" },
+    "sickly": { "name": "体弱多病", "desc": "患病概率 ×1.5" },
+    "longevity": { "name": "长寿", "desc": "50 岁起每月年龄衰减 -1" },
+    "diligent": { "name": "勤勉", "desc": "月薪 +10%" },
+    "shrewd": { "name": "精明", "desc": "银行存款利息 +20%" },
+    "amiable": { "name": "亲和", "desc": "家族互动好感度额外 +1" },
+    "ambitious": { "name": "野心勃勃", "desc": "成年后野心每年 +4；富商、贵族家族中野心高且对当家人不满时会逼宫" },
+    "beauty": { "name": "倾国倾城", "desc": "天生的特殊外貌；随机 2%，父母一方有 8%，双方都有 40%" },
+    "vigorous": { "name": "精力旺盛", "desc": "生育年龄上限延长到女 50 岁、男 65 岁" },
+    "pampered": { "name": "富养", "desc": "生育年龄上限延长到女 50 岁、男 65 岁" }
+  },
+  "appearance": {
+    "parts": {
+      "skin": "肤色",
+      "face": "脸型",
+      "hair": "发型",
+      "hairColor": "发色",
+      "eyes": "眼睛",
+      "brows": "眉毛",
+      "beard": "胡子"
+    },
+    "options": {
+      "skin": ["白皙", "浅肤", "自然", "小麦", "古铜", "深肤"],
+      "face": ["圆脸", "鹅蛋脸", "方脸"],
+      "hair": ["短发", "侧分", "卷发", "长发", "盘发", "麻花辫", "光头", "波浪发"],
+      "hairColor": ["乌黑", "深棕", "栗色", "金色", "红发", "赤褐"],
+      "eyes": ["圆眼", "大眼", "细长眼", "慵懒眼"],
+      "brows": ["平眉", "挑眉", "浓眉"],
+      "beard": ["无胡子", "八字胡", "山羊胡", "络腮胡"]
+    }
+  },
+  "monthNotes": {
+    "rentIncome": "房租 +{{amount}}",
+    "rentExpense": "租金 -{{amount}}",
+    "childJobEnded": "童工「{{job}}」结束，可正式求职",
+    "childSalary": "童工 +{{amount}}",
+    "salary": "月薪 +{{amount}}",
+    "stipend": "俸禄 +{{amount}}",
+    "prisonNoAllowance": "⛓️ 狱中服刑，没有零花",
+    "allowance": "零花 +{{amount}}",
+    "noAllowance": "没有零花（父母已故或好感度不足 30%）",
+    "upkeepPaid": "居家开销 -{{amount}}",
+    "upkeepArrears": "⚠️ 欠下居家开销 {{added}}（累计 {{total}}）",
+    "upkeepCold": "⚠️ 交不起居家开销，住处没有取暖照明",
+    "repossessed": "⚠️ 「{{title}}」欠费超过 {{months}} 个月，已被收回",
+    "defaultProperty": "房产",
+    "depositInterest": "存款利息 +{{amount}}",
+    "loanInterest": "贷款利息 -{{amount}}",
+    "capitalized": "⚠️ {{amount}} {{symbol}} 利息计入本金",
+    "contracted": "🤒 患上{{disease}}",
+    "recovered": "{{disease}}已痊愈",
+    "immunity": "🛡️ 获得{{disease}}抗体",
+    "diseaseDamage": "{{disease}} -{{damage}}",
+    "lifespan": "🕯️ 寿终正寝",
+    "healthDelta": "健康 {{delta}}",
+    "twinsBorn": "👶👶 双胞胎 {{names}} 降生（可在家族页取名）",
+    "childBorn": "👶 {{name}} 降生（可在家族页取名）",
+    "loverEnded": "无力供养，与 {{name}} 断绝往来",
+    "loverUpkeep": "供养情人 -{{amount}}",
+    "secretDaughter": "🤫 私生女 {{name}} 降生",
+    "secretSon": "🤫 私生子 {{name}} 降生",
+    "tasteChanged": "💝 {{relation}} {{name}} 的喜好从{{from}}变成了{{to}}",
+    "familySplit": "⚠️ {{relation}} {{name}} 分家，分走 {{share}} {{symbol}}",
+    "guardianSupport": "赡养{{guardian}} -{{amount}}",
+    "promoted": "🎖️ 家族晋升为{{classLabel}}",
+    "demoted": "📉 家道中落，家族跌回{{classLabel}}",
+    "newEvent": "📰 新的人生事件",
+    "quietNote": "本月无事发生",
+    "quietMonth": "{{date}} 本月无事发生",
+    "auctionInvited": "📜 收到拍卖会邀请函",
+    "auctionTicket": "📜 北城拍卖会开幕（需购票入场）",
+    "prisonReleased": "🔓 刑满出狱",
+    "prisonLeft": "⛓️ 狱中服刑，还剩 {{months}} 个月",
+    "ranchPlague": "🐴 马场闹马瘟，本月没有收成",
+    "ranchIncome": "马场 +{{amount}}",
+    "ranchIncomeWar": "马场 +{{amount}}（军马抢手）",
+    "vehicleUpkeep": "车马开销 -{{amount}}",
+    "vehicleUnpaid": "⚠️ 养不起车马，本月只能步行",
+    "coachmanQuit": "⚠️ 车夫{{name}}因欠薪辞工",
+    "coachmanEscaped": "⚠️ 车夫{{name}}逃跑了"
+  }
 }

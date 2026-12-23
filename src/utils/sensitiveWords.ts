@@ -1,4 +1,22 @@
 // 敏感词库与不合规名称分类配置
+import i18n from '../i18n';
+
+const CATEGORY_KEY_MAP: Record<string, string> = {
+  '官方与系统伪冒': 'official',
+  '低俗/辱骂与不文明': 'abusive',
+  '违规外挂/私交易': 'cheating',
+  '违规翻墙与网络代理': 'proxy',
+  '政治与合规敏感': 'political',
+};
+
+export const validationCategoryLabel = (category: string): string => {
+  const catKey = CATEGORY_KEY_MAP[category];
+  if (!catKey) {
+    return category;
+  }
+  return i18n.t(`common:nameValidation.categories.${catKey}` as never, { defaultValue: category }) as unknown as string;
+};
+
 export const SENSITIVE_WORDS_CONFIG = [
   {
     category: '官方与系统伪冒',
@@ -120,20 +138,20 @@ export const validatePlayerName = (name: string): { valid: boolean; reason?: str
 
   // 1. 长度校验
   if (trimmed.length < 2) {
-    return { valid: false, reason: '角色昵称至少需要 2 个字符' };
+    return { valid: false, reason: i18n.t('common:nameValidation.tooShort') };
   }
   if (trimmed.length > 10) {
-    return { valid: false, reason: '角色昵称长度不能超过 10 个字符' };
+    return { valid: false, reason: i18n.t('common:nameValidation.tooLong') };
   }
 
   // 2. 空格与不可见字符校验
   if (/\s/.test(name) || /[\u200B-\u200D\uFEFF]/.test(name)) {
-    return { valid: false, reason: '角色昵称包含空格或不可见特殊字符' };
+    return { valid: false, reason: i18n.t('common:nameValidation.whitespace') };
   }
 
   // 3. 纯特殊符号校验
   if (/^[^\w\u4e00-\u9fa5]+$/.test(trimmed)) {
-    return { valid: false, reason: '角色昵称不能全为特殊符号' };
+    return { valid: false, reason: i18n.t('common:nameValidation.symbolsOnly') };
   }
 
   // 4. 敏感词匹配（同时进行原串匹配与去除符号后的二次防绕过匹配）
@@ -151,7 +169,7 @@ export const validatePlayerName = (name: string): { valid: boolean; reason?: str
       ) {
         return {
           valid: false,
-          reason: `包含受限或违规词汇 [${word}] (${group.category})`,
+          reason: i18n.t('common:nameValidation.restricted', { word, category: validationCategoryLabel(group.category) }),
           category: group.category,
           word: word
         };

@@ -1,0 +1,52 @@
+{
+  "defaultPlayerName": "AmiGo·玩家",
+  "resetPlayerName": "阿米諾斯市民",
+  "connecting": "正在連線至 AmiGO 帳號服務...",
+  "toast": {
+    "deceasedCannotAdvance": "💀 角色已故，無法繼續推進時間。可在「推演」或個人中心「重設人生」",
+    "seasonEnded": "📜 {{year}} 年，{{event}}。本賽季推演到此為止，下一賽季開放後繼續。",
+    "seasonEndedDefault": "本賽季結束",
+    "died": "💀 {{date}}：{{name}} 因健康耗盡離世，享年 {{age}} 歲",
+    "crisisTag": "⚠️ 時局劇變",
+    "crisis": "$t(app:toast.crisisTag)：{{title}}！貸款利率上浮 {{rate}}｜{{notes}}",
+    "newMonth": "🗓️ 已步入 {{date}}｜{{notes}}",
+    "birthRegistered": "🎉 出生登記成功！{{name}}，出生在{{classLabel}}之家（{{surname}}家族），性別：{{gender}}，初始年齡：8歲",
+    "lifeReset": "✨ 人生已重設！角色與所有狀態已恢復初始狀態",
+    "inPrison": "⛓️ 正在獄中服刑，出獄後才能處理",
+    "achievement": "🏆 成就達成：{{title}} —— {{desc}}",
+    "immunity": "🛡️ 痊癒後獲得了{{disease}}抗體",
+    "logoutSyncFailed": "⚠️ 無法同步存檔到雲端，請檢查網路後再登出"
+  },
+  "jailed": "⛓️ 因{{crime}}入獄 {{months}} 個月",
+  "donate": {
+    "notRegistered": "請先完成出生登記",
+    "noMoney": "現金不足（需 {{amount}} {{symbol}}）",
+    "thanks": "感謝你的善舉！聲望 +{{gain}}",
+    "capped": "已捐款（本月因慈善獲得的聲望已達上限）"
+  },
+  "familyLabel": "{{surname}}家 · {{classLabel}}",
+  "originLabel": "{{classLabel}} · {{surname}}家族",
+  "notRegistered": "尚未出生登記",
+  "noAntibodies": "暫無",
+  "auction": {
+    "alreadyAdmitted": "你已經可以入場了",
+    "ticketNoMoney": "現金不足，門票需要 {{price}} {{symbol}}",
+    "ticketBought": "🎟️ 已購買門票（-{{price}} {{symbol}}），歡迎入場",
+    "lotMissing": "拍品不存在",
+    "lotFallbackName": "拍品",
+    "passed": "你放棄了「{{name}}」",
+    "bidRequired": "請輸入出價",
+    "bidNoMoney": "現金不足（需要 {{want}} {{symbol}}，現金 {{coins}} {{symbol}}）",
+    "bidInvalid": "出價無效",
+    "outbid": "其他競買人跟價到 {{price}} {{symbol}}，要繼續加價嗎？",
+    "wonBuyout": "🎉 一口價以 {{paid}} {{symbol}} 拍得「{{name}}」",
+    "wonHammer": "🎉 落槌！以 {{paid}} {{symbol}} 拍得「{{name}}」"
+  },
+  "cloudConflict": {
+    "title": "☁️ 發現兩份不同的存檔",
+    "desc": "這台裝置上的進度與雲端存檔不一致（可能在其他裝置上玩過）。請選擇要保留哪一份，另一份將被覆寫。",
+    "remoteSavedAt": "雲端存檔儲存於 {{time}}",
+    "useCloud": "使用雲端存檔",
+    "useLocal": "使用本機存檔"
+  }
+}

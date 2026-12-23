@@ -1,27 +1,29 @@
 import React, { useState } from 'react';
 import { childLifespan, ageAt, generateSpouseCandidates, marry, MARRIAGE_FEE, MARRIAGE_MIN_AGE, SPOUSE_MEMBER_ID, canInteract, applyInteraction, GIFT_COST, addHeirloom, buildFamilyMembers, listHeirs, Gender, FamilyMemberView } from '../lib/family';
-import { affinityBonus, rollMaintenance, fertileMaxAge, MAINTENANCE_COST, FERTILITY_TRAITS, SIMPLE_MAINTENANCE_CHANCE, SIMPLE_MAINTENANCE_RESERVE, traitNames, traitById } from '../lib/traits';
+import { affinityBonus, rollMaintenance, fertileMaxAge, MAINTENANCE_COST, FERTILITY_TRAITS, SIMPLE_MAINTENANCE_CHANCE, SIMPLE_MAINTENANCE_RESERVE, traitNames, traitById, traitText } from '../lib/traits';
 import { REP } from '../lib/reputation';
 import { unlockAchievement, recordGiftsGiven } from '../lib/achievements';
 import { currentSeason, CURRENCY } from '../data/seasons';
-import { VACCINE_SUCCESS, vaccinesAvailable } from '../lib/disease';
+import { VACCINE_SUCCESS, diseaseLabel, vaccinesAvailable } from '../lib/disease';
 import { SimpleCard } from '../components/SimpleModeView';
 import { autoOptionIndex, recommendJobs, recommendHome, shouldSuggestHome, buyRecommended, sellAll } from '../lib/simpleMode';
-import { giftById, giftAffinityGain, removeGift } from '../lib/gifts';
-import { classById, readChildJob, CHILD_JOB_KEY, CHILD_LABOR_MAX_AGE, CHILD_JOBS } from '../lib/lineage';
+import { giftById, giftAffinityGain, removeGift, giftText } from '../lib/gifts';
+import { classById, readChildJob, CHILD_JOB_KEY, CHILD_LABOR_MAX_AGE, CHILD_JOBS, childJobText } from '../lib/lineage';
 import { heirloomById } from '../lib/heirlooms';
 import { diseaseInfo } from '../lib/disease';
-import { eventDef, resolveOption } from '../lib/simEvents';
+import { eventDef, resolveOption, simEventText, simResultText } from '../lib/simEvents';
 import { addLifeLog } from '../lib/lifeLog';
 import { isMinor } from '../lib/monthly';
 import { loadMarket, STOCK_KEYS, StockHolding, StockTradeLog } from '../lib/stockMarket';
-import { JOB_POSITIONS, readCurrentJobId, readJobHistoryIds, CURRENT_JOB_KEY, JOB_HISTORY_KEY } from '../components/JobModal';
+import { JOB_POSITIONS, jobText, readCurrentJobId, readJobHistoryIds, CURRENT_JOB_KEY, JOB_HISTORY_KEY } from '../components/JobModal';
 import { loadLicenses, meetsLicense } from '../lib/vehicles';
 import { isInPrison, candidateCount, hasActiveRecord, barredByRecord } from '../lib/prison';
 import { addCase, loadCases, saveCases, suitCase } from '../lib/court';
-import { HOUSING_MARKET_PROPERTIES } from '../components/HousingModal';
+import { HOUSING_MARKET_PROPERTIES, propertyText } from '../components/HousingModal';
 import { loadStored, saveStored } from '../lib/storage';
 import { seededRng } from '../lib/appearance';
+import { relationLabel } from '../lib/kinship';
+import { kinOccupationLabel } from '../lib/familyDisplay';
 import type { Game } from './useGameState';
 import i18n from '../i18n';
 
@@ -112,27 +114,35 @@ export const useSimpleMode = ({
     const parentsPay = isMinor(currentAge) && familyClass.parentsPayMedical;
     if (currentDisease) {
       const cost = parentsPay ? 0 : currentDisease.cost;
+      const localized = diseaseLabel(currentDisease.id);
       if (cash >= cost) {
         cash -= cost;
         setDisease(null);
         unlockAchievement('cured');
-        addLifeLog('健康', `治愈${currentDisease.name}`, '简洁模式自动就医。');
-        if (gainRecoveryImmunity(currentDisease.id)) out.push(i18n.t('simple:auto.immunity', { disease: currentDisease.name }));
-        out.push(cost > 0 ? i18n.t('simple:auto.curedPaid', { disease: currentDisease.name, cost: cost.toLocaleString(), symbol: CURRENCY.symbol }) : i18n.t('simple:auto.curedByParents', { disease: currentDisease.name }));
+        addLifeLog('健康', `治愈${currentDisease.name}`, '简洁模式自动就医。', undefined, {
+          key: 'diseaseCuredSimple',
+          params: { disease: currentDisease.name, diseaseId: currentDisease.id },
+        });
+        if (gainRecoveryImmunity(currentDisease.id)) out.push(i18n.t('simple:auto.immunity', { disease: localized }));
+        out.push(cost > 0 ? i18n.t('simple:auto.curedPaid', { disease: localized, cost: cost.toLocaleString(), symbol: CURRENCY.symbol }) : i18n.t('simple:auto.curedByParents', { disease: localized }));
       } else {
-        out.push(i18n.t('simple:auto.cureNoMoney', { disease: currentDisease.name, cost: cost.toLocaleString(), symbol: CURRENCY.symbol }));
+        out.push(i18n.t('simple:auto.cureNoMoney', { disease: localized, cost: cost.toLocaleString(), symbol: CURRENCY.symbol }));
       }
     }
     // 每月自动给自己接种一种还没有抗体的疫苗（钱够时）
     const nextVaccine = vaccinesAvailable(gameYear).find((d) => !antibodies.includes(d.id) && cash >= (d.vaccineCost ?? 0) + 5000);
     if (nextVaccine) {
       cash -= nextVaccine.vaccineCost ?? 0;
+      const localizedVaccine = diseaseLabel(nextVaccine.id);
       if (Math.random() < VACCINE_SUCCESS) {
         setAntibodies((prev) => (prev.includes(nextVaccine.id) ? prev : [...prev, nextVaccine.id]));
-        addLifeLog('健康', `接种${nextVaccine.name}疫苗`, '简洁模式自动接种，获得了抗体。');
-        out.push(i18n.t('simple:auto.vaccineSuccess', { disease: nextVaccine.name }));
+        addLifeLog('健康', `接种${nextVaccine.name}疫苗`, '简洁模式自动接种，获得了抗体。', undefined, {
+          key: 'vaccineSuccessSimple',
+          params: { disease: nextVaccine.name, diseaseId: nextVaccine.id },
+        });
+        out.push(i18n.t('simple:auto.vaccineSuccess', { disease: localizedVaccine }));
       } else {
-        out.push(i18n.t('simple:auto.vaccineFailed', { disease: nextVaccine.name }));
+        out.push(i18n.t('simple:auto.vaccineFailed', { disease: localizedVaccine }));
       }
     }
     if (hp < 40) {
@@ -158,14 +168,16 @@ export const useSimpleMode = ({
       hp = godMode ? 100 : Math.max(0, Math.min(100, hp + result.health));
       score += result.score;
       resolved.push(inst.uid);
-      addLifeLog('大事', def.headline, `${option.label}：${result.text}`);
-      out.push(i18n.t('simple:auto.event', { headline: def.headline, result: result.text }));
+      addLifeLog('大事', def.headline, `${option.label}：${result.text}`, undefined, {
+        simEvent: { id: def.id, optionIndex: idx, succeeded: result.succeeded, jailed: Boolean(result.jail), symbol: CURRENCY.symbol },
+      });
+      out.push(i18n.t('simple:auto.event', { headline: simEventText(def).headline, result: simResultText(def, idx, result) }));
       // 受害后可到法院起诉（第 67.6 题）
       if (result.lawsuit) saveCases(addCase(loadCases(), suitCase(result.lawsuit, gameYear, gameMonth, inst.uid)));
       if (result.heirloom) {
         const h = heirloomById(result.heirloom);
         fam = addHeirloom(fam, { id: result.heirloom, source: def.title, year: gameYear, month: gameMonth, keeper: '当家人' });
-        if (h) addLifeLog('大事', `获得传家宝：${h.name}`, h.desc);
+        if (h) addLifeLog('大事', `获得传家宝：${h.name}`, h.desc, undefined, { key: 'heirloomGained', params: { heirloomId: h.id, name: h.name, desc: h.desc } });
       }
     }
     if (resolved.length > 0) {
@@ -188,11 +200,11 @@ export const useSimpleMode = ({
       if (best) {
         inv = removeGift(inv, best.id) ?? inv;
         fam = applyInteraction(fam, m, 'gift', gameYear, gameMonth, affinityBonus(playerTraits), giftAffinityGain(best, m, fam.giftTastes));
-        out.push(i18n.t('simple:auto.giftFromBag', { relation: m.relation, gift: best.name }));
+        out.push(i18n.t('simple:auto.giftFromBag', { relation: relationLabel(m.relation), gift: giftText(best.id).name }));
       } else if (cash >= GIFT_COST + 2000) {
         cash -= GIFT_COST;
         fam = applyInteraction(fam, m, 'gift', gameYear, gameMonth, affinityBonus(playerTraits));
-        out.push(i18n.t('simple:auto.giftBought', { relation: m.relation, cost: GIFT_COST, symbol: CURRENCY.symbol }));
+        out.push(i18n.t('simple:auto.giftBought', { relation: relationLabel(m.relation), cost: GIFT_COST, symbol: CURRENCY.symbol }));
       } else continue;
       given++;
     }
@@ -213,9 +225,13 @@ export const useSimpleMode = ({
       maintainCount++;
       const r = rollMaintenance(traits, Math.random, SIMPLE_MAINTENANCE_CHANCE);
       if (r.gained) {
-        const name = traitById(r.gained)?.name ?? r.gained;
-        out.push(i18n.t('simple:auto.maintenanceGained', { who, trait: name }));
-        addLifeLog('健康', `${who}保养获得「${name}」`, '简洁模式自动保养。');
+        const zhName = traitById(r.gained)?.name ?? r.gained;
+        const localizedTrait = traitText(r.gained).name;
+        out.push(i18n.t('simple:auto.maintenanceGained', { who, trait: localizedTrait }));
+        addLifeLog('健康', `${who}保养获得「${zhName}」`, '简洁模式自动保养。', undefined, {
+          key: 'maintenanceGainedSimple',
+          params: { who: key === 'self' ? '__self__' : who, traitId: r.gained, trait: zhName },
+        });
       }
       return r.traits;
     };
@@ -247,7 +263,9 @@ export const useSimpleMode = ({
     if (fam !== family) setFamily(fam);
     setCoins(cash);
     setHealth(hp);
-    if (hp <= 0) addLifeLog('大事', '辞世', `${playerName} 离开了人世，享年 ${currentAge} 岁。`);
+    if (hp <= 0) {
+      addLifeLog('大事', '辞世', `${playerName} 离开了人世，享年 ${currentAge} 岁。`, undefined, { key: 'died', params: { name: playerName, age: currentAge } });
+    }
     return out;
   };
 
@@ -282,7 +300,7 @@ export const useSimpleMode = ({
         question: i18n.t('simple:card.heirQuestion', { name: playerName }),
         hint: heirs.length > 0 ? i18n.t('simple:card.heirHint') : i18n.t('simple:card.heirNone'),
         choices: [
-          ...heirs.map((h) => ({ id: h.id, title: i18n.t('simple:card.heirChoice', { name: h.name }), detail: i18n.t('simple:card.heirDetail', { relation: h.relation, age: h.age }) })),
+          ...heirs.map((h) => ({ id: h.id, title: i18n.t('simple:card.heirChoice', { name: h.name }), detail: i18n.t('simple:card.heirDetail', { relation: relationLabel(h.relation), age: h.age }) })),
           { id: 'restart', title: i18n.t('simple:card.restart'), detail: i18n.t('simple:card.restartDetail') },
         ],
       };
@@ -299,7 +317,10 @@ export const useSimpleMode = ({
         hint: i18n.t('simple:card.jobHint'),
         laterLabel: i18n.t('simple:card.later'),
         // 需要执照的职业只推荐给已持照的人（第 67.4 题）
-        choices: recommendJobs(JOB_POSITIONS.filter((j) => meetsLicense(j, loadLicenses()) && !barredByRecord(j, hasActiveRecord(gameYear, gameMonth))), familyClass.id, seededRng(`simple_jobs_${gameYear}_${gameMonth}`)).map((j) => ({ id: j.id, title: j.title, detail: i18n.t('simple:card.jobDetail', { department: j.department, salary: (j.dailySalary * 22).toLocaleString(), symbol: CURRENCY.symbol }) })),
+        choices: recommendJobs(JOB_POSITIONS.filter((j) => meetsLicense(j, loadLicenses()) && !barredByRecord(j, hasActiveRecord(gameYear, gameMonth))), familyClass.id, seededRng(`simple_jobs_${gameYear}_${gameMonth}`)).map((j) => {
+          const jt = jobText(j);
+          return { id: j.id, title: jt.title, detail: i18n.t('simple:card.jobDetail', { department: jt.department, salary: (j.dailySalary * 22).toLocaleString(), symbol: CURRENCY.symbol }) };
+        }),
       };
     }
     if (currentAge >= 8 && currentAge <= CHILD_LABOR_MAX_AGE && familyClass.childLabor && !childJob && !snoozed('child')) {
@@ -309,7 +330,7 @@ export const useSimpleMode = ({
         question: i18n.t('simple:card.childJobQuestion'),
         hint: i18n.t('simple:card.childJobHint'),
         laterLabel: i18n.t('simple:card.childJobLater'),
-        choices: [...CHILD_JOBS].sort((a, b) => a.healthCost - b.healthCost || b.salary - a.salary).slice(0, 3).map((j) => ({ id: `child:${j.id}`, title: j.title, detail: i18n.t('simple:card.childJobDetail', { salary: j.salary, health: j.healthCost, symbol: CURRENCY.symbol }) })),
+        choices: [...CHILD_JOBS].sort((a, b) => a.healthCost - b.healthCost || b.salary - a.salary).slice(0, 3).map((j) => ({ id: `child:${j.id}`, title: childJobText(j).title, detail: i18n.t('simple:card.childJobDetail', { salary: j.salary, health: j.healthCost, symbol: CURRENCY.symbol }) })),
       };
     }
     if (currentAge >= MARRIAGE_MIN_AGE && currentAge < 45 && !family.spouse && !snoozed('marriage')) {
@@ -319,7 +340,7 @@ export const useSimpleMode = ({
         question: i18n.t('simple:card.marriageQuestion'),
         hint: i18n.t('simple:card.marriageHint', { fee: MARRIAGE_FEE.toLocaleString(), symbol: CURRENCY.symbol }),
         laterLabel: i18n.t('simple:card.later'),
-        choices: simpleSpouseCandidates.map((c, i) => ({ id: String(i), title: c.name, detail: c.traits?.length ? i18n.t('simple:card.spouseDetailTraits', { age: c.age, occupation: c.occupation, traits: traitNames(c.traits).join(i18n.t('common:listSeparator')) }) : i18n.t('simple:card.spouseDetail', { age: c.age, occupation: c.occupation }) })),
+        choices: simpleSpouseCandidates.map((c, i) => ({ id: String(i), title: c.name, detail: c.traits?.length ? i18n.t('simple:card.spouseDetailTraits', { age: c.age, occupation: kinOccupationLabel(c.occupation), traits: traitNames(c.traits).join(i18n.t('common:listSeparator')) }) : i18n.t('simple:card.spouseDetail', { age: c.age, occupation: kinOccupationLabel(c.occupation) }) })),
       };
     }
     const owned = (() => {
@@ -340,7 +361,7 @@ export const useSimpleMode = ({
           question: i18n.t('simple:card.homeQuestion'),
           hint: i18n.t('simple:card.homeHint'),
           laterLabel: i18n.t('simple:card.later'),
-          choices: [{ id: home.id, title: home.title, detail: i18n.t('simple:card.homeDetail', { price: home.price.toLocaleString(), comfort: home.comfortBonus, symbol: CURRENCY.symbol }) }],
+          choices: [{ id: home.id, title: propertyText(home).title, detail: i18n.t('simple:card.homeDetail', { price: home.price.toLocaleString(), comfort: home.comfortBonus, symbol: CURRENCY.symbol }) }],
         };
       }
     }
@@ -360,8 +381,8 @@ export const useSimpleMode = ({
         try {
           localStorage.setItem(CHILD_JOB_KEY, j.id);
         } catch (e) {}
-        addLifeLog('事业', `开始做童工「${j.title}」`, j.desc);
-        showToast(i18n.t('simple:toast.childJobStarted', { job: j.title, salary: j.salary, symbol: CURRENCY.symbol }));
+        addLifeLog('事业', `开始做童工「${j.title}」`, j.desc, undefined, { key: 'childJobStarted', params: { childJobId: j.id, job: j.title, desc: j.desc } });
+        showToast(i18n.t('simple:toast.childJobStarted', { job: childJobText(j).title, salary: j.salary, symbol: CURRENCY.symbol }));
         setSimpleSnooze((s) => ({ ...s }));
         return;
       }
@@ -372,8 +393,12 @@ export const useSimpleMode = ({
         const history = readJobHistoryIds();
         if (!history.includes(job.id)) localStorage.setItem(JOB_HISTORY_KEY, JSON.stringify([job.id, ...history]));
       } catch (e) {}
-      addLifeLog('事业', `入职「${job.title}」`, `进入${job.department}任职，日薪 ${job.dailySalary} ${CURRENCY.symbol}。`);
-      showToast(i18n.t('simple:toast.jobStarted', { department: job.department, job: job.title }));
+      const jt = jobText(job);
+      addLifeLog('事业', `入职「${job.title}」`, `进入${job.department}任职，日薪 ${job.dailySalary} ${CURRENCY.symbol}。`, undefined, {
+        key: 'jobHired',
+        params: { jobId: job.id, job: job.title, department: job.department, salary: job.dailySalary, symbol: CURRENCY.symbol },
+      });
+      showToast(i18n.t('simple:toast.jobStarted', { department: jt.department, job: jt.title }));
       setSimpleSnooze((s) => ({ ...s }));
       return;
     }
@@ -387,7 +412,10 @@ export const useSimpleMode = ({
       setCoins((prev) => prev - MARRIAGE_FEE);
       setFamily((prev) => marry(prev, c, gameYear, gameMonth));
       changeReputation(REP.marriage);
-      addLifeLog('大事', `与 ${c.name} 结婚`, `${c.gender} · ${c.age} 岁 · ${c.occupation}，在帝国民政署登记结婚。`);
+      addLifeLog('大事', `与 ${c.name} 结婚`, `${c.gender} · ${c.age} 岁 · ${c.occupation}，在帝国民政署登记结婚。`, undefined, {
+        key: 'marry',
+        params: { name: c.name, gender: c.gender, age: c.age, occupation: c.occupation },
+      });
       showToast(i18n.t('simple:toast.married', { name: c.name }));
       return;
     }
@@ -417,9 +445,12 @@ export const useSimpleMode = ({
         if (list.length === 0) localStorage.removeItem('amigo_current_rental');
       } catch (e) {}
       setCoins((prev) => prev - home.price);
-      addLifeLog('财富', `购入房产「${home.title}」`, `位于${home.district}，花费 ${home.price.toLocaleString()} ${CURRENCY.symbol}。`);
+      addLifeLog('财富', `购入房产「${home.title}」`, `位于${home.district}，花费 ${home.price.toLocaleString()} ${CURRENCY.symbol}。`, undefined, {
+        key: 'propertyBought',
+        params: { propertyId: home.id, title: home.title, district: home.district, price: home.price.toLocaleString(), symbol: CURRENCY.symbol },
+      });
       unlockAchievement('home');
-      showToast(i18n.t('simple:toast.homeBought', { home: home.title }));
+      showToast(i18n.t('simple:toast.homeBought', { home: propertyText(home).title }));
     }
   };
 
@@ -479,14 +510,21 @@ export const useSimpleMode = ({
     setMaintenanceLog((prev) => ({ ...prev, [target]: gameYear * 12 + gameMonth }));
     const r = rollMaintenance(current);
     if (!r.gained) {
-      addLifeLog('健康', '保养调理', `为${who}做了一次保养，这次没有明显效果。`);
+      addLifeLog('健康', '保养调理', `为${who}做了一次保养，这次没有明显效果。`, undefined, {
+        key: 'maintenanceNoEffect',
+        params: { who: target === 'self' ? '__self__' : who },
+      });
       return i18n.t('simple:maintenance.noEffect', { who, cost: MAINTENANCE_COST.toLocaleString(), symbol: CURRENCY.symbol });
     }
     if (target === 'self') setPlayerTraits(r.traits);
     else setFamily((prev) => (prev.spouse ? { ...prev, spouse: { ...prev.spouse, traits: r.traits } } : prev));
-    const name = traitById(r.gained)?.name ?? r.gained;
-    addLifeLog('健康', `保养获得「${name}」`, `${who}通过保养获得了「${name}」，生育年龄上限延长。`);
-    return i18n.t('simple:maintenance.gained', { who, trait: name });
+    const zhName = traitById(r.gained)?.name ?? r.gained;
+    const localizedTrait = traitText(r.gained).name;
+    addLifeLog('健康', `保养获得「${zhName}」`, `${who}通过保养获得了「${zhName}」，生育年龄上限延长。`, undefined, {
+      key: 'maintenanceGained',
+      params: { who: target === 'self' ? '__self__' : who, traitId: r.gained, trait: zhName },
+    });
+    return i18n.t('simple:maintenance.gained', { who, trait: localizedTrait });
   };
   const fertilityText = isRegistered
     ? family.spouse
@@ -521,7 +559,10 @@ export const useSimpleMode = ({
     }
     saveTrade(r.holdings, r.logs);
     setCoins((prev) => prev + r.cashDelta);
-    addLifeLog('财富', '一键买入股票', `${r.summary.join('、')}，共 ${(-r.cashDelta).toLocaleString()} ${CURRENCY.symbol}。`);
+    addLifeLog('财富', '一键买入股票', `${r.summary.join('、')}，共 ${(-r.cashDelta).toLocaleString()} ${CURRENCY.symbol}。`, undefined, {
+      key: 'stockQuickBuy',
+      params: { summary: r.summary.join('、'), cost: (-r.cashDelta).toLocaleString(), symbol: CURRENCY.symbol },
+    });
     showToast(i18n.t('simple:toast.stockBought', { summary: r.summary.join(i18n.t('common:listSeparator')) }));
   };
   const handleSimpleSellStocks = () => {
@@ -529,7 +570,10 @@ export const useSimpleMode = ({
     if (r.cashDelta === 0) return;
     saveTrade(r.holdings, r.logs);
     setCoins((prev) => prev + r.cashDelta);
-    addLifeLog('财富', '一键卖出全部股票', `收回 ${r.cashDelta.toLocaleString()} ${CURRENCY.symbol}，${r.profit >= 0 ? '赚了' : '亏了'} ${Math.abs(r.profit).toLocaleString()} ${CURRENCY.symbol}。`);
+    addLifeLog('财富', '一键卖出全部股票', `收回 ${r.cashDelta.toLocaleString()} ${CURRENCY.symbol}，${r.profit >= 0 ? '赚了' : '亏了'} ${Math.abs(r.profit).toLocaleString()} ${CURRENCY.symbol}。`, undefined, {
+      key: r.profit >= 0 ? 'stockQuickSellProfit' : 'stockQuickSellLoss',
+      params: { revenue: r.cashDelta.toLocaleString(), amount: Math.abs(r.profit).toLocaleString(), symbol: CURRENCY.symbol },
+    });
     showToast(i18n.t(r.profit >= 0 ? 'simple:toast.stockSoldProfit' : 'simple:toast.stockSoldLoss', { amount: Math.abs(r.profit).toLocaleString(), symbol: CURRENCY.symbol }));
   };
 

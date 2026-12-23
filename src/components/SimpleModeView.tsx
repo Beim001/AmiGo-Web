@@ -192,7 +192,7 @@ export const SimpleModeView: React.FC<SimpleModeViewProps> = (p) => {
                     key={n}
                     onClick={() => p.onAdvance(n)}
                     disabled={!!p.card}
-                    className="bg-[#38bdf8] text-white border-4 border-[#3b2a1a] rounded-2xl py-3 text-lg font-black shadow-[0_4px_0_#3b2a1a] active:translate-y-1 active:shadow-none cursor-pointer disabled:opacity-50"
+                    className="bg-[#38bdf8] text-white border-4 border-[#3b2a1a] rounded-2xl py-3 px-1.5 text-sm sm:text-lg font-black leading-tight shadow-[0_4px_0_#3b2a1a] active:translate-y-1 active:shadow-none cursor-pointer disabled:opacity-50"
                   >
                     {label}
                   </button>

@@ -4,16 +4,15 @@ import type { Game } from '../hooks/useGameState';
 import type { Overlays } from '../hooks/useOverlays';
 import type { useSimpleMode } from '../hooks/useSimpleMode';
 import type { AppUser } from '../lib/bilibiliToy';
-import type { SocialClass } from '../lib/lineage';
+import { childJobText, classLabel, readChildJob, type SocialClass } from '../lib/lineage';
 import type { FamilyOrigin } from '../lib/family';
-import type { DiseaseInfo } from '../lib/disease';
+import { diseaseLabel, type DiseaseInfo } from '../lib/disease';
 import type { Resolution } from '../lib/simEvents';
 import type { rankFamilies } from '../lib/familyRank';
 import { getHeirlooms } from '../lib/family';
-import { readChildJob } from '../lib/lineage';
-import { readLifeLog } from '../lib/lifeLog';
+import { readLifeLog, resolveLifeLogText } from '../lib/lifeLog';
 import { MAINTENANCE_COST } from '../lib/traits';
-import { JOB_POSITIONS, readCurrentJobId } from './JobModal';
+import { JOB_POSITIONS, jobText, readCurrentJobId } from './JobModal';
 import { SimpleModeView } from './SimpleModeView';
 import { TopBar } from './TopBar';
 import { RoleTab } from './RoleTab';
@@ -55,6 +54,7 @@ export interface GameWorkspaceProps {
 
 export const GameWorkspace: React.FC<GameWorkspaceProps> = (props) => {
   const { t } = useTranslation('app');
+  const { t: tLog } = useTranslation('log');
   const { game, overlays, simple, currentAge, familyClass, familyOrigin, currentDisease, showToast, onOpenSuccession, handleNextMonth } = props;
   const { isRegistered, gender, playerName, coins, health, gameYear, gameMonth, equippedClothing, bankDeposit, family, playerTraits, reputation, guardianship, simEvents, simScore, simQuiet, auction, appearance, giftInventory, antibodies } = game.state;
   const { setCoins, setHealth, setFamily, setGiftInventory } = game.setters;
@@ -72,16 +72,26 @@ export const GameWorkspace: React.FC<GameWorkspaceProps> = (props) => {
         deposit={bankDeposit}
         year={gameYear}
         month={gameMonth}
-        familyLabel={isRegistered ? t('familyLabel', { surname: familyOrigin.surname, classLabel: familyClass.label }) : ''}
-        diseaseName={currentDisease?.name ?? null}
+        familyLabel={isRegistered ? t('familyLabel', { surname: familyOrigin.surname, classLabel: classLabel(familyClass.id) }) : ''}
+        diseaseName={currentDisease ? diseaseLabel(currentDisease.id) : null}
         jobTitle={(() => {
           const id = readCurrentJobId();
           const j = id ? JOB_POSITIONS.find((x) => x.id === id) : null;
-          return j ? j.title : readChildJob()?.title ?? null;
+          if (j) {
+            return jobText(j).title;
+          }
+          const cj = readChildJob();
+          return cj ? childJobText(cj).title : null;
         })()}
         spouseName={family.spouse?.name ?? null}
         childrenCount={family.children.length}
-        recent={readLifeLog().slice(-6).reverse().map((e) => ({ title: `${e.year}.${e.month} ${e.title}`, detail: e.desc }))}
+        recent={readLifeLog()
+          .slice(-6)
+          .reverse()
+          .map((e) => {
+            const resolved = resolveLifeLogText(e, tLog);
+            return { title: `${e.year}.${e.month} ${resolved.title}`, detail: resolved.desc };
+          })}
         lastSummary={[...simple.simpleAutoNotes, ...simple.simpleMonthNotes]}
         card={simple.simpleCard}
         onChoose={simple.handleSimpleChoose}
@@ -139,7 +149,7 @@ export const GameWorkspace: React.FC<GameWorkspaceProps> = (props) => {
           age={currentAge}
           appearance={appearance}
           childrenCount={family.children.length}
-          diseaseName={currentDisease?.name}
+          diseaseName={currentDisease ? diseaseLabel(currentDisease.id) : undefined}
           onOpenSuccession={onOpenSuccession}
         />
       )}

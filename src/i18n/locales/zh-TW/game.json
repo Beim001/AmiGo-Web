@@ -1,0 +1,143 @@
+{
+  "vaccine": {
+    "notAvailable": "這種疫苗還沒有問世",
+    "alreadyHas": "你已經有{{disease}}抗體了",
+    "noMoney": "錢不夠，接種要 {{cost}} {{symbol}}",
+    "success": "💉 接種{{disease}}疫苗成功，獲得抗體（-{{cost}} {{symbol}}）",
+    "failed": "💉 接種了{{disease}}疫苗（-{{cost}} {{symbol}}），可惜沒有產生抗體",
+    "kidsAllHave": "孩子們都已經有{{disease}}抗體（或還沒有孩子）",
+    "kidsNoMoney": "錢不夠，給 {{count}} 個孩子接種要 {{total}} {{symbol}}",
+    "kidsDone": "💉 為 {{count}} 個孩子接種了{{disease}}疫苗（-{{total}} {{symbol}}）"
+  },
+  "succession": {
+    "coup": "⚔️ {{relation}} {{heir}} 逼宮！{{player}} 被迫退位，由 {{heir}}（{{age}} 歲）當家（起始健康 {{health}}）",
+    "retire": "👑 {{player}} 退居幕後，{{relation}} {{heir}}（{{age}} 歲）接過家業（起始健康 {{health}}）",
+    "inherit": "🕯️ {{relation}} {{heir}}（{{age}} 歲）繼承了家業（起始健康 {{health}}）",
+    "deceased": "角色已故，請使用傳承",
+    "retireMinAge": "年滿 {{age}} 歲才能傳位",
+    "onlyDescendants": "只能傳位給自己的子女或孫輩",
+    "childTooYoung": "子女年滿 18 歲才能接班",
+    "grandchildTooYoung": "孫輩年滿 18 歲才能接班"
+  },
+  "godMode": "🛠️ 測試兌換碼生效：無限現金、無限體力、無限壽命，已解鎖全部成就（新增 {{added}} 項）。本賽季成績不計入排行。",
+  "classes": {
+    "beggar": "乞丐",
+    "commoner": "平民",
+    "modest": "小康",
+    "middle": "中產",
+    "merchant": "富商",
+    "noble": "貴族",
+    "royal": "皇族"
+  },
+  "promotions": {
+    "beggar": "告別流浪，有了安身之所。",
+    "commoner": "家境日漸殷實。",
+    "modest": "置下體面產業，躋身城中中產。",
+    "middle": "生意興隆，成為一方富商。",
+    "merchant": "家財萬貫、聲名遠揚，蒙帝皇恩准受封爵位。"
+  },
+  "idleOccupation": {
+    "beggarChild": "流浪孩童",
+    "student": "學堂學生",
+    "unemployed": "待業"
+  },
+  "childJobs": {
+    "cj1": { "title": "擦鞋童", "desc": "在北城車站前替旅客擦皮鞋。" },
+    "cj2": { "title": "報童", "desc": "清晨沿街叫賣《帝國遠東日報》。" },
+    "cj3": { "title": "作坊學徒", "desc": "在鐵匠或木匠作坊打下手，學一門手藝。" },
+    "cj4": { "title": "紡織廠童工", "desc": "在紡紗機間穿梭接線頭，一站就是十幾個小時。" },
+    "cj5": { "title": "礦場揀煤童", "desc": "在煤堆裡分揀煤塊，滿身煤灰，咳嗽不止。" }
+  },
+  "reputation": {
+    "legend": "名震帝國",
+    "renowned": "名聲遠揚",
+    "respected": "受人尊敬",
+    "known": "小有名氣",
+    "unknown": "無名之輩"
+  },
+  "traits": {
+    "fertile": { "name": "易孕", "desc": "夫妻任一方有此特質：生育機率 ×2" },
+    "twins": { "name": "雙胞胎體質", "desc": "夫妻任一方有此特質：雙胞胎機率提高到 20%" },
+    "infertile": { "name": "不孕", "desc": "夫妻任一方有此特質：無法生育" },
+    "robust": { "name": "體魄強健", "desc": "患病機率 ×0.5" },
+    "sickly": { "name": "體弱多病", "desc": "患病機率 ×1.5" },
+    "longevity": { "name": "長壽", "desc": "50 歲起每月年齡衰減 -1" },
+    "diligent": { "name": "勤勉", "desc": "月薪 +10%" },
+    "shrewd": { "name": "精明", "desc": "銀行存款利息 +20%" },
+    "amiable": { "name": "親和", "desc": "家族互動好感度額外 +1" },
+    "ambitious": { "name": "野心勃勃", "desc": "成年後野心每年 +4；富商、貴族家族中野心高且對當家人不滿時會逼宮" },
+    "beauty": { "name": "傾國傾城", "desc": "天生的特殊外貌；隨機 2%，父母一方有 8%，雙方都有 40%" },
+    "vigorous": { "name": "精力旺盛", "desc": "生育年齡上限延長到女 50 歲、男 65 歲" },
+    "pampered": { "name": "富養", "desc": "生育年齡上限延長到女 50 歲、男 65 歲" }
+  },
+  "appearance": {
+    "parts": {
+      "skin": "膚色",
+      "face": "臉型",
+      "hair": "髮型",
+      "hairColor": "髮色",
+      "eyes": "眼睛",
+      "brows": "眉毛",
+      "beard": "鬍子"
+    },
+    "options": {
+      "skin": ["白皙", "淺膚", "自然", "小麥", "古銅", "深膚"],
+      "face": ["圓臉", "鵝蛋臉", "方臉"],
+      "hair": ["短髮", "側分", "捲髮", "長髮", "盤髮", "麻花辮", "光頭", "波浪髮"],
+      "hairColor": ["烏黑", "深棕", "栗色", "金色", "紅髮", "赤褐"],
+      "eyes": ["圓眼", "大眼", "細長眼", "慵懶眼"],
+      "brows": ["平眉", "挑眉", "濃眉"],
+      "beard": ["無鬍子", "八字鬍", "山羊鬍", "絡腮鬍"]
+    }
+  },
+  "monthNotes": {
+    "rentIncome": "房租 +{{amount}}",
+    "rentExpense": "租金 -{{amount}}",
+    "childJobEnded": "童工「{{job}}」結束，可正式求職",
+    "childSalary": "童工 +{{amount}}",
+    "salary": "月薪 +{{amount}}",
+    "stipend": "俸祿 +{{amount}}",
+    "prisonNoAllowance": "⛓️ 獄中服刑，沒有零花",
+    "allowance": "零花 +{{amount}}",
+    "noAllowance": "沒有零花（父母已故或好感度不足 30%）",
+    "upkeepPaid": "居家開銷 -{{amount}}",
+    "upkeepArrears": "⚠️ 欠下居家開銷 {{added}}（累計 {{total}}）",
+    "upkeepCold": "⚠️ 交不起居家開銷，住處沒有取暖照明",
+    "repossessed": "⚠️ 「{{title}}」欠費超過 {{months}} 個月，已被收回",
+    "defaultProperty": "房產",
+    "depositInterest": "存款利息 +{{amount}}",
+    "loanInterest": "貸款利息 -{{amount}}",
+    "capitalized": "⚠️ {{amount}} {{symbol}} 利息計入本金",
+    "contracted": "🤒 患上{{disease}}",
+    "recovered": "{{disease}}已痊癒",
+    "immunity": "🛡️ 獲得{{disease}}抗體",
+    "diseaseDamage": "{{disease}} -{{damage}}",
+    "lifespan": "🕯️ 壽終正寢",
+    "healthDelta": "健康 {{delta}}",
+    "twinsBorn": "👶👶 雙胞胎 {{names}} 降生（可在家族頁取名）",
+    "childBorn": "👶 {{name}} 降生（可在家族頁取名）",
+    "loverEnded": "無力供養，與 {{name}} 斷絕往來",
+    "loverUpkeep": "供養情人 -{{amount}}",
+    "secretDaughter": "🤫 私生女 {{name}} 降生",
+    "secretSon": "🤫 私生子 {{name}} 降生",
+    "tasteChanged": "💝 {{relation}} {{name}} 的喜好從{{from}}變成了{{to}}",
+    "familySplit": "⚠️ {{relation}} {{name}} 分家，分走 {{share}} {{symbol}}",
+    "guardianSupport": "贍養{{guardian}} -{{amount}}",
+    "promoted": "🎖️ 家族晉升為{{classLabel}}",
+    "demoted": "📉 家道中落，家族跌回{{classLabel}}",
+    "newEvent": "📰 新的人生事件",
+    "quietNote": "本月無事發生",
+    "quietMonth": "{{date}} 本月無事發生",
+    "auctionInvited": "📜 收到拍賣會邀請函",
+    "auctionTicket": "📜 北城拍賣會開幕（需購票入場）",
+    "prisonReleased": "🔓 刑滿出獄",
+    "prisonLeft": "⛓️ 獄中服刑，還剩 {{months}} 個月",
+    "ranchPlague": "🐴 馬場鬧馬瘟，本月沒有收成",
+    "ranchIncome": "馬場 +{{amount}}",
+    "ranchIncomeWar": "馬場 +{{amount}}（軍馬搶手）",
+    "vehicleUpkeep": "車馬開銷 -{{amount}}",
+    "vehicleUnpaid": "⚠️ 養不起車馬，本月只能步行",
+    "coachmanQuit": "⚠️ 車夫{{name}}因欠薪辭工",
+    "coachmanEscaped": "⚠️ 車夫{{name}}逃跑了"
+  }
+}

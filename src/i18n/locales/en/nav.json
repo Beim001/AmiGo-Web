@@ -1,0 +1,11 @@
+{
+  "mine": "Profile",
+  "wealthOverview": "Click to view personal wealth overview",
+  "tabs": {
+    "role": "Character",
+    "bag": "Services",
+    "combat": "Events",
+    "log": "Log",
+    "map": "Family"
+  }
+}

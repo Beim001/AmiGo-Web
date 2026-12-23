@@ -1,0 +1,28 @@
+{
+  "title": "North City Auction House",
+  "rules": "This auction is held only this month. Bidding starts at the opening price and must increase by at least one increment; if no other bidder follows, you win the lot. You may also buy out immediately or pass at any time. Payment is due only upon winning.",
+  "cash": "Cash on Hand: {{coins}} {{symbol}}",
+  "noInvite": "You did not receive an invitation",
+  "inviteRule": "Nobles, royals, and citizens with Reputation {{reputation}}+ receive free invitations; others must purchase a ticket.",
+  "buyTicket": "Buy Ticket {{price}} {{symbol}}",
+  "invited": "You are invited to this auction",
+  "lotPrices": "Est. {{value}} {{symbol}} · Open {{start}} {{symbol}} · Buyout {{buyout}} {{symbol}}",
+  "currentPrice": "Current Bid {{price}} {{symbol}} ·",
+  "noBid": "No bids yet",
+  "youLead": "You lead",
+  "othersLead": "Another bidder leads",
+  "openBid": "Open {{amount}} {{symbol}}",
+  "raise": "Raise {{amount}} {{symbol}}",
+  "buyout": "Buyout {{amount}} {{symbol}}",
+  "customBid": "Custom bid (min {{min}})",
+  "bid": "Bid",
+  "pass": "Pass",
+  "won": "🎉 Won for {{paid}} {{symbol}}; added to Family Heirlooms",
+  "lost": "Closed: Sold to another bidder for {{price}} {{symbol}}",
+  "errors": {
+    "closed": "Bidding on this lot has already ended",
+    "alreadyLeading": "You are already the highest bidder",
+    "tooLow": "Bid must be at least {{min}} {{symbol}}",
+    "belowStart": "Bid must be at least the opening bid of {{start}} {{symbol}}"
+  }
+}

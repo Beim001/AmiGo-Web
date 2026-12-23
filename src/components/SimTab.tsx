@@ -5,7 +5,11 @@ import {
   SimEventDef,
   eventDef,
   optionBlocked,
-  Resolution } from '../lib/simEvents';
+  Resolution,
+  simEventText,
+  simOptionText,
+  simResultText,
+} from '../lib/simEvents';
 import {
   Briefcase,
   BookOpen,
@@ -268,6 +272,7 @@ export const SimTab: React.FC<SimTabProps> = ({
 
   if (activeInst && activeDef) {
     const Icon = EVENT_ICONS[activeDef.icon] || Scroll;
+    const defText = simEventText(activeDef);
     return (
       <div className="flex-1 overflow-y-auto bg-[#252632] flex flex-col p-2 sm:p-4 relative custom-scrollbar">
         <div
@@ -287,11 +292,11 @@ export const SimTab: React.FC<SimTabProps> = ({
             </h1>
             <div className="flex justify-between w-full text-xs sm:text-sm font-bold border-t-[3px] border-b-[3px] border-black py-1 mt-2 sm:mt-3">
               <span>{dateOf(activeInst)}</span>
-              <span>{activeDef.title}</span>
+              <span>{defText.title}</span>
             </div>
           </div>
 
-          <h2 className="text-black text-xl sm:text-2xl font-black text-center mb-4 sm:mb-6 leading-snug">{activeDef.headline}</h2>
+          <h2 className="text-black text-xl sm:text-2xl font-black text-center mb-4 sm:mb-6 leading-snug">{defText.headline}</h2>
 
           <div className="flex justify-center mb-4 sm:mb-6">
             <div className="w-20 h-20 sm:w-24 sm:h-24 bg-black/5 border-[3px] border-black flex items-center justify-center shadow-[4px_4px_0_#000] -rotate-3">
@@ -300,27 +305,33 @@ export const SimTab: React.FC<SimTabProps> = ({
           </div>
 
           <div className="flex-1 text-black font-bold leading-relaxed overflow-y-auto text-[14px] sm:text-[16px] whitespace-pre-wrap px-1 sm:px-2 custom-scrollbar">
-            {activeDef.desc}
+            {defText.desc}
           </div>
 
           <div className="mt-4 sm:mt-8 flex flex-col gap-2 sm:gap-3">
             {activeDef.options.map((opt, idx) => {
               const blocked = optionBlocked(opt, coins);
+              const optText = simOptionText(activeDef, idx);
               return (
                 <button
                   key={idx}
                   disabled={!!blocked}
                   onClick={() => {
                     const result = onResolve?.(activeInst.uid, idx);
-                    if (result) setLastResult({ title: activeDef.headline, result });
+                    if (result) {
+                      setLastResult({
+                        title: defText.headline,
+                        result: { ...result, text: simResultText(activeDef, idx, result) },
+                      });
+                    }
                     setActiveUid(null);
                   }}
                   className={`py-2.5 sm:py-3 border-[3px] border-black font-black text-black text-[15px] sm:text-[16px] shadow-[4px_4px_0_#000] active:translate-y-[4px] active:translate-x-[4px] active:shadow-none transition-all cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed flex flex-col items-center ${
                     idx === 0 ? 'bg-[#ffeb3b]' : 'bg-[#e0e0e0]'
                   }`}
                 >
-                  <span>{opt.label}</span>
-                  <span className="text-[11px] font-bold text-black/60">{blocked || opt.hint}</span>
+                  <span>{optText.label}</span>
+                  <span className="text-[11px] font-bold text-black/60">{blocked || optText.hint}</span>
                 </button>
               );
             })}
@@ -359,7 +370,10 @@ export const SimTab: React.FC<SimTabProps> = ({
       )}
       {quietMessage && (
         <div className="mx-4 mt-2 z-10 bg-[#1b1c25] border-2 border-black rounded-xl px-3 py-2 text-xs font-bold text-gray-300 text-center">
-          🍃 {quietMessage}
+          🍃 {(() => {
+            const m = quietMessage.match(/^(\d{4}\.\d{2}) 本月(?:无事发生|無事發生)$/);
+            return m ? t('monthNotes.quietMonth', { ns: 'game', date: m[1] }) : quietMessage;
+          })()}
         </div>
       )}
 
@@ -378,6 +392,7 @@ export const SimTab: React.FC<SimTabProps> = ({
           {events.map((inst, index) => {
             const def = eventDef(inst);
             if (!def) return null;
+            const defText = simEventText(def);
             const Icon = EVENT_ICONS[def.icon] || Scroll;
             const isTop = index === events.length - 1;
             const reverseIndex = events.length - 1 - index;
@@ -406,17 +421,17 @@ export const SimTab: React.FC<SimTabProps> = ({
                   </h1>
                   <div className="flex justify-between w-full text-[10px] sm:text-xs font-bold border-t-[2px] border-b-[2px] border-black py-1 mt-1 sm:mt-2">
                     <span>{dateOf(inst)}</span>
-                    <span>{def.title}</span>
+                    <span>{defText.title}</span>
                   </div>
                 </div>
                 <div className="flex-1 flex flex-col overflow-hidden">
-                  <h2 className="text-lg sm:text-xl font-black text-black leading-tight mb-2 sm:mb-4 text-center px-1 sm:px-2">{def.headline}</h2>
+                  <h2 className="text-lg sm:text-xl font-black text-black leading-tight mb-2 sm:mb-4 text-center px-1 sm:px-2">{defText.headline}</h2>
                   <div className="flex flex-col items-center gap-2 sm:gap-3 mb-2 sm:mb-3 flex-1 overflow-hidden">
                     <div className="w-16 h-16 sm:w-20 sm:h-20 bg-black/5 border-[2px] border-black flex items-center justify-center flex-shrink-0 -rotate-2">
                       <Icon size={28} className="text-black sm:w-9 sm:h-9" />
                     </div>
                     <p className="text-[11px] sm:text-[13px] font-bold text-gray-800 line-clamp-4 sm:line-clamp-6 leading-relaxed text-justify px-1 sm:px-2">
-                      {def.desc}
+                      {defText.desc}
                     </p>
                   </div>
                   {isTop && (

@@ -6,7 +6,7 @@ import { currentSeason } from '../data/seasons';
 import { advanceMonth, OwnedProperty } from '../lib/monthTick';
 import { loadStored, saveStored } from '../lib/storage';
 import { readSimRecent, recordSimRecent } from '../lib/simEvents';
-import { loadAccounts, saveAccounts as persistBankAccounts, formatRate } from '../lib/bank';
+import { loadAccounts, saveAccounts as persistBankAccounts, formatRate, rateEventText } from '../lib/bank';
 import { loadMarket, saveMarket } from '../lib/stockMarket';
 import { loadLicenses, loadVehicles, loadCoachman, saveCoachman } from '../lib/vehicles';
 import { loadPrison, savePrison, saveCriminalRecord } from '../lib/prison';
@@ -176,7 +176,7 @@ export const useMonthAdvance = ({
       setShowSuccession(true);
       showToast(t('toast.died', { date: `${nextY}.${mStr}`, name: playerName, age: ageNextMonth }));
     } else if (enteredEvent) {
-      showToast(t('toast.crisis', { title: enteredEvent.title, rate: formatRate(enteredEvent.loanRateDelta), notes: notes.join('｜') }));
+      showToast(t('toast.crisis', { title: rateEventText(enteredEvent).title, rate: formatRate(enteredEvent.loanRateDelta), notes: notes.join('｜') }));
     } else {
       showToast(t('toast.newMonth', { date: `${nextY}.${mStr}`, notes: notes.join('｜') }));
     }

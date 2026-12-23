@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { ChevronLeft, Landmark, Wallet, Building, TrendingUp, ChevronRight, AlertTriangle } from 'lucide-react';
 import { addLifeLog } from '../lib/lifeLog';
-import { BANK_LIST, BankAccounts, loadAccounts, saveAccounts as persistBankAccounts, currentRateEvent, loanRateFor, formatRate } from '../lib/bank';
+import { BANK_LIST, BankAccounts, loadAccounts, saveAccounts as persistBankAccounts, currentRateEvent, loanRateFor, formatRate, bankText, rateEventText, bankTxText } from '../lib/bank';
 import { CURRENCY } from '../data/seasons';
 import { useTranslation } from 'react-i18next';
 
@@ -54,6 +54,7 @@ export const BankModal = ({
   }, []);
 
   const rateEvent = currentRateEvent(gameYear);
+  const localizedRateEvent = rateEvent ? rateEventText(rateEvent) : null;
 
   const showToast = (msg: string) => {
     setToastMsg(msg);
@@ -87,12 +88,17 @@ export const BankModal = ({
     };
 
     saveAccounts(updated);
-    addLifeLog('财富', `在${bank.shortName}开户`, `卡号 ${randomCard}。`);
-    showToast(t('toast.opened', { bank: bank.shortName, card: randomCard }));
+    const bText = bankText(bank);
+    addLifeLog('财富', `在${bank.shortName}开户`, `卡号 ${randomCard}。`, undefined, {
+      key: 'bankOpen',
+      params: { bank: bank.shortName, bankId: bank.id, card: randomCard },
+    });
+    showToast(t('toast.opened', { bank: bText.shortName, card: randomCard }));
     setSelectedBankId(bank.id);
   };
 
   const currentBank = BANK_LIST.find(b => b.id === selectedBankId);
+  const currentBankText = currentBank ? bankText(currentBank) : null;
   const currentAccount = selectedBankId ? accounts[selectedBankId] : null;
 
   // 增加流水
@@ -196,7 +202,12 @@ export const BankModal = ({
     };
     saveAccounts(updated);
     setCoins(prev => prev + loanAmount);
-    if (loanAmount >= 100000) addLifeLog('财富', `向${currentBank.shortName}贷款`, `借入 ${loanAmount.toLocaleString()} ${CURRENCY.symbol}。`);
+    if (loanAmount >= 100000) {
+      addLifeLog('财富', `向${currentBank.shortName}贷款`, `借入 ${loanAmount.toLocaleString()} ${CURRENCY.symbol}。`, undefined, {
+        key: 'bankLoan',
+        params: { bank: currentBank.shortName, bankId: currentBank.id, amount: loanAmount.toLocaleString(), symbol: CURRENCY.symbol },
+      });
+    }
     showToast(t('toast.loaned', { amount: loanAmount.toLocaleString(), symbol: CURRENCY.symbol }));
   };
 
@@ -264,7 +275,7 @@ export const BankModal = ({
           <div className="bg-[#232635] border-2 border-amber-500/70 px-4 py-1.5 rounded-xl shadow-[0_3px_0_#000] flex items-center gap-2 max-w-[85%]">
             <Landmark size={18} className="text-amber-400 flex-shrink-0" />
             <span className="text-amber-300 text-xs sm:text-sm font-black tracking-wider truncate">
-              {currentBank ? currentBank.shortName : t('title')}
+              {currentBankText ? currentBankText.shortName : t('title')}
             </span>
           </div>
         </div>
@@ -321,13 +332,13 @@ export const BankModal = ({
               </div>
             </div>
 
-            {rateEvent && (
+            {rateEvent && localizedRateEvent && (
               <div className="bg-red-950/70 border-2 border-red-500/60 rounded-2xl p-3 text-xs shadow-[0_3px_0_#000]">
                 <div className="text-red-300 font-black flex items-center gap-1.5">
-                  <AlertTriangle size={14} /> {t('rateEvent', { title: rateEvent.title, from: rateEvent.fromYear, to: rateEvent.toYear })}
+                  <AlertTriangle size={14} /> {t('rateEvent', { title: localizedRateEvent.title, from: rateEvent.fromYear, to: rateEvent.toYear })}
                 </div>
                 <p className="text-red-200/80 font-bold mt-1 leading-relaxed">
-                  {t('rateEventDesc', { desc: rateEvent.desc, rate: formatRate(rateEvent.loanRateDelta) })}
+                  {t('rateEventDesc', { desc: localizedRateEvent.desc, rate: formatRate(rateEvent.loanRateDelta) })}
                 </p>
               </div>
             )}
@@ -341,6 +352,7 @@ export const BankModal = ({
               {BANK_LIST.map((bank) => {
                 const acc = accounts[bank.id];
                 const isOpened = acc && acc.opened;
+                const bt = bankText(bank);
 
                 return (
                   <div
@@ -350,20 +362,20 @@ export const BankModal = ({
                     <div className="flex justify-between items-start gap-2">
                       <div className="space-y-1">
                         <div className="flex items-center gap-2">
-                          <h3 className="text-white font-black text-sm">{bank.name}</h3>
+                          <h3 className="text-white font-black text-sm">{bt.name}</h3>
                         </div>
-                        <p className="text-gray-300 text-[11px] leading-relaxed max-w-[90%]">{bank.desc}</p>
+                        <p className="text-gray-300 text-[11px] leading-relaxed max-w-[90%]">{bt.desc}</p>
                       </div>
 
                       <span className="bg-yellow-400 text-black text-[9px] font-black px-2 py-0.5 rounded border border-black shrink-0">
-                        {bank.badge}
+                        {bt.badge}
                       </span>
                     </div>
 
                     <div className="mt-3 pt-2.5 border-t border-gray-700/80 flex items-center justify-between">
                       <div className="flex items-center gap-3 text-xs">
                         <span className="text-emerald-400 font-black flex items-center gap-1">
-                          <TrendingUp size={14} /> {bank.rate}
+                          <TrendingUp size={14} /> {bt.rate}
                         </span>
                         <span className={`font-black text-[11px] ${rateEvent ? 'text-red-400' : 'text-gray-400'}`}>
                           {t('loanRate', { rate: formatRate(loanRateFor(bank, gameYear)) })}
@@ -419,7 +431,7 @@ export const BankModal = ({
               <div className="flex justify-between items-start">
                 <div>
                   <div className="text-xs text-yellow-400 font-black flex items-center gap-1">
-                    <Building size={14} /> {currentBank?.name}
+                    <Building size={14} /> {currentBankText?.name}
                   </div>
                   <div className="text-white font-mono text-[11px] font-bold mt-0.5 text-gray-300">
                     {t('accountCard', { card: currentAccount?.cardNo })}
@@ -488,10 +500,10 @@ export const BankModal = ({
               <div className="bg-[#2d2f3d] border-2 border-black rounded-2xl p-4 shadow-[0_4px_0_#000] space-y-4">
                 <div className="flex items-center justify-between border-b border-gray-700 pb-2">
                   <span className="text-white font-black text-xs flex items-center gap-1.5">
-                    <Landmark size={16} className="text-yellow-400" /> {t('depositZone', { bank: currentBank?.shortName })}
+                    <Landmark size={16} className="text-yellow-400" /> {t('depositZone', { bank: currentBankText?.shortName })}
                   </span>
                   <span className="text-[10px] text-emerald-400 font-bold bg-emerald-950 px-2 py-0.5 rounded border border-emerald-600">
-                    {currentBank?.rate}
+                    {currentBankText?.rate}
                   </span>
                 </div>
 
@@ -559,7 +571,7 @@ export const BankModal = ({
                       <span className="text-gray-400 font-bold">{t('currentRate')}</span>
                       <span className={`font-black font-mono ${rateEvent ? 'text-red-400' : 'text-amber-300'}`}>
                         {formatRate(loanRateFor(currentBank, gameYear))}
-                        {rateEvent ? `（${rateEvent.title} +${formatRate(rateEvent.loanRateDelta)}）` : ''}
+                        {rateEvent && localizedRateEvent ? ` (${localizedRateEvent.title} +${formatRate(rateEvent.loanRateDelta)})` : ''}
                       </span>
                     </div>
                   )}
@@ -616,21 +628,24 @@ export const BankModal = ({
             {activeTab === 'history' && (
               <div className="bg-[#2d2f3d] border-2 border-black rounded-2xl p-3 shadow-[0_4px_0_#000] space-y-2">
                 <div className="text-white font-black text-xs border-b border-gray-700 pb-2 flex items-center justify-between">
-                  <span>{t('historyTitle', { bank: currentBank?.shortName })}</span>
+                  <span>{t('historyTitle', { bank: currentBankText?.shortName })}</span>
                   <span className="text-gray-400 text-[10px]">{t('historyCount', { count: currentAccount?.transactions?.length || 0 })}</span>
                 </div>
                 <div className="max-h-60 overflow-y-auto space-y-2 pr-1 custom-scrollbar">
-                  {currentAccount?.transactions?.map((tx) => (
+                  {currentAccount?.transactions?.map((tx) => {
+                    const displayTx = currentBank ? bankTxText(tx, currentBank) : { title: tx.title, time: tx.time };
+                    return (
                     <div key={tx.id} className="bg-[#21232e] border border-black rounded-xl p-2.5 flex items-center justify-between">
                       <div>
-                        <div className="text-white font-black text-xs">{tx.title}</div>
-                        <div className="text-gray-400 text-[10px] font-mono mt-0.5">{tx.time}</div>
+                        <div className="text-white font-black text-xs">{displayTx.title}</div>
+                        <div className="text-gray-400 text-[10px] font-mono mt-0.5">{displayTx.time}</div>
                       </div>
                       <div className={`font-black font-mono text-xs ${tx.amount >= 0 ? 'text-emerald-400' : 'text-red-400'}`}>
                         {tx.amount >= 0 ? `+${tx.amount.toLocaleString()}` : tx.amount.toLocaleString()} {CURRENCY.symbol}
                       </div>
                     </div>
-                  ))}
+                    );
+                  })}
                 </div>
               </div>
             )}

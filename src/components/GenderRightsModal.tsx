@@ -15,6 +15,7 @@ import {
 import { CurrencyIcon } from './CurrencyIcon';
 import { CURRENCY } from '../data/seasons';
 import { useTranslation } from 'react-i18next';
+import { genderLabel } from '../i18n';
 
 export interface GenderRightsModalProps {
   onClose: () => void;
@@ -62,7 +63,7 @@ export const GenderRightsModal: React.FC<GenderRightsModalProps> = ({
     }
 
     if (selectedGender === currentGender) {
-      showToast(t('toast.same', { gender: currentGender }));
+      showToast(t('toast.same', { gender: genderLabel(currentGender) }));
       return;
     }
 
@@ -78,8 +79,11 @@ export const GenderRightsModal: React.FC<GenderRightsModalProps> = ({
       localStorage.setItem('amigo_gender', selectedGender);
     } catch {}
 
-    addLifeLog('成长', '变更法定性别', `法定性别由「${currentGender}」更正为「${selectedGender}」。`);
-    showToast(t('toast.changed', { gender: selectedGender, fee: CHANGE_FEE, symbol: CURRENCY.symbol }));
+    addLifeLog('成长', '变更法定性别', `法定性别由「${currentGender}」更正为「${selectedGender}」。`, undefined, {
+      key: 'genderChanged',
+      params: { fromGender: currentGender, toGender: selectedGender },
+    });
+    showToast(t('toast.changed', { gender: genderLabel(selectedGender), fee: CHANGE_FEE, symbol: CURRENCY.symbol }));
   };
 
   return (
@@ -262,8 +266,8 @@ export const GenderRightsModal: React.FC<GenderRightsModalProps> = ({
                 <BadgeCheck size={16} />
                 <span>
                   {selectedGender === currentGender
-                    ? t('alreadyIs', { gender: currentGender })
-                    : t('confirm', { gender: selectedGender, fee: CHANGE_FEE, symbol: CURRENCY.symbol })}
+                    ? t('alreadyIs', { gender: genderLabel(currentGender) })
+                    : t('confirm', { gender: genderLabel(selectedGender), fee: CHANGE_FEE, symbol: CURRENCY.symbol })}
                 </span>
               </button>
             </div>

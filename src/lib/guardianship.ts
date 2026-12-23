@@ -1,4 +1,5 @@
 import { CURRENCY } from '../data/seasons';
+import i18n from '../i18n';
 // 未成年继承的监护（undefined.md 第 25 题 A）
 // - 继承人未满 18 岁：现金与银行存款的一半交由监护人托管
 // - 年满 18 岁：托管资产一次性返还；此后每月上缴返还金额的 1% 赡养监护人，持续 5 年或直到监护人去世
@@ -50,6 +51,7 @@ export interface GuardianshipStep {
 
 export const monthlyGuardianship = (g: Guardianship | null, heirAge: number, guardianAlive: boolean, cash: number): GuardianshipStep => {
   if (!g) return { guardianship: null, returned: 0, support: 0, note: null };
+  const guardian = g.guardianName === ORPHANAGE_NAME ? i18n.t('family:orphanage') : g.guardianName;
   if (g.phase === 'holding') {
     if (heirAge < ADULT_AGE) return { guardianship: g, returned: 0, support: 0, note: null };
     const per = Math.round(g.held * SUPPORT_RATE);
@@ -57,11 +59,11 @@ export const monthlyGuardianship = (g: Guardianship | null, heirAge: number, gua
       guardianship: per > 0 && guardianAlive ? { ...g, phase: 'supporting', supportPerMonth: per, supportMonthsLeft: SUPPORT_MONTHS } : null,
       returned: g.held,
       support: 0,
-      note: `成年了！${g.guardianName}返还托管资产 ${g.held.toLocaleString()} ${CURRENCY.symbol}`,
+      note: i18n.t('family:guardianshipNotes.returned', { guardian, amount: g.held.toLocaleString(), symbol: CURRENCY.symbol }),
     };
   }
   if (!guardianAlive || g.supportMonthsLeft <= 0) {
-    return { guardianship: null, returned: 0, support: 0, note: `对${g.guardianName}的赡养义务已结束` };
+    return { guardianship: null, returned: 0, support: 0, note: i18n.t('family:guardianshipNotes.supportEnded', { guardian }) };
   }
   const support = Math.min(Math.max(0, cash), g.supportPerMonth);
   const left = g.supportMonthsLeft - 1;

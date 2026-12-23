@@ -1,0 +1,32 @@
+{
+  "title": "角色",
+  "calendarHint": "點擊進入卡羅尼亞帝國日曆",
+  "empire": "卡羅尼亞帝國",
+  "noRecordTitle": "【公民檔案未建檔】",
+  "noRecordDesc": "尚未辦理出生登記，暫無公民檔案。",
+  "noRecordHint": "請前往【功能】介面辦理出生登記，申領公民身分。",
+  "goRegister": "前往【功能】辦理出生登記",
+  "memorialTitle": "【公 民 紀 念 碑】",
+  "memorialAge": "享年 {{age}} 歲 · 願逝者安息於卡羅尼亞大地",
+  "memorialDesc": "此生歷程已謝幕，可由子嗣或兄弟姐妹繼承家業，或重開人生。",
+  "inherit": "🕯️ 傳承家業",
+  "shopHint": "點擊人物進入裝備與服飾商城",
+  "nextMonthHint": "點擊向前推進 1 個月，獲得每月產業與存息結餘",
+  "nextMonth": "下個月",
+  "changeOutfit": "點擊換裝",
+  "stats": {
+    "age": "歲數",
+    "ageUnit": "歲",
+    "ageDeceased": "享年{{age}}",
+    "gender": "性別",
+    "health": "健康度",
+    "healthSick": "健康度 · 🤒{{disease}}",
+    "children": "子嗣",
+    "childrenUnit": "人",
+    "assets": "資產",
+    "inheritance": "遺產 {{amount}}",
+    "unregistered": "未登記",
+    "inactive": "未啟用",
+    "deceased": "已故"
+  }
+}

@@ -1,3 +1,4 @@
+import i18n from '../i18n';
 // 家族礼物（undefined.md 第 35 题）
 // - 来源：限定宝箱，每抽 30% 概率得到一件礼物（从原先 80% 的金币档中分出，服饰概率与保底不变）
 // - 品质：普通 / 精致 / 珍贵，送出时好感 +5 / +10 / +20；送到对方喜好的礼物好感翻倍
@@ -50,6 +51,22 @@ export const GIFT_QUALITY_STYLE: Record<GiftQuality, string> = {
 };
 
 export const giftById = (id: string) => GIFTS.find((g) => g.id === id);
+
+/** 返回当前语言下的礼物名称与描述 */
+export const giftText = (id: string): { name: string; desc: string } => {
+  const def = giftById(id);
+  const translate = i18n.t.bind(i18n) as unknown as (key: string, opts?: Record<string, unknown>) => string;
+  return {
+    name: translate(`family:gifts.${id}.name`, { defaultValue: def?.name ?? id }),
+    desc: translate(`family:gifts.${id}.desc`, { defaultValue: def?.desc ?? '' }),
+  };
+};
+
+/** 返回当前语言下的礼物品质标签 */
+export const giftQualityLabel = (quality: GiftQuality): string => i18n.t(`family:giftQuality.${quality}`);
+
+/** 返回当前语言下的礼物喜好标签 */
+export const giftTasteLabel = (taste: GiftTaste): string => i18n.t(`family:giftTaste.${taste}`);
 
 /** 按品质概率抽一件礼物，同品质内均匀选择 */
 export const rollGift = (rng: () => number = Math.random): GiftDef => {

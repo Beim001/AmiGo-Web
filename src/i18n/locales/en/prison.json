@@ -1,0 +1,35 @@
+{
+  "date": "{{year}}-{{month}}",
+  "toast": {
+    "noMoney": "Insufficient cash: {{cost}} required",
+    "released": "🔓 Paid {{cost}} in bribes for early release",
+    "reduced": "Paid {{cost}} in bribes; sentence reduced by {{months}} months"
+  },
+  "title": "Imperial Prison",
+  "serving": "⛓️ Serving Sentence",
+  "sentence": "Offense: {{crime}} · Sentence: {{sentence}} mo · <r>{{left}}</r> mo remaining",
+  "restrictions": "While imprisoned you cannot seek jobs, resolve events, visit leisure venues, marry, travel abroad, or receive allowance. Monthly: Health -{{health}}, living family affinity -{{affinity}}.",
+  "bribeRule": "Bribe guards: {{cost}} per 1-month reduction",
+  "reduceOne": "Reduce by 1 Month ({{cost}})",
+  "releaseNow": "Release Immediately ({{cost}})",
+  "unregistered": "Birth not yet registered",
+  "hasRecord": "⚠️ Criminal Record Active",
+  "clean": "✅ Clean Record",
+  "recordUntil": "Offense: {{crime}} · Record expires {{until}}",
+  "lawTitle": "Imperial Penal Code",
+  "law1": "Failed risks in smuggling, theft, brawls, or forgery result in 3–12 months in prison; commoners or beggars offending nobles are also jailed.",
+  "law2": "Being caught keeping lost goods, gambling illegally, or during a raid at a casino or cockfight pit results in 1 month of detention.",
+  "law3": "Imprisonment costs you your job and Reputation {{rep}}.",
+  "law4": "A criminal record remains for {{years}} years after release: barred from {{category}} jobs and marriage candidates are halved. Sentences and records apply only to the individual and do not carry over to heirs.",
+  "blocked": "Currently imprisoned — available only after release",
+  "barredCategory": "Politics & Security",
+  "crimes": {
+    "走私": "Smuggling",
+    "偷窃": "Theft",
+    "斗殴": "Brawling",
+    "伪造票据": "Document Forgery",
+    "冲撞贵族": "Affronting a Noble",
+    "侵占财物": "Unlawful Retention",
+    "聚众赌博": "Illegal Gambling"
+  }
+}

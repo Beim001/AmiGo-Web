@@ -1,0 +1,28 @@
+{
+  "toast": {
+    "received": "🙏 Received {{name}} ({{gain}})"
+  },
+  "healthGain": "Health +{{amount}}",
+  "title": "Social Welfare",
+  "church": "Church Relief",
+  "churchDesc": "During the Imperial era there is no official welfare; those in need must turn to religious charities. When cash plus bank deposits are below {{wealth}} {{symbol}} or health is below {{health}}, you may claim relief once per quarter (choose one of the two).",
+  "current": "Current: Cash + Deposits {{wealth}} {{symbol}} · Health {{health}}",
+  "available": "✅ Available this quarter",
+  "streak": "Claimed relief for {{count}} consecutive quarters",
+  "receive": "Claim",
+  "others": "Other Welfare",
+  "federalOnly": ": Available in the Federal Era ({{note}})",
+  "reliefs": {
+    "soup": { "name": "Enlightenment Seminary Soup Kitchen", "desc": "The seminary distributes hot porridge at its gates to help struggling families recover their strength." },
+    "alms": { "name": "Orthodox Church Alms", "desc": "The Orthodox Church provides modest relief grants to destitute households." }
+  },
+  "future": {
+    "unemployment": { "name": "Unemployment Relief", "note": "Proposed by the Labour Party in the Federal Era; unavailable during the Imperial era" },
+    "pension": { "name": "State Pension", "note": "No official public pension system exists during the Imperial era" }
+  },
+  "blocked": {
+    "notRegistered": "Please complete Birth Registration first",
+    "alreadyClaimed": "Relief has already been claimed this quarter; return next quarter",
+    "ineligible": "Eligible only when cash + bank deposits are below {{wealth}} {{symbol}} or health is below {{health}}"
+  }
+}

@@ -7,7 +7,8 @@ import { MAINTENANCE_COST,
   MAINTENANCE_CHANCE } from '../lib/traits';
 import { VACCINE_SUCCESS,
   RECOVERY_IMMUNITY,
-  ANTIBODY_INHERIT } from '../lib/disease';
+  ANTIBODY_INHERIT,
+  diseaseLabel } from '../lib/disease';
 import {
   ChevronLeft,
   Hospital,
@@ -237,6 +238,50 @@ export const HospitalModal: React.FC<HospitalModalProps> = ({
   });
 
   const currentHospital = HOSPITALS.find((h) => h.id === selectedHospitalId) || HOSPITALS[0];
+  const translate = t as unknown as (key: string, opts?: Record<string, unknown>) => string;
+  const hospText = (h: HospitalInfo) => ({
+    name: translate(`hospitals.${h.id}.name`, { defaultValue: h.name }),
+    type: translate(`hospitals.${h.id}.type`, { defaultValue: h.type }),
+    tagline: translate(`hospitals.${h.id}.tagline`, { defaultValue: h.tagline }),
+    badge: translate(`hospitals.${h.id}.badge`, { defaultValue: h.badge }),
+  });
+  const treatmentText = (h: HospitalInfo, item: HospitalInfo['treatments'][number]) => ({
+    title: translate(`hospitals.${h.id}.treatments.${item.id}.title`, { defaultValue: item.title }),
+    desc: translate(`hospitals.${h.id}.treatments.${item.id}.desc`, { defaultValue: item.desc }),
+    tag: translate(`hospitals.${h.id}.treatments.${item.id}.tag`, { defaultValue: item.tag }),
+  });
+  const pharmacyText = (p: { id: string; title: string; desc: string }) => ({
+    title: translate(`pharmacy.${p.id}.title`, { defaultValue: p.title }),
+    desc: translate(`pharmacy.${p.id}.desc`, { defaultValue: p.desc }),
+  });
+  const medicalLogDisplay = (log: MedicalLog) => {
+    const matchedHosp = HOSPITALS.find((h) => h.name === log.hospitalName);
+    const hospitalName = matchedHosp ? hospText(matchedHosp).name : log.hospitalName;
+    const time =
+      log.time === '刚才'
+        ? t('logDefaults.justNow')
+        : log.time === '今日 09:00'
+          ? t('logDefaults.initialTime')
+          : log.time;
+    let title = log.title;
+    if (log.title === '常规健康门诊检查') {
+      title = t('logDefaults.initialTitle');
+    } else if (log.title.startsWith('处方药品: ')) {
+      const rawName = log.title.slice('处方药品: '.length);
+      const matchedPharm = PHARMACY.find((p) => p.title === rawName);
+      title = t('logDefaults.prescriptionPrefix', { title: matchedPharm ? pharmacyText(matchedPharm).title : rawName });
+    } else {
+      for (const h of HOSPITALS) {
+        const matchedTr = h.treatments.find((tr) => tr.title === log.title);
+        if (matchedTr) {
+          title = treatmentText(h, matchedTr).title;
+          break;
+        }
+      }
+    }
+    return { hospitalName, title, time };
+  };
+  const currentHospitalText = hospText(currentHospital);
   // 未满 18 岁由父母承担医疗费
   const costOf = (baseCost: number) => (parentsPay ? 0 : Math.round(baseCost * currentHospital.discount));
 
@@ -245,7 +290,7 @@ export const HospitalModal: React.FC<HospitalModalProps> = ({
     setTimeout(() => setToast(null), 2500);
   };
 
-  const handleTreatment = (title: string, baseCost: number, baseRecover: number) => {
+  const handleTreatment = (rawTitle: string, displayTitle: string, baseCost: number, baseRecover: number, meta?: { treatmentId?: string; pharmacyId?: string }) => {
     const finalCost = costOf(baseCost);
     const finalRecover = Math.min(100, baseRecover + currentHospital.bonusRecover);
 
@@ -264,7 +309,7 @@ export const HospitalModal: React.FC<HospitalModalProps> = ({
     const newLog: MedicalLog = {
       id: Date.now().toString(),
       hospitalName: currentHospital.name,
-      title,
+      title: rawTitle,
       cost: finalCost,
       healthAdded: finalRecover,
       time: '刚才',
@@ -276,8 +321,27 @@ export const HospitalModal: React.FC<HospitalModalProps> = ({
     } catch (e) {}
 
     // 只记录从危急状态（健康 < 30）恢复的就诊
-    if (health < 30) addLifeLog('健康', '转危为安', `在${currentHospital.name}接受「${title}」，健康 ${health} → ${Math.min(100, health + finalRecover)}。`);
-    showToast(t('toast.treated', { hospital: currentHospital.name, title, recover: finalRecover, payment: parentsPay ? t('parentsPay') : t('spent', { cost: finalCost.toLocaleString(), symbol: CURRENCY.symbol }) }));
+    if (health < 30) {
+      addLifeLog(
+        '健康',
+        '转危为安',
+        `在${currentHospital.name}接受「${rawTitle}」，健康 ${health} → ${Math.min(100, health + finalRecover)}。`,
+        undefined,
+        {
+          key: 'hospitalRecovery',
+          params: {
+            hospitalId: currentHospital.id,
+            hospital: currentHospital.name,
+            treatment: rawTitle,
+            ...(meta?.treatmentId ? { treatmentId: meta.treatmentId } : {}),
+            ...(meta?.pharmacyId ? { pharmacyId: meta.pharmacyId } : {}),
+            from: health,
+            to: Math.min(100, health + finalRecover),
+          },
+        },
+      );
+    }
+    showToast(t('toast.treated', { hospital: currentHospitalText.name, title: displayTitle, recover: finalRecover, payment: parentsPay ? t('parentsPay') : t('spent', { cost: finalCost.toLocaleString(), symbol: CURRENCY.symbol }) }));
   };
 
   const getHealthStatus = (h: number) => {
@@ -340,7 +404,7 @@ export const HospitalModal: React.FC<HospitalModalProps> = ({
           <div className="bg-red-950/80 border-2 border-red-500/70 rounded-2xl p-3 shadow-[0_3px_0_#000] space-y-2">
             <div className="flex items-center justify-between gap-2">
               <div>
-                <div className="text-red-200 font-black text-sm">{t('disease.current', { name: disease.name })}</div>
+                <div className="text-red-200 font-black text-sm">{t('disease.current', { name: diseaseLabel(disease.id) })}</div>
                 <div className="text-red-300/80 text-[11px] font-bold">
                   {t('disease.damage', { damage: disease.monthlyDamage })}{disease.selfHealMonths === null ? t('disease.noSelfHeal') : t('disease.selfHeal', { months: disease.selfHealMonths })}
                 </div>
@@ -348,14 +412,18 @@ export const HospitalModal: React.FC<HospitalModalProps> = ({
               <button
                 onClick={() => {
                   const cost = costOf(disease.cost);
+                  const localizedDisease = diseaseLabel(disease.id);
                   if (coins < cost) {
-                    showToast(t('toast.cureNoMoney', { disease: disease.name, cost: cost.toLocaleString(), symbol: CURRENCY.symbol }));
+                    showToast(t('toast.cureNoMoney', { disease: localizedDisease, cost: cost.toLocaleString(), symbol: CURRENCY.symbol }));
                     return;
                   }
                   setCoins((prev) => prev - cost);
                   onCureDisease?.();
-                  addLifeLog('健康', `治愈${disease.name}`, `在${currentHospital.name}就医痊愈。`);
-                  showToast(t('toast.cured', { hospital: currentHospital.name, disease: disease.name, payment: parentsPay ? t('parentsPay') : t('spent', { cost: cost.toLocaleString(), symbol: CURRENCY.symbol }) }));
+                  addLifeLog('健康', `治愈${disease.name}`, `在${currentHospital.name}就医痊愈。`, undefined, {
+                    key: 'diseaseCured',
+                    params: { disease: disease.name, diseaseId: disease.id, hospitalId: currentHospital.id, hospital: currentHospital.name },
+                  });
+                  showToast(t('toast.cured', { hospital: currentHospitalText.name, disease: localizedDisease, payment: parentsPay ? t('parentsPay') : t('spent', { cost: cost.toLocaleString(), symbol: CURRENCY.symbol }) }));
                 }}
                 className="bg-red-400 hover:bg-red-300 text-black text-xs font-black px-3 py-2 rounded-xl border-2 border-black shadow-[0_2px_0_#000] cursor-pointer shrink-0"
               >
@@ -461,6 +529,7 @@ export const HospitalModal: React.FC<HospitalModalProps> = ({
             <div className="grid grid-cols-1 gap-3">
               {HOSPITALS.map((hosp) => {
                 const isSelected = hosp.id === selectedHospitalId;
+                const ht = hospText(hosp);
 
                 return (
                   <div
@@ -468,7 +537,7 @@ export const HospitalModal: React.FC<HospitalModalProps> = ({
                     onClick={() => {
                       setSelectedHospitalId(hosp.id);
                       setIsSelectingHospital(false);
-                      showToast(t('toast.switched', { name: hosp.name }));
+                      showToast(t('toast.switched', { name: ht.name }));
                     }}
                     className={`bg-[#232635] border-2 rounded-2xl p-3.5 shadow-[0_4px_0_#000] cursor-pointer transition-all hover:bg-[#2a2d3e] active:translate-y-0.5 relative overflow-hidden ${
                       isSelected
@@ -491,16 +560,16 @@ export const HospitalModal: React.FC<HospitalModalProps> = ({
 
                         <div className="min-w-0 flex-1">
                           <div className="flex items-center gap-2 flex-wrap">
-                            <h3 className="text-white font-black text-sm">{hosp.name}</h3>
+                            <h3 className="text-white font-black text-sm">{ht.name}</h3>
                             <span className="bg-rose-500/20 text-rose-300 border border-rose-500/40 text-[9px] font-black px-1.5 py-0.2 rounded">
-                              {hosp.badge}
+                              {ht.badge}
                             </span>
                             <span className="bg-[#181a24] text-gray-400 border border-black text-[9px] font-bold px-1.5 py-0.2 rounded">
-                              {hosp.type}
+                              {ht.type}
                             </span>
                           </div>
                           <p className="text-gray-400 text-[11px] font-bold mt-1 leading-relaxed">
-                            {hosp.tagline}
+                            {ht.tagline}
                           </p>
                         </div>
                       </div>
@@ -546,23 +615,23 @@ export const HospitalModal: React.FC<HospitalModalProps> = ({
                   <div className="flex items-center gap-2">
                     <span className="text-xs text-rose-300 font-bold block">{t('currentHospital')}</span>
                     <span className="bg-rose-500/30 text-rose-200 border border-rose-400/40 text-[9px] font-black px-1.5 rounded">
-                      {currentHospital.badge}
+                      {currentHospitalText.badge}
                     </span>
                   </div>
                   <h2 className="text-white font-black text-sm sm:text-base truncate mt-0.5">
-                    {currentHospital.name}
+                    {currentHospitalText.name}
                   </h2>
                   <p className="text-gray-400 text-[10px] font-bold truncate mt-0.5">
-                    {currentHospital.tagline}
+                    {currentHospitalText.tagline}
                   </p>
                 </div>
               </div>
 
               <button
                 onClick={() => setIsSelectingHospital(true)}
-                className="bg-rose-500 hover:bg-rose-400 text-white text-xs font-black px-3 py-2 rounded-xl border-2 border-black shadow-[0_2px_0_#000] active:translate-y-0.5 cursor-pointer flex-shrink-0 flex items-center gap-1 transition-all"
+                className="bg-rose-500 hover:bg-rose-400 text-white text-xs font-black px-3 py-2 rounded-xl border-2 border-black shadow-[0_2px_0_#000] active:translate-y-0.5 cursor-pointer flex-shrink-0 whitespace-nowrap flex items-center gap-1 transition-all"
               >
-                <RefreshCw size={12} />
+                <RefreshCw size={12} className="shrink-0" />
                 <span>{t('switchHospital')}</span>
               </button>
             </div>
@@ -571,35 +640,35 @@ export const HospitalModal: React.FC<HospitalModalProps> = ({
             <div className="grid grid-cols-3 bg-[#1c1f2b] p-1.5 rounded-xl border-2 border-black gap-1 shadow-[0_2px_0_#000]">
               <button
                 onClick={() => setActiveTab('treatments')}
-                className={`py-2 text-xs font-black rounded-lg border transition-all cursor-pointer flex items-center justify-center gap-1.5 ${
+                className={`py-2 px-1.5 text-[11px] sm:text-xs font-black rounded-lg border transition-all cursor-pointer leading-tight flex items-center justify-center gap-1 ${
                   activeTab === 'treatments'
                     ? 'bg-rose-500 text-white border-black shadow-[0_2px_0_#000]'
                     : 'text-gray-400 border-transparent hover:text-white'
                 }`}
               >
-                <Stethoscope size={14} />
+                <Stethoscope size={13} className="shrink-0" />
                 <span>{t('tabs.treatments')}</span>
               </button>
               <button
                 onClick={() => setActiveTab('pharmacy')}
-                className={`py-2 text-xs font-black rounded-lg border transition-all cursor-pointer flex items-center justify-center gap-1.5 ${
+                className={`py-2 px-1.5 text-[11px] sm:text-xs font-black rounded-lg border transition-all cursor-pointer leading-tight flex items-center justify-center gap-1 ${
                   activeTab === 'pharmacy'
                     ? 'bg-rose-500 text-white border-black shadow-[0_2px_0_#000]'
                     : 'text-gray-400 border-transparent hover:text-white'
                 }`}
               >
-                <Pill size={14} />
+                <Pill size={13} className="shrink-0" />
                 <span>{t('tabs.pharmacy')}</span>
               </button>
               <button
                 onClick={() => setActiveTab('history')}
-                className={`py-2 text-xs font-black rounded-lg border transition-all cursor-pointer flex items-center justify-center gap-1.5 ${
+                className={`py-2 px-1.5 text-[11px] sm:text-xs font-black rounded-lg border transition-all cursor-pointer leading-tight flex items-center justify-center gap-1 ${
                   activeTab === 'history'
                     ? 'bg-rose-500 text-white border-black shadow-[0_2px_0_#000]'
                     : 'text-gray-400 border-transparent hover:text-white'
                 }`}
               >
-                <History size={14} />
+                <History size={13} className="shrink-0" />
                 <span>{t('tabs.logs')}</span>
               </button>
             </div>
@@ -610,6 +679,7 @@ export const HospitalModal: React.FC<HospitalModalProps> = ({
                 {currentHospital.treatments.map((item) => {
                   const finalCost = costOf(item.baseCost);
                   const finalRecover = Math.min(100, item.baseRecover + currentHospital.bonusRecover);
+                  const tt = treatmentText(currentHospital, item);
 
                   return (
                     <div
@@ -623,12 +693,12 @@ export const HospitalModal: React.FC<HospitalModalProps> = ({
                           </div>
                           <div>
                             <div className="flex items-center gap-1.5">
-                              <span className="text-white font-black text-sm">{item.title}</span>
+                              <span className="text-white font-black text-sm">{tt.title}</span>
                               <span className="bg-rose-500/30 text-rose-300 text-[9px] font-black px-1.5 py-0.2 rounded border border-rose-500/50">
-                                {item.tag}
+                                {tt.tag}
                               </span>
                             </div>
-                            <p className="text-gray-400 text-[11px] font-bold mt-0.5">{item.desc}</p>
+                            <p className="text-gray-400 text-[11px] font-bold mt-0.5">{tt.desc}</p>
                           </div>
                         </div>
                       </div>
@@ -645,8 +715,8 @@ export const HospitalModal: React.FC<HospitalModalProps> = ({
                         </div>
 
                         <button
-                          onClick={() => handleTreatment(item.title, item.baseCost, item.baseRecover)}
-                          className="bg-rose-500 hover:bg-rose-400 active:translate-y-0.5 text-white text-xs font-black px-3.5 py-1.5 rounded-xl border-2 border-black shadow-[0_2px_0_#000] cursor-pointer transition-all"
+                          onClick={() => handleTreatment(item.title, tt.title, item.baseCost, item.baseRecover, { treatmentId: item.id })}
+                          className="bg-rose-500 hover:bg-rose-400 active:translate-y-0.5 text-white text-xs font-black px-3 py-1.5 rounded-xl border-2 border-black shadow-[0_2px_0_#000] cursor-pointer transition-all shrink-0 whitespace-nowrap"
                         >
                           {t('treat')}
                         </button>
@@ -663,6 +733,7 @@ export const HospitalModal: React.FC<HospitalModalProps> = ({
                 {PHARMACY.map((item) => {
                   const finalCost = costOf(item.baseCost);
                   const finalRecover = Math.min(100, item.baseRecover + currentHospital.bonusRecover);
+                  const pt = pharmacyText(item);
 
                   return (
                     <div
@@ -674,8 +745,8 @@ export const HospitalModal: React.FC<HospitalModalProps> = ({
                           <item.icon size={20} />
                         </div>
                         <div>
-                          <h4 className="text-white font-black text-xs sm:text-sm">{item.title}</h4>
-                          <p className="text-gray-400 text-[10px] font-bold mt-0.5">{item.desc}</p>
+                          <h4 className="text-white font-black text-xs sm:text-sm">{pt.title}</h4>
+                          <p className="text-gray-400 text-[10px] font-bold mt-0.5">{pt.desc}</p>
                           <div className="text-emerald-400 font-mono font-black text-[11px] mt-1">
                             {t('effect', { pct: finalRecover })}
                           </div>
@@ -684,7 +755,13 @@ export const HospitalModal: React.FC<HospitalModalProps> = ({
 
                       <button
                         onClick={() =>
-                          handleTreatment(`处方药品: ${item.title}`, item.baseCost, item.baseRecover)
+                          handleTreatment(
+                            `处方药品: ${item.title}`,
+                            t('logDefaults.prescriptionPrefix', { title: pt.title }),
+                            item.baseCost,
+                            item.baseRecover,
+                            { pharmacyId: item.id },
+                          )
                         }
                         className="bg-amber-400 hover:bg-amber-300 text-black text-xs font-black px-3 py-1.5 rounded-xl border-2 border-black shadow-[0_2px_0_#000] active:translate-y-0.5 cursor-pointer flex-shrink-0 whitespace-nowrap"
                       >
@@ -708,7 +785,9 @@ export const HospitalModal: React.FC<HospitalModalProps> = ({
                   <div className="py-8 text-center text-gray-500 text-xs font-bold">{t('noLogs')}</div>
                 ) : (
                   <div className="space-y-2 max-h-80 overflow-y-auto pr-1 custom-scrollbar">
-                    {logs.map((log) => (
+                    {logs.map((log) => {
+                      const dl = medicalLogDisplay(log);
+                      return (
                       <div
                         key={log.id}
                         className="bg-[#181a24] border border-black rounded-xl p-2.5 flex justify-between items-center"
@@ -716,10 +795,10 @@ export const HospitalModal: React.FC<HospitalModalProps> = ({
                         <div>
                           <div className="text-white font-black text-xs flex items-center gap-1.5">
                             <CheckCircle2 size={13} className="text-emerald-400 flex-shrink-0" />
-                            <span>{log.title}</span>
+                            <span>{dl.title}</span>
                           </div>
                           <div className="text-rose-300/80 text-[10px] font-bold mt-0.5">
-                            {log.hospitalName} · {log.time}
+                            {dl.hospitalName} · {dl.time}
                           </div>
                         </div>
 
@@ -734,7 +813,8 @@ export const HospitalModal: React.FC<HospitalModalProps> = ({
                           </div>
                         </div>
                       </div>
-                    ))}
+                      );
+                    })}
                   </div>
                 )}
               </div>

@@ -4,6 +4,7 @@ import { Store, Calendar, Sparkles } from 'lucide-react';
 import { CharacterAvatar, CharacterAvatarProps } from './CharacterAvatar';
 import type { Appearance } from '../lib/appearance';
 import { useTranslation } from 'react-i18next';
+import { genderLabel } from '../i18n';
 
 const AgeIcon = () => (
   <svg viewBox="0 0 24 24" width="22" height="22" className="drop-shadow-sm">
@@ -271,23 +272,23 @@ export const RoleTab: React.FC<RoleTabProps> = ({
               <CartoonCharacter clothing={equippedClothing} appearance={appearance} age={isRegistered ? age : 25} gender={gender} />
             </div>
 
-            <div className="absolute bottom-1 z-30 flex items-center gap-2.5">
+            <div className="absolute bottom-1 z-30 flex items-center gap-2 max-w-[92vw]">
               {onNextMonth && (
                 <button
                   type="button"
                   onClick={onNextMonth}
-                  className="bg-emerald-400 hover:bg-emerald-300 text-black font-black text-xs px-4 py-2 rounded-full border-2 border-black whitespace-nowrap shadow-[0_3px_0_#000] active:translate-y-0.5 cursor-pointer flex items-center gap-1.5 transition-all"
+                  className="bg-emerald-400 hover:bg-emerald-300 text-black font-black text-xs px-3.5 py-2 rounded-full border-2 border-black whitespace-nowrap shadow-[0_3px_0_#000] active:translate-y-0.5 cursor-pointer flex items-center gap-1.5 transition-all"
                   title={t('nextMonthHint')}
                 >
-                  <Calendar size={14} /> {t('nextMonth')}
+                  <Calendar size={14} className="shrink-0" /> {t('nextMonth')}
                 </button>
               )}
               <button
                 type="button"
                 onClick={onOpenShop}
-                className="bg-yellow-400 hover:bg-yellow-300 text-black font-black text-xs px-4 py-2 rounded-full border-2 border-black whitespace-nowrap shadow-[0_3px_0_#000] active:translate-y-0.5 cursor-pointer flex items-center gap-1.5 transition-all"
+                className="bg-yellow-400 hover:bg-yellow-300 text-black font-black text-xs px-3.5 py-2 rounded-full border-2 border-black whitespace-nowrap shadow-[0_3px_0_#000] active:translate-y-0.5 cursor-pointer flex items-center gap-1.5 transition-all"
               >
-                <Store size={14} /> {t('changeOutfit')}
+                <Store size={14} className="shrink-0" /> {t('changeOutfit')}
               </button>
             </div>
           </div>
@@ -304,7 +305,7 @@ export const RoleTab: React.FC<RoleTabProps> = ({
           />
           <StatCard
             title={t('stats.gender')}
-            value={isRegistered ? (gender || '男') : t('stats.unregistered')}
+            value={isRegistered ? genderLabel(gender || '男') : t('stats.unregistered')}
             unit=""
             color={!isRegistered ? 'bg-[#373b47]' : 'bg-[#88508a]'}
             icon={<GenderIcon gender={isRegistered ? gender : null} />}

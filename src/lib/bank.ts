@@ -1,4 +1,5 @@
 import { CURRENCY } from '../data/seasons';
+import i18n from '../i18n';
 // 银行：银行列表、利率、历史大事件对贷款利率的影响，以及每月利息结算（纯函数，便于测试）
 //
 // 决定见 undefined.md 第 5 题：
@@ -109,6 +110,75 @@ export const depositRateFor = (bank: BankInfo, rng: () => number = Math.random):
   Array.isArray(bank.depositRate) ? bank.depositRate[0] + rng() * (bank.depositRate[1] - bank.depositRate[0]) : bank.depositRate;
 
 export const formatRate = (rate: number) => `${(rate * 100).toFixed(1)}%`;
+
+/** 返回当前语言下的银行信息文本 */
+export const bankText = (bank: BankInfo) => {
+  const translate = i18n.t.bind(i18n) as unknown as (key: string, opts?: Record<string, unknown>) => string;
+  const base = `bank:banks.${bank.id}`;
+  return {
+    name: translate(`${base}.name`, { defaultValue: bank.name }),
+    shortName: translate(`${base}.shortName`, { defaultValue: bank.shortName }),
+    type: translate(`${base}.type`, { defaultValue: bank.type }),
+    rate: translate(`${base}.rate`, { defaultValue: bank.rate }),
+    badge: translate(`${base}.badge`, { defaultValue: bank.badge }),
+    desc: translate(`${base}.desc`, { defaultValue: bank.desc }),
+  };
+};
+
+/** 返回当前语言下的历史利率事件标题与说明 */
+export const rateEventText = (event: RateEvent) => {
+  const translate = i18n.t.bind(i18n) as unknown as (key: string, opts?: Record<string, unknown>) => string;
+  const base = `bank:rateEvents.${event.fromYear}`;
+  return {
+    title: translate(`${base}.title`, { defaultValue: event.title }),
+    desc: translate(`${base}.desc`, { defaultValue: event.desc }),
+  };
+};
+
+/** 返回当前语言下的银行流水标题与时间（兼容旧存档纯中文记录） */
+export const bankTxText = (tx: BankTransaction, bank: BankInfo): { title: string; time: string } => {
+  const bName = bankText(bank).shortName;
+  const time =
+    tx.time === '刚才'
+      ? i18n.t('bank:tx.justNow')
+      : tx.time === '开户'
+        ? i18n.t('bank:tx.open')
+        : tx.time === '系统'
+          ? i18n.t('bank:tx.system')
+          : tx.time;
+  if (tx.id === 'init' || tx.title === '存入Bank Of Aminoac储蓄金') {
+    return { title: i18n.t('bank:tx.init'), time };
+  }
+  if (tx.title === '存款利息结算') {
+    return { title: i18n.t('bank:tx.interest'), time };
+  }
+  if (tx.title === '贷款利息扣款') {
+    return { title: i18n.t('bank:tx.loanInterest'), time };
+  }
+  if (tx.title === '理财基金停办，申购本金退回存款') {
+    return { title: i18n.t('bank:tx.refund'), time };
+  }
+  const capMatch = tx.title.match(/^贷款利息（([^ ]+) ([^ ]+) 无力支付，计入本金）$/);
+  if (capMatch) {
+    return { title: i18n.t('bank:tx.loanInterestCap', { amount: capMatch[1], symbol: capMatch[2] }), time };
+  }
+  if (/^在 \[.+\] 开立银行账户$/.test(tx.title)) {
+    return { title: i18n.t('bank:tx.opened', { bank: bName }), time };
+  }
+  if (/^存入 \[.+\]$/.test(tx.title)) {
+    return { title: i18n.t('bank:tx.deposit', { bank: bName }), time };
+  }
+  if (/^从 \[.+\] 支取现金$/.test(tx.title)) {
+    return { title: i18n.t('bank:tx.withdraw', { bank: bName }), time };
+  }
+  if (/^申请 \[.+\] 信贷放款$/.test(tx.title)) {
+    return { title: i18n.t('bank:tx.loan', { bank: bName }), time };
+  }
+  if (/^归还 \[.+\] 信贷欠款$/.test(tx.title)) {
+    return { title: i18n.t('bank:tx.repay', { bank: bName }), time };
+  }
+  return { title: tx.title, time };
+};
 
 // ---------- 账户数据 ----------
 

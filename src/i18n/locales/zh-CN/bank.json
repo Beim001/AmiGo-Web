@@ -59,5 +59,76 @@
   "repayPlaceholder": "输入还款金额",
   "repay": "归还欠款",
   "historyTitle": "{{bank}} 交易流水记录",
-  "historyCount": "共 {{count}} 条"
+  "historyCount": "共 {{count}} 条",
+  "banks": {
+    "aminoac": {
+      "name": "Bank Of Aminoac（阿米诺斯银行）",
+      "shortName": "Bank Of Aminoac",
+      "type": "商业巨头",
+      "rate": "4.8% 活期年化",
+      "badge": "免开户费",
+      "desc": "阿米诺斯帝国商业与民用核心银行，资金结算迅捷，提供灵活资金周转。"
+    },
+    "aminoac_savings": {
+      "name": "阿米诺斯储蓄银行",
+      "shortName": "阿米诺斯储蓄银行",
+      "type": "官方储蓄",
+      "rate": "5.8% 定期年化",
+      "badge": "保本保息",
+      "desc": "由阿米诺斯皇家财政部直辖担保，专精定期沉淀储蓄与稳健长效回报。"
+    },
+    "russia_invest": {
+      "name": "俄罗斯投资银行",
+      "shortName": "俄罗斯投资银行",
+      "type": "资本投资",
+      "rate": "8.5%~16% 浮动",
+      "badge": "高额信贷",
+      "desc": "跨国重工业与能源风险投资银团，提供高额信用借贷。"
+    },
+    "joint_bank": {
+      "name": "Совместный банк России и Аминоас诺汇银行",
+      "shortName": "俄罗斯与阿米诺斯联合银行",
+      "type": "跨国银团",
+      "rate": "12.0% 尊享年化",
+      "badge": "VIP尊享",
+      "desc": "俄阿两国超级财团联合创立，VIP黑卡通道，享有极高利息与千万信贷。"
+    }
+  },
+  "rateEvents": {
+    "1878": {
+      "title": "格纳提斯运动",
+      "desc": "俄国驻厅和总督遇刺，十万余人参与的运动遭镇压，银根收紧。"
+    },
+    "1880": {
+      "title": "神鹰军大起义",
+      "desc": "神鹰军发动大起义，俄国出兵干涉，战事推高借贷成本。"
+    },
+    "1905": {
+      "title": "1905 年起义",
+      "desc": "受俄国革命影响再度爆发起义，金融市场动荡。"
+    },
+    "1914": {
+      "title": "第一次世界大战",
+      "desc": "卡罗尼亚仆从军随俄军出征奥斯曼东线，战时财政吃紧。"
+    },
+    "1917": {
+      "title": "俄国崩溃与帝国末日",
+      "desc": "俄国革命崩溃，失去宗主国支撑的帝国财政濒临破产。"
+    }
+  },
+  "tx": {
+    "justNow": "刚才",
+    "open": "开户",
+    "system": "系统",
+    "init": "存入 Bank Of Aminoac 储蓄金",
+    "opened": "在 [{{bank}}] 开立银行账户",
+    "deposit": "存入 [{{bank}}]",
+    "withdraw": "从 [{{bank}}] 支取现金",
+    "loan": "申请 [{{bank}}] 信贷放款",
+    "repay": "归还 [{{bank}}] 信贷欠款",
+    "interest": "存款利息结算",
+    "loanInterest": "贷款利息扣款",
+    "loanInterestCap": "贷款利息（{{amount}} {{symbol}} 无力支付，计入本金）",
+    "refund": "理财基金停办，申购本金退回存款"
+  }
 }

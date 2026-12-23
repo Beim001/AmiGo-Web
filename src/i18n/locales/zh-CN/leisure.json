@@ -24,5 +24,53 @@
   "theater": "看戏（{{cost}}，健康 +{{health}}）",
   "bet": "押「{{name}}」",
   "competeButton": "上场",
-  "buyCock": "买斗鸡（{{cost}}）"
+  "buyCock": "买斗鸡（{{cost}}）",
+  "venues": {
+    "theater": { "name": "剧院", "venue": "北城大剧院", "desc": "上演俄国歌剧与本地史诗说唱，散场后神清气爽。" },
+    "casino": { "name": "赌场", "venue": "码头赌坊", "desc": "骰盅押大小，庄家抽一成水。" },
+    "horse_race": { "name": "赛马", "venue": "皇家御马场赛马会", "desc": "权贵云集的赛马会，可押注，也可牵自家的马下场。" },
+    "cockfight": { "name": "斗鸡", "venue": "集市斗鸡场", "desc": "市井最热闹的赌局，可押注，也可养一只斗鸡上场。" },
+    "bullfight": { "name": "斗牛", "venue": "城郊斗牛场", "desc": "斗牛士与公牛生死相搏，敢上场的人能一夜成名。" },
+    "wrestling": { "name": "摔跤", "venue": "节庆摔跤场", "desc": "传统摔跤比赛，按年龄与体魄定胜负。" }
+  },
+  "contenders": {
+    "big": "大",
+    "small": "小",
+    "matadorWins": "斗牛士{{name}}胜",
+    "bullWins": "公牛胜",
+    "horses": ["追风", "赤焰", "雪蹄", "黑旋风", "金鬃", "踏云", "飞霜", "夜照"],
+    "cocks": ["红冠将军", "黑羽霸王", "金爪", "铁嘴", "白翎", "花斑"]
+  },
+  "blocked": {
+    "notRegistered": "请先完成出生登记",
+    "betAge": "年满 {{age}} 岁才能下注",
+    "betMin": "每注至少 {{min}}",
+    "betMax": "每注最多为现金的一半（{{max}}）",
+    "competeAge": "年满 {{age}} 岁才能下场",
+    "needHorse": "需要先在车马市场买一匹骑乘马或名驹",
+    "entryFeeShort": "报名费不足：需要 {{fee}}",
+    "needCock": "需要先买一只斗鸡",
+    "ageRange": "{{min}}–{{max}} 岁才能上场",
+    "healthMin": "健康不低于 {{min}} 才能上场",
+    "cannotCompete": "这项活动不能亲自上场"
+  },
+  "result": {
+    "banner": "【{{name}}】{{text}}",
+    "repDelta": "，声望 {{delta}}",
+    "healthDelta": "健康 {{delta}}",
+    "repGain": "声望 +{{rep}}",
+    "theaterDone": "在{{venue}}看了一场戏，健康 +{{health}}{{rep}}",
+    "raidedStake": "巡捕突然查抄{{venue}}，{{stake}} 赌注被没收，{{jail}}",
+    "raided": "巡捕突然查抄{{venue}}，{{jail}}",
+    "betWon": "押中「{{pick}}」，赢回 {{payout}}{{rep}}",
+    "betLost": "押「{{pick}}」，开出「{{winner}}」，输掉 {{amount}}{{rep}}",
+    "horseWon": "骑着自家{{horse}}夺得头名，赢得奖金 {{prize}}",
+    "horseLost": "自家{{horse}}没能跑进头名，白交报名费",
+    "cockWon": "自家斗鸡连胜三场，赢得彩头 {{prize}}",
+    "cockLost": "自家斗鸡被啄死在场上",
+    "bullWon": "亲手制服公牛，全场欢呼，赢得奖金 {{prize}}",
+    "bullLost": "被公牛顶伤，抬下场去",
+    "wrestleWon": "连摔三名对手夺魁，赢得奖金 {{prize}}",
+    "wrestleLost": "被对手摔伤，落败下场"
+  }
 }

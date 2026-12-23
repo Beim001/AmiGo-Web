@@ -1,0 +1,52 @@
+{
+  "toast": {
+    "copied": "Citizen ID copied",
+    "stamped": "Birth Registration seal stamped",
+    "royalSurname": "You were born into the Royal Nahai Dynasty; your family surname must be \"{{surname}}\"",
+    "registered": "Birth registered: {{name}}, {{classLabel}} · House {{surname}}, Gender [{{gender}}]",
+    "renamed": "Citizen name updated to [{{name}}]"
+  },
+  "error": {
+    "nameRequired": "Please enter a given name",
+    "nameInvalid": "Invalid name — please revise and try again"
+  },
+  "title": "Birth Registry",
+  "citizen": "Legal Citizen Status",
+  "age": "(Age {{age}})",
+  "legalFemale": "Legal Gender: Female",
+  "legalMale": "Legal Gender: Male",
+  "idNumber": "Citizen ID Number",
+  "copyHint": "Click to copy",
+  "status": "Citizen Status",
+  "effective": "Active",
+  "initialAge": "Starting Age",
+  "initialAgeValue": "Age 8",
+  "issuer": "Issuer: Aminoac Civil Registry",
+  "era": "Registered Year: {{year}} AD",
+  "stampHint": "Click to apply official seal",
+  "stampOffice": "Aminoac Civil Office",
+  "stampName": "[Birth Seal]",
+  "editName": "Edit Name",
+  "genderRights": "Gender Rights",
+  "nameLabel": "Citizen Name (Given · Surname, 2–10 chars total)",
+  "randomName": "Random Name",
+  "givenName": "Given Name",
+  "givenNamePlaceholder": "e.g. Adegij",
+  "surname": "Surname (Family Name)",
+  "surnamePlaceholder": "Leave blank for random",
+  "surnameLocked": "Family surname is set at birth and cannot be changed",
+  "surnameHint": "Your family will inherit this surname; leave blank for random",
+  "preview": "{{length}}/10 · Preview: {{name}}",
+  "face": "Appearance",
+  "random": "Randomize",
+  "faceHint": "Preview shows adult appearance. Facial features and skin tone cannot be changed after birth; hairstyle, hair color, and facial hair can be altered at the Shop's Barbershop. Facial hair shows on males only; a rare \"Peerless Beauty\" trait grants a unique appearance.",
+  "notes": {
+    "title": "Registration Notes",
+    "n1": "• Biological gender is randomly assigned upon registration (can be updated later under Gender Rights).",
+    "n2": "• Completing registration establishes legal citizenship, generates your Citizen ID, applies the official seal, and starts your character at age 8.",
+    "n3": "• Your family adopts the surname you enter (or a random one if blank). Social class is assigned randomly; royal births always belong to the Nahai Dynasty."
+  },
+  "cancel": "Cancel",
+  "save": "Save Changes",
+  "submit": "Complete Birth Registration"
+}

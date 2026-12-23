@@ -1,0 +1,134 @@
+{
+  "toast": {
+    "openFeeShort": "身上現金不足以支付開戶費 ({{fee}} {{symbol}})！",
+    "opened": "成功在 [{{bank}}] 開戶！獲得卡號: {{card}}",
+    "depositInvalid": "請輸入有效的存款金額",
+    "cashShort": "身上現金不足！",
+    "deposited": "成功存入 {{amount}} {{symbol}} 儲蓄金！",
+    "withdrawInvalid": "請輸入有效的提款金額",
+    "depositShort": "該銀行帳戶儲蓄餘額不足！",
+    "withdrawn": "成功提領 {{amount}} {{symbol}} 現金！",
+    "overLimit": "超出本行最高信貸額度 ({{limit}} {{symbol}})！",
+    "loaned": "成功貸款 {{amount}} {{symbol}}，資金已入帳！",
+    "repayInvalid": "請輸入有效的還款金額",
+    "repayNoCash": "現金不足，無法還款！",
+    "noLoan": "本行目前沒有待還貸款！",
+    "repaid": "成功歸還貸款 {{amount}} {{symbol}}！"
+  },
+  "title": "銀行",
+  "totalAssets": "全域銀行資產 (儲蓄總額 + 現金)",
+  "openedCount": "已開立 {{opened}} / {{total}} 家銀行",
+  "overview": "📊 個人資產全景",
+  "cash": "身上現金",
+  "depositTotal": "存款總額",
+  "loanTotal": "貸款總欠款",
+  "rateEvent": "時局：{{title}}（{{from}}–{{to}}）",
+  "rateEventDesc": "{{desc}}各銀行貸款年利率上浮 {{rate}}。",
+  "chooseBank": "選擇銀行辦理業務或開立新帳戶：",
+  "loanRate": "貸款 {{rate}}",
+  "cardNo": "卡號: {{card}}",
+  "enter": "進入銀行",
+  "openFree": "免費開立帳戶",
+  "openFee": "開立帳戶 ({{fee}}k {{symbol}})",
+  "depositBalance": "存款餘額: ",
+  "loanBalance": "信貸欠款: ",
+  "accountCard": "帳戶卡號：{{card}}",
+  "switchBank": "切換銀行",
+  "termDeposit": "本行定期儲蓄",
+  "bankLoan": "本行信貸欠款",
+  "tabs": {
+    "deposit": "存款業務",
+    "loan": "信貸借還",
+    "history": "帳戶明細"
+  },
+  "depositZone": "{{bank}} 存款專區",
+  "amount": "辦理金額：",
+  "cashOnHand": "身上現金: {{coins}} {{symbol}}",
+  "amountPlaceholder": "請輸入金額",
+  "allCash": "全部現金",
+  "plusWan": "+{{n}}萬",
+  "deposit": "存入本行",
+  "withdraw": "提取現金",
+  "borrowed": "本行已借貸款：",
+  "currentRate": "目前貸款年利率：",
+  "interestRule": "利息每月結算：現金不足先扣本行存款，再不足計入本金",
+  "remainingLimit": "本行剩餘可用額度：",
+  "quickLoan": "快捷申請信貸：",
+  "loanAmount": "貸款 {{n}}萬 {{symbol}}",
+  "repayLabel": "歸還本行貸款：",
+  "repayPlaceholder": "輸入還款金額",
+  "repay": "歸還欠款",
+  "historyTitle": "{{bank}} 交易明細記錄",
+  "historyCount": "共 {{count}} 筆",
+  "banks": {
+    "aminoac": {
+      "name": "Bank Of Aminoac（阿米諾斯銀行）",
+      "shortName": "Bank Of Aminoac",
+      "type": "商業巨頭",
+      "rate": "4.8% 活期年化",
+      "badge": "免開戶費",
+      "desc": "阿米諾斯帝國商業與民用核心銀行，資金結算迅捷，提供靈活資金週轉。"
+    },
+    "aminoac_savings": {
+      "name": "阿米諾斯儲蓄銀行",
+      "shortName": "阿米諾斯儲蓄銀行",
+      "type": "官方儲蓄",
+      "rate": "5.8% 定期年化",
+      "badge": "保本保息",
+      "desc": "由阿米諾斯皇家財政部直轄擔保，專精定期沉澱儲蓄與穩健長效回報。"
+    },
+    "russia_invest": {
+      "name": "俄羅斯投資銀行",
+      "shortName": "俄羅斯投資銀行",
+      "type": "資本投資",
+      "rate": "8.5%~16% 浮動",
+      "badge": "高額信貸",
+      "desc": "跨國重工業與能源風險投資銀團，提供高額信用借貸。"
+    },
+    "joint_bank": {
+      "name": "Совместный банк России и Аминоас諾匯銀行",
+      "shortName": "俄羅斯與阿米諾斯聯合銀行",
+      "type": "跨國銀團",
+      "rate": "12.0% 尊享年化",
+      "badge": "VIP尊享",
+      "desc": "俄阿兩國超級財團聯合創立，VIP黑卡通道，享有極高利息與千萬信貸。"
+    }
+  },
+  "rateEvents": {
+    "1878": {
+      "title": "格納提斯運動",
+      "desc": "俄國駐廳和總督遇刺，十萬餘人參與的運動遭鎮壓，銀根收緊。"
+    },
+    "1880": {
+      "title": "神鷹軍大起義",
+      "desc": "神鷹軍發動大起義，俄國出兵干涉，戰事推高借貸成本。"
+    },
+    "1905": {
+      "title": "1905 年起義",
+      "desc": "受俄國革命影響再度爆發起義，金融市場動盪。"
+    },
+    "1914": {
+      "title": "第一次世界大戰",
+      "desc": "卡羅尼亞僕從軍隨俄軍出征鄂圖曼東線，戰時財政吃緊。"
+    },
+    "1917": {
+      "title": "俄國崩潰與帝國末日",
+      "desc": "俄國革命崩潰，失去宗主國支撐的帝國財政瀕臨破產。"
+    }
+  },
+  "tx": {
+    "justNow": "剛才",
+    "open": "開戶",
+    "system": "系統",
+    "init": "存入 Bank Of Aminoac 儲蓄金",
+    "opened": "在 [{{bank}}] 開立銀行帳戶",
+    "deposit": "存入 [{{bank}}]",
+    "withdraw": "從 [{{bank}}] 提領現金",
+    "loan": "申請 [{{bank}}] 信貸放款",
+    "repay": "歸還 [{{bank}}] 信貸欠款",
+    "interest": "存款利息結算",
+    "loanInterest": "貸款利息扣款",
+    "loanInterestCap": "貸款利息（{{amount}} {{symbol}} 無力支付，計入本金）",
+    "refund": "理財基金停辦，申購本金退回存款"
+  }
+}

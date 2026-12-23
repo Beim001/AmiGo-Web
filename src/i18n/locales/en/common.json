@@ -1,0 +1,39 @@
+{
+  "pageTitle": "AmiGO Lite - Aminoac Civilization Life Simulator",
+  "language": "Language",
+  "listSeparator": ", ",
+  "gender": {
+    "male": "Male",
+    "female": "Female"
+  },
+  "currencies": {
+    "imperial_ruble": "Ruble",
+    "soviet_ruble": "Ruble",
+    "nob_pound": "Nob Pound"
+  },
+  "seasons": {
+    "S1": {
+      "name": "Season 1 · Caronia Empire",
+      "desc": "The Caronia Empire era starting in 1870."
+    }
+  },
+  "duration": {
+    "day": "{{count}}d",
+    "hour": "{{count}}h",
+    "minute": "{{count}}m"
+  },
+  "nameValidation": {
+    "tooShort": "Name must be at least 2 characters",
+    "tooLong": "Name cannot exceed 10 characters",
+    "whitespace": "Name cannot contain spaces or invisible characters",
+    "symbolsOnly": "Name cannot consist solely of symbols",
+    "restricted": "Contains restricted term [{{word}}] ({{category}})",
+    "categories": {
+      "official": "Official / System Impersonation",
+      "abusive": "Abusive or Profane Language",
+      "cheating": "Cheats / Unauthorized Trading",
+      "proxy": "Proxy / Circumvention",
+      "political": "Political & Compliance"
+    }
+  }
+}

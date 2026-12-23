@@ -41,6 +41,10 @@ import {
   INITIAL_NEWS,
   STOCK_KEYS,
   TRADING_DAYS_PER_MONTH,
+  sectorLabel,
+  stockText,
+  stockNewsText,
+  tradeLogText,
 } from '../lib/stockMarket';
 import { CURRENCY } from '../data/seasons';
 import { useTranslation } from 'react-i18next';
@@ -267,7 +271,7 @@ export const StockModal: React.FC<{
     setTradeLogs(updatedLogs);
     saveAllData(stocks, updatedHoldings, updatedLogs, newsFeed, tradingDay);
 
-    showToast(t('toast.bought', { stock: stock.name, shares: shares.toLocaleString(), cost: cost.toLocaleString(), symbol: CURRENCY.symbol }));
+    showToast(t('toast.bought', { stock: stockText(stock).name, shares: shares.toLocaleString(), cost: cost.toLocaleString(), symbol: CURRENCY.symbol }));
   };
 
   // Sell Stock
@@ -279,7 +283,7 @@ export const StockModal: React.FC<{
 
     const existing = holdings.find((h) => h.stockId === stock.id);
     if (!existing || existing.shares < shares) {
-      showToast(t('toast.sellShort', { shares: existing ? existing.shares : 0, stock: stock.name }));
+      showToast(t('toast.sellShort', { shares: existing ? existing.shares : 0, stock: stockText(stock).name }));
       return;
     }
 
@@ -315,18 +319,31 @@ export const StockModal: React.FC<{
     // 单笔盈亏达 1 万 ₽ 才记入人生日志
     const realized = Math.round(revenue - shares * existing.avgCost);
     if (Math.abs(realized) >= 10000) {
-      addLifeLog('财富', realized > 0 ? `股票大赚：${stock.name}` : `股票重亏：${stock.name}`, `卖出 ${shares.toLocaleString()} 股，${realized > 0 ? '盈利' : '亏损'} ${Math.abs(realized).toLocaleString()} ${CURRENCY.symbol}。`);
+      addLifeLog(
+        '财富',
+        realized > 0 ? `股票大赚：${stock.name}` : `股票重亏：${stock.name}`,
+        `卖出 ${shares.toLocaleString()} 股，${realized > 0 ? '盈利' : '亏损'} ${Math.abs(realized).toLocaleString()} ${CURRENCY.symbol}。`,
+        undefined,
+        {
+          key: realized > 0 ? 'stockBigProfit' : 'stockBigLoss',
+          params: { stockId: stock.id, stock: stock.name, shares: shares.toLocaleString(), amount: Math.abs(realized).toLocaleString(), symbol: CURRENCY.symbol },
+        },
+      );
     }
-    showToast(t('toast.sold', { stock: stock.name, shares: shares.toLocaleString(), revenue: revenue.toLocaleString(), symbol: CURRENCY.symbol }));
+    showToast(t('toast.sold', { stock: stockText(stock).name, shares: shares.toLocaleString(), revenue: revenue.toLocaleString(), symbol: CURRENCY.symbol }));
   };
 
   const filteredStocks = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
     return stocks.filter((s) => {
+      const st = stockText(s);
       const matchSearch =
-        searchQuery.trim() === '' ||
-        s.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        s.code.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        s.sector.toLowerCase().includes(searchQuery.toLowerCase());
+        q === '' ||
+        s.name.toLowerCase().includes(q) ||
+        st.name.toLowerCase().includes(q) ||
+        s.code.toLowerCase().includes(q) ||
+        s.sector.toLowerCase().includes(q) ||
+        st.sector.toLowerCase().includes(q);
 
       if (!matchSearch) return false;
 
@@ -363,7 +380,10 @@ export const StockModal: React.FC<{
       localStorage.setItem(STOCK_KEYS.accountOpened, 'true');
     } catch (e) {}
     setAccountOpened(true);
-    addLifeLog('财富', '开立证券账户', `开户资格：${financeBackground}。`);
+    addLifeLog('财富', '开立证券账户', `开户资格：${financeBackground}。`, undefined, {
+      key: 'stockOpened',
+      params: { background: financeBackground },
+    });
     showToast(t('toast.opened'));
   };
 
@@ -436,7 +456,7 @@ export const StockModal: React.FC<{
           <div className="bg-[#1b1f30] border border-amber-500/50 px-3 py-1 rounded-xl shadow-[0_2px_0_#000] flex items-center gap-2 max-w-[90%]">
             <div className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse flex-shrink-0" />
             <span className="text-amber-300 text-xs sm:text-sm font-black tracking-wider truncate">
-              {selectedStock ? t('stockTitle', { name: selectedStock.name, code: selectedStock.code }) : t('exchange')}
+              {selectedStock ? t('stockTitle', { name: stockText(selectedStock).name, code: selectedStock.code }) : t('exchange')}
             </span>
             {!selectedStock && (
               <span className="text-[10px] text-gray-400 font-mono hidden sm:inline">
@@ -508,46 +528,46 @@ export const StockModal: React.FC<{
         <div className="grid grid-cols-4 bg-[#141724] p-1.5 border-b-2 border-black gap-1 flex-shrink-0">
           <button
             onClick={() => setActiveTab('quotes')}
-            className={`py-1.5 text-xs font-black rounded-xl border transition-all cursor-pointer flex items-center justify-center gap-1.5 ${
+            className={`py-1.5 px-1 text-[10px] sm:text-xs font-black rounded-xl border transition-all cursor-pointer leading-tight flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1.5 ${
               activeTab === 'quotes'
                 ? 'bg-amber-400 text-black border-black shadow-[0_2px_0_#000]'
                 : 'text-gray-400 border-transparent hover:text-white hover:bg-[#1f2334]'
             }`}
           >
-            <BarChart2 size={13} />
+            <BarChart2 size={13} className="shrink-0" />
             <span>{t('tabs.market')}</span>
           </button>
           <button
             onClick={() => setActiveTab('portfolio')}
-            className={`py-1.5 text-xs font-black rounded-xl border transition-all cursor-pointer flex items-center justify-center gap-1.5 ${
+            className={`py-1.5 px-1 text-[10px] sm:text-xs font-black rounded-xl border transition-all cursor-pointer leading-tight flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1.5 ${
               activeTab === 'portfolio'
                 ? 'bg-amber-400 text-black border-black shadow-[0_2px_0_#000]'
                 : 'text-gray-400 border-transparent hover:text-white hover:bg-[#1f2334]'
             }`}
           >
-            <Wallet size={13} />
+            <Wallet size={13} className="shrink-0" />
             <span>{t('tabs.holdings', { count: holdings.length })}</span>
           </button>
           <button
             onClick={() => setActiveTab('news')}
-            className={`py-1.5 text-xs font-black rounded-xl border transition-all cursor-pointer flex items-center justify-center gap-1.5 ${
+            className={`py-1.5 px-1 text-[10px] sm:text-xs font-black rounded-xl border transition-all cursor-pointer leading-tight flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1.5 ${
               activeTab === 'news'
                 ? 'bg-amber-400 text-black border-black shadow-[0_2px_0_#000]'
                 : 'text-gray-400 border-transparent hover:text-white hover:bg-[#1f2334]'
             }`}
           >
-            <Newspaper size={13} />
+            <Newspaper size={13} className="shrink-0" />
             <span>{t('tabs.news')}</span>
           </button>
           <button
             onClick={() => setActiveTab('history')}
-            className={`py-1.5 text-xs font-black rounded-xl border transition-all cursor-pointer flex items-center justify-center gap-1.5 ${
+            className={`py-1.5 px-1 text-[10px] sm:text-xs font-black rounded-xl border transition-all cursor-pointer leading-tight flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1.5 ${
               activeTab === 'history'
                 ? 'bg-amber-400 text-black border-black shadow-[0_2px_0_#000]'
                 : 'text-gray-400 border-transparent hover:text-white hover:bg-[#1f2334]'
             }`}
           >
-            <History size={13} />
+            <History size={13} className="shrink-0" />
             <span>{t('tabs.logs')}</span>
           </button>
         </div>
@@ -563,19 +583,19 @@ export const StockModal: React.FC<{
               <div className="flex justify-between items-start">
                 <div className="space-y-1">
                   <div className="flex items-center gap-2 flex-wrap">
-                    <span className="text-white font-black text-lg tracking-wide">{selectedStock.name}</span>
+                    <span className="text-white font-black text-lg tracking-wide">{stockText(selectedStock).name}</span>
                     <span className="bg-[#10121d] text-amber-400 text-[10px] font-mono font-black px-2 py-0.5 rounded border border-amber-500/40">
                       {selectedStock.code}
                     </span>
                     <span className="bg-purple-950/80 text-purple-300 text-[10px] font-bold px-2 py-0.5 rounded border border-purple-500/40">
-                      {t('sectorBoard', { sector: selectedStock.sector })}
+                      {t('sectorBoard', { sector: stockText(selectedStock).sector })}
                     </span>
                     <span className="bg-[#121522] text-gray-400 text-[10px] font-mono px-1.5 py-0.5 rounded border border-black">
                       {t('mainBoard')}
                     </span>
                   </div>
                   <p className="text-gray-300 text-xs font-medium leading-relaxed max-w-md">
-                    {selectedStock.desc}
+                    {stockText(selectedStock).desc}
                   </p>
                 </div>
 
@@ -800,24 +820,24 @@ export const StockModal: React.FC<{
               <div className="grid grid-cols-2 bg-[#10121d] p-1 rounded-xl border-2 border-black gap-1">
                 <button
                   onClick={() => setOrderType('buy')}
-                  className={`py-2 text-xs font-black rounded-lg transition-all flex items-center justify-center gap-1.5 cursor-pointer ${
+                  className={`py-2 px-2 text-[11px] sm:text-xs font-black rounded-lg transition-all leading-tight flex items-center justify-center gap-1 cursor-pointer ${
                     orderType === 'buy'
                       ? 'bg-red-500 text-black shadow-[0_2px_0_#000]'
                       : 'text-gray-400 hover:text-white'
                   }`}
                 >
-                  <ArrowUpRight size={15} />
+                  <ArrowUpRight size={14} className="shrink-0" />
                   <span>{t('buyTab')}</span>
                 </button>
                 <button
                   onClick={() => setOrderType('sell')}
-                  className={`py-2 text-xs font-black rounded-lg transition-all flex items-center justify-center gap-1.5 cursor-pointer ${
+                  className={`py-2 px-2 text-[11px] sm:text-xs font-black rounded-lg transition-all leading-tight flex items-center justify-center gap-1 cursor-pointer ${
                     orderType === 'sell'
                       ? 'bg-emerald-500 text-black shadow-[0_2px_0_#000]'
                       : 'text-gray-400 hover:text-white'
                   }`}
                 >
-                  <ArrowDownRight size={15} />
+                  <ArrowDownRight size={14} className="shrink-0" />
                   <span>{t('sellTab')}</span>
                 </button>
               </div>
@@ -972,9 +992,9 @@ export const StockModal: React.FC<{
                             {idx + 1}
                           </span>
                           <div className="truncate">
-                            <div className="text-white font-black text-xs truncate">{stk.name}</div>
+                            <div className="text-white font-black text-xs truncate">{stockText(stk).name}</div>
                             <div className="text-gray-400 text-[9px] font-mono">
-                              {stk.code} · {stk.sector}
+                              {stk.code} · {stockText(stk).sector}
                             </div>
                           </div>
                         </div>
@@ -1019,9 +1039,9 @@ export const StockModal: React.FC<{
                             {idx + 1}
                           </span>
                           <div className="truncate">
-                            <div className="text-white font-black text-xs truncate">{stk.name}</div>
+                            <div className="text-white font-black text-xs truncate">{stockText(stk).name}</div>
                             <div className="text-gray-400 text-[9px] font-mono">
-                              {stk.code} · {stk.sector}
+                              {stk.code} · {stockText(stk).sector}
                             </div>
                           </div>
                         </div>
@@ -1057,18 +1077,18 @@ export const StockModal: React.FC<{
               </div>
 
               {/* Sector selector pills */}
-              <div className="flex items-center gap-1.5 overflow-x-auto pb-1 custom-scrollbar">
+              <div className="flex flex-wrap items-center gap-1.5">
                 {[SECTOR_ALL, SECTOR_FAV, '重工', '医药', '工坊', '物流', '矿业', '科技', '消费', '金融'].map((sec) => (
                   <button
                     key={sec}
                     onClick={() => setSectorFilter(sec)}
-                    className={`px-3 py-1 rounded-xl text-xs font-black border transition-all flex-shrink-0 cursor-pointer flex items-center gap-1 ${
+                    className={`px-2.5 py-1 rounded-xl text-[11px] sm:text-xs font-black border transition-all flex-shrink-0 cursor-pointer whitespace-nowrap flex items-center gap-1 ${
                       sectorFilter === sec
                         ? 'bg-amber-400 text-black border-black shadow-[0_2px_0_#000]'
                         : 'bg-[#181b2a] text-gray-400 border-black hover:text-white'
                     }`}
                   >
-                    <span>{sec === SECTOR_ALL ? t('all') : sec === SECTOR_FAV ? t('favorites') : sec}</span>
+                    <span>{sec === SECTOR_ALL ? t('all') : sec === SECTOR_FAV ? t('favorites') : sectorLabel(sec)}</span>
                     {sec === SECTOR_FAV && <span className="text-[10px] opacity-80">({favorites.length})</span>}
                   </button>
                 ))}
@@ -1122,7 +1142,7 @@ export const StockModal: React.FC<{
                         <div className="min-w-0">
                           <div className="flex items-center gap-1.5">
                             <span className="text-white font-black text-xs truncate group-hover:text-amber-300 transition-colors">
-                              {stock.name}
+                              {stockText(stock).name}
                             </span>
                             {holding && holding.shares > 0 && (
                               <span className="bg-amber-400 text-black text-[9px] font-black px-1 rounded border border-black flex-shrink-0">
@@ -1131,7 +1151,7 @@ export const StockModal: React.FC<{
                             )}
                           </div>
                           <div className="text-gray-400 text-[10px] font-mono mt-0.5 truncate">
-                            {stock.code} · {stock.sector}
+                            {stock.code} · {stockText(stock).sector}
                           </div>
                         </div>
                       </div>
@@ -1238,7 +1258,7 @@ export const StockModal: React.FC<{
                       <div className="flex justify-between items-start">
                         <div>
                           <div className="flex items-center gap-1.5">
-                            <span className="text-white font-black text-xs">{stock.name}</span>
+                            <span className="text-white font-black text-xs">{stockText(stock).name}</span>
                             <span className="bg-[#10121d] text-amber-400 text-[9px] font-mono px-1 rounded border border-amber-500/40">
                               {stock.code}
                             </span>
@@ -1300,6 +1320,7 @@ export const StockModal: React.FC<{
             <div className="space-y-2">
               {newsFeed.map((news) => {
                 const linkedStock = news.stockId ? stocks.find((s) => s.id === news.stockId) : null;
+                const nt = stockNewsText(news);
 
                 return (
                   <div key={news.id} className="bg-[#10121d] border border-black rounded-xl p-3 space-y-1.5">
@@ -1313,11 +1334,11 @@ export const StockModal: React.FC<{
                             : 'text-amber-300'
                         }`}
                       >
-                        {news.title}
+                        {nt.title}
                       </span>
-                      <span className="text-[9px] font-mono text-gray-500">{news.time}</span>
+                      <span className="text-[9px] font-mono text-gray-500">{nt.time}</span>
                     </div>
-                    <p className="text-gray-300 text-[11px] leading-relaxed">{news.desc}</p>
+                    <p className="text-gray-300 text-[11px] leading-relaxed">{nt.desc}</p>
 
                     {linkedStock && (
                       <div className="pt-1 flex justify-end">
@@ -1325,7 +1346,7 @@ export const StockModal: React.FC<{
                           onClick={() => setSelectedStock(linkedStock)}
                           className="text-[10px] text-amber-400 hover:text-amber-300 font-bold flex items-center gap-1 cursor-pointer"
                         >
-                          <span>{t('viewLinked', { name: linkedStock.name })}</span>
+                          <span>{t('viewLinked', { name: stockText(linkedStock).name })}</span>
                           <ArrowRight size={11} />
                         </button>
                       </div>
@@ -1349,7 +1370,9 @@ export const StockModal: React.FC<{
               <div className="py-8 text-center text-gray-500 text-xs font-bold">{t('noLogs')}</div>
             ) : (
               <div className="bg-[#10121d] border border-black rounded-xl divide-y divide-black/60">
-                {tradeLogs.map((log) => (
+                {tradeLogs.map((log) => {
+                  const lt = tradeLogText(log);
+                  return (
                   <div key={log.id} className="p-2.5 flex items-center justify-between">
                     <div>
                       <div className="flex items-center gap-1.5">
@@ -1360,10 +1383,10 @@ export const StockModal: React.FC<{
                         >
                           {log.type === 'buy' ? t('buy') : t('sell')}
                         </span>
-                        <span className="text-white font-black text-xs">{log.stockName}</span>
+                        <span className="text-white font-black text-xs">{lt.stockName}</span>
                       </div>
                       <div className="text-gray-400 text-[10px] font-mono mt-0.5">
-                        {t('logDetail', { shares: log.shares.toLocaleString(), price: log.price.toFixed(2), time: log.time, symbol: CURRENCY.symbol })}
+                        {t('logDetail', { shares: log.shares.toLocaleString(), price: log.price.toFixed(2), time: lt.time, symbol: CURRENCY.symbol })}
                       </div>
                     </div>
 
@@ -1375,7 +1398,8 @@ export const StockModal: React.FC<{
                       {log.type === 'buy' ? `-${log.total.toLocaleString()}` : `+${log.total.toLocaleString()}`} {CURRENCY.symbol}
                     </div>
                   </div>
-                ))}
+                  );
+                })}
               </div>
             )}
           </div>

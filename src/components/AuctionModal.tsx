@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { ChevronLeft, Gavel, Ticket, Mail } from 'lucide-react';
-import { Auction, heirloomById, QUALITY_STYLE, TICKET_PRICE, INVITE_REPUTATION, normalizeLot, minNextBid } from '../lib/heirlooms';
+import { Auction, heirloomById, QUALITY_STYLE, TICKET_PRICE, INVITE_REPUTATION, normalizeLot, minNextBid, heirloomQualityLabel, heirloomText } from '../lib/heirlooms';
 import { CURRENCY } from '../data/seasons';
 import { useTranslation } from 'react-i18next';
 
@@ -69,15 +69,16 @@ export const AuctionModal: React.FC<AuctionModalProps> = ({ auction, coins, onCl
             {auction.lots.map((raw, i) => {
               const h = heirloomById(raw.heirloomId);
               if (!h) return null;
+              const ht = heirloomText(h.id);
               const lot = normalizeLot(raw);
               const min = minNextBid(lot);
               return (
                 <div key={lot.heirloomId} className="bg-[#2b2118] border-2 border-black rounded-2xl p-3 shadow-[0_3px_0_#000] space-y-2">
                   <div className="flex items-center justify-between gap-2">
-                    <span className="text-white font-black text-sm">{h.name}</span>
-                    <span className={`text-[10px] font-black px-2 py-0.5 rounded border ${QUALITY_STYLE[h.quality]}`}>{h.quality}</span>
+                    <span className="text-white font-black text-sm">{ht.name}</span>
+                    <span className={`text-[10px] font-black px-2 py-0.5 rounded border ${QUALITY_STYLE[h.quality]}`}>{heirloomQualityLabel(h.quality)}</span>
                   </div>
-                  <p className="text-amber-100/80 text-[11px] font-bold leading-relaxed">{h.desc}</p>
+                  <p className="text-amber-100/80 text-[11px] font-bold leading-relaxed">{ht.desc}</p>
                   <div className="text-[11px] font-bold text-amber-300">
                     {t('lotPrices', { value: h.value.toLocaleString(), start: lot.startPrice.toLocaleString(), buyout: lot.buyout.toLocaleString(), symbol: CURRENCY.symbol })}
                   </div>
@@ -92,13 +93,13 @@ export const AuctionModal: React.FC<AuctionModalProps> = ({ auction, coins, onCl
                       <div className="grid grid-cols-2 gap-1.5">
                         <button
                           onClick={() => show(onAction(i, { type: 'raise', amount: min }))}
-                          className="bg-amber-400 hover:bg-amber-300 text-black text-xs font-black py-1.5 rounded-lg border-2 border-black cursor-pointer"
+                          className="bg-amber-400 hover:bg-amber-300 text-black text-[11px] sm:text-xs font-black py-1.5 px-2 leading-tight rounded-lg border-2 border-black cursor-pointer"
                         >
                           {t(lot.leader === null ? 'openBid' : 'raise', { amount: min.toLocaleString(), symbol: CURRENCY.symbol })}
                         </button>
                         <button
                           onClick={() => show(onAction(i, { type: 'buyout' }))}
-                          className="bg-emerald-400 hover:bg-emerald-300 text-black text-xs font-black py-1.5 rounded-lg border-2 border-black cursor-pointer"
+                          className="bg-emerald-400 hover:bg-emerald-300 text-black text-[11px] sm:text-xs font-black py-1.5 px-2 leading-tight rounded-lg border-2 border-black cursor-pointer"
                         >
                           {t('buyout', { amount: lot.buyout.toLocaleString(), symbol: CURRENCY.symbol })}
                         </button>

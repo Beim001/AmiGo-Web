@@ -1,6 +1,7 @@
 import { KeyRound } from 'lucide-react';
 import type { Cdkey } from './useCdkey';
 import { CURRENCY } from '../../data/seasons';
+import { currencyName } from '../../i18n';
 import { CLOTHING_COUPON_USES } from '../../lib/clothingCoupon';
 import { useTranslation } from 'react-i18next';
 
@@ -19,7 +20,7 @@ export const CdkeyTab = ({ cdkey }: { cdkey: Cdkey }) => {
         </div>
         <div>
           <h3 className="text-white font-black text-sm">{t('cdkey.title')}</h3>
-          <p className="text-gray-300 text-xs font-bold mt-0.5">{t('cdkey.desc', { currency: CURRENCY.name })}</p>
+          <p className="text-gray-300 text-xs font-bold mt-0.5">{t('cdkey.desc', { currency: currencyName(CURRENCY) })}</p>
         </div>
       </div>
 
@@ -41,8 +42,8 @@ export const CdkeyTab = ({ cdkey }: { cdkey: Cdkey }) => {
 
       <div className="bg-[#21232e] p-3 rounded-xl border border-black space-y-1.5">
         <div className="text-yellow-400 font-black text-xs">{t('cdkey.testCodes')}</div>
-        <div className="text-gray-300 text-xs font-mono font-bold">· GIFT2026 : 50,000 {CURRENCY.name}</div>
-        <div className="text-gray-300 text-xs font-mono font-bold">· 666666 : 50,000 {CURRENCY.name}</div>
+        <div className="text-gray-300 text-xs font-mono font-bold">· GIFT2026 : 50,000 {currencyName(CURRENCY)}</div>
+        <div className="text-gray-300 text-xs font-mono font-bold">· 666666 : 50,000 {currencyName(CURRENCY)}</div>
         <div className="text-gray-300 text-xs font-mono font-bold">{t('cdkey.valentine')}</div>
         <div className="text-gray-300 text-xs font-mono font-bold">{t('cdkey.aminoac', { uses: CLOTHING_COUPON_USES })}</div>
       </div>

@@ -1,0 +1,28 @@
+{
+  "title": "北城拍賣會",
+  "rules": "本場拍賣會只在本月舉辦。從起拍價開始叫價，每次至少加一檔；其他競買人會跟價，沒人再跟就由你落槌拍得。也可以按一口價直接買下，或隨時放棄。拍得時才付款。",
+  "cash": "目前現金：{{coins}} {{symbol}}",
+  "noInvite": "你沒有收到邀請函",
+  "inviteRule": "貴族、皇族或聲望達到 {{reputation}} 的人會受到邀請；其他人需購買門票入場。",
+  "buyTicket": "購買門票 {{price}} {{symbol}}",
+  "invited": "你受邀出席本場拍賣會",
+  "lotPrices": "估價 {{value}} {{symbol}} · 起拍 {{start}} {{symbol}} · 一口價 {{buyout}} {{symbol}}",
+  "currentPrice": "目前價 {{price}} {{symbol}} ·",
+  "noBid": "還沒有人出價",
+  "youLead": "你領先",
+  "othersLead": "其他競買人領先",
+  "openBid": "起拍 {{amount}} {{symbol}}",
+  "raise": "加價 {{amount}} {{symbol}}",
+  "buyout": "一口價 {{amount}} {{symbol}}",
+  "customBid": "自訂出價，至少 {{min}}",
+  "bid": "出價",
+  "pass": "放棄",
+  "won": "🎉 以 {{paid}} {{symbol}} 拍得，已收入家族傳家寶",
+  "lost": "已結束：被其他競買人以 {{price}} {{symbol}} 拍走",
+  "errors": {
+    "closed": "這件拍品已經結束競拍",
+    "alreadyLeading": "你已經是最高出價者",
+    "tooLow": "出價不能低於 {{min}} {{symbol}}",
+    "belowStart": "出價不能低於起拍價 {{start}} {{symbol}}"
+  }
+}

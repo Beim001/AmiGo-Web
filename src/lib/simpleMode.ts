@@ -4,6 +4,8 @@
 import type { SimEventDef } from './simEvents';
 import { optionBlocked } from './simEvents';
 import type { StockHolding, StockItem, StockTradeLog } from './stockMarket';
+import { stockText } from './stockMarket';
+import i18n from '../i18n';
 import { classRank } from './lineage';
 
 export const SIMPLE_MODE_KEY = 'amigo_simple_mode';
@@ -78,7 +80,7 @@ export const buyRecommended = (stocks: StockItem[], holdings: StockHolding[], bu
       next.push({ stockId: s.id, shares, avgCost: s.price });
     }
     logs.push({ id: `simple_buy_${tradingDay}_${i}_${s.id}`, type: 'buy', stockName: s.name, shares, price: s.price, total: cost, time: `交易日 #${tradingDay}` });
-    summary.push(`${s.name} ${shares} 股`);
+    summary.push(i18n.t('stock:summaryItem', { name: stockText(s).name, shares }));
   });
   return { holdings: next, logs, cashDelta: -spent, summary };
 };
@@ -96,7 +98,7 @@ export const sellAll = (stocks: StockItem[], holdings: StockHolding[], tradingDa
     income += total;
     profit += total - Math.round(h.shares * h.avgCost);
     logs.push({ id: `simple_sell_${tradingDay}_${i}_${s.id}`, type: 'sell', stockName: s.name, shares: h.shares, price: s.price, total, time: `交易日 #${tradingDay}` });
-    summary.push(`${s.name} ${h.shares} 股`);
+    summary.push(i18n.t('stock:summaryItem', { name: stockText(s).name, shares: h.shares }));
   });
   return { holdings: [], logs, cashDelta: income, summary, profit };
 };

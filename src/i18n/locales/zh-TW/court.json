@@ -1,0 +1,43 @@
+{
+  "toast": {
+    "notRegistered": "請先完成出生登記",
+    "noMoney": "現金不足：需要 {{cost}}"
+  },
+  "title": "法院訴訟",
+  "noticeTitle": "帝國法院告示",
+  "notice": "訴訟費 {{fee}}；勝訴率 40% + 聲望 ÷ 2%，最高 90%。對手是貴族時勝訴率減半；衝撞貴族以外的罪名證據確鑿，上訴更難。可加請律政士（{{lawyerFee}}，勝訴率 +{{lawyerBonus}}%）。每個案件只能開庭一次；上訴被駁回刑期加 {{extra}} 個月。上訴只在服刑期間受理，起訴須在 {{expire}} 個月內提出。",
+  "noCases": "眼下沒有可以打的官司",
+  "defendant": "對方：{{name}}",
+  "noble": "（貴族）",
+  "date": "{{year}} 年 {{month}} 月",
+  "claim": " · 勝訴可得 {{amount}}",
+  "appealHint": " · 勝訴當庭釋放、不留前科",
+  "hireLawyer": "請律政士（{{fee}}）",
+  "chance": "勝訴率約 {{pct}}%",
+  "trial": "開庭（{{cost}}）",
+  "history": "判決記錄",
+  "won": "勝訴",
+  "lost": "敗訴",
+  "appealTitle": "上訴：{{crime}}",
+  "defendants": {
+    "noble_clash": "受衝撞的貴族",
+    "prosecutor": "帝國檢察署",
+    "whipping_noble": "鞭打你的貴族",
+    "swindler": "兜售假認購證的騙子",
+    "employer": "拖欠工錢的東家",
+    "robber": "落網的劫匪"
+  },
+  "suits": {
+    "noble_assault": "起訴貴族傷人",
+    "fraud": "起訴詐騙",
+    "wage_theft": "起訴欠薪",
+    "robbery": "起訴搶劫"
+  },
+  "verdict": {
+    "appealWon": "上訴勝訴，當庭釋放，不留前科",
+    "appealWonComp": "上訴勝訴，當庭釋放，不留前科，{{defendant}}賠償 {{amount}}",
+    "appealLost": "上訴被駁回，刑期加 {{months}} 個月",
+    "suitWon": "勝訴，{{defendant}}賠償 {{amount}}",
+    "suitLost": "敗訴，白花了訴訟費"
+  }
+}

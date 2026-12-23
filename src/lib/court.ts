@@ -8,6 +8,8 @@
 // - 案件只跟着本人：传承后清除，重置人生清空。
 
 import { loadStored, saveStored } from './storage';
+import i18n from '../i18n';
+import { crimeLabel } from './prison';
 
 export const COURT_FEE = 1_000;
 export const LAWYER_FEE = 5_000;
@@ -132,3 +134,33 @@ export const caseCost = (lawyer: boolean) => COURT_FEE + (lawyer ? LAWYER_FEE : 
 
 /** 开庭：返回是否胜诉 */
 export const tryCase = (c: CourtCase, reputation: number, lawyer: boolean, rng: () => number = Math.random) => rng() < winChance(c, reputation, lawyer);
+
+const SUIT_TITLE_KEY: Record<string, string> = {
+  起诉贵族伤人: 'noble_assault',
+  起诉诈骗: 'fraud',
+  起诉欠薪: 'wage_theft',
+  起诉抢劫: 'robbery',
+};
+
+const DEFENDANT_KEY: Record<string, string> = {
+  受冲撞的贵族: 'noble_clash',
+  帝国检察署: 'prosecutor',
+  鞭打你的贵族: 'whipping_noble',
+  兜售假认购证的骗子: 'swindler',
+  拖欠工钱的东家: 'employer',
+  落网的劫匪: 'robber',
+};
+
+/** 返回当前语言下的案件标题与对手名称 */
+export const courtCaseText = (c: Pick<CourtCase, 'kind' | 'title' | 'defendant' | 'crime'>): { title: string; defendant: string } => {
+  const translate = i18n.t.bind(i18n) as unknown as (key: string, opts?: Record<string, unknown>) => string;
+  const title =
+    c.kind === 'appeal' && c.crime
+      ? translate('court:appealTitle', { crime: crimeLabel(c.crime) })
+      : SUIT_TITLE_KEY[c.title]
+        ? translate(`court:suits.${SUIT_TITLE_KEY[c.title]}`, { defaultValue: c.title })
+        : c.title;
+  const defKey = DEFENDANT_KEY[c.defendant];
+  const defendant = defKey ? translate(`court:defendants.${defKey}`, { defaultValue: c.defendant }) : c.defendant;
+  return { title, defendant };
+};

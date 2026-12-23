@@ -12,6 +12,7 @@ import {
   CaseVerdict,
   activeCases,
   caseCost,
+  courtCaseText,
   loadCases,
   loadHistory,
   pushHistory,
@@ -54,28 +55,43 @@ export const CourtModal: React.FC<CourtModalProps> = ({ onClose, coins, setCoins
     const cost = caseCost(withLawyer);
     if (coins < cost) return showToast(t('toast.noMoney', { cost: money(cost) }));
     const won = tryCase(c, reputation, withLawyer);
+    const ct = courtCaseText(c);
     let text: string;
     if (c.kind === 'appeal') {
       const prison = loadPrison();
       if (won) {
         // 上诉胜诉：当即出狱，不留前科
         savePrison(null);
-        text = `上诉胜诉，当庭释放，不留前科${c.claim > 0 ? `，${c.defendant}赔偿 ${money(c.claim)}` : ''}`;
+        text =
+          c.claim > 0
+            ? t('verdict.appealWonComp', { defendant: ct.defendant, amount: money(c.claim) })
+            : t('verdict.appealWon');
       } else {
-        if (prison) savePrison({ ...prison, sentence: prison.sentence + APPEAL_LOSS_EXTRA_MONTHS, monthsLeft: prison.monthsLeft + APPEAL_LOSS_EXTRA_MONTHS });
-        text = `上诉被驳回，刑期加 ${APPEAL_LOSS_EXTRA_MONTHS} 个月`;
+        if (prison) {
+          savePrison({ ...prison, sentence: prison.sentence + APPEAL_LOSS_EXTRA_MONTHS, monthsLeft: prison.monthsLeft + APPEAL_LOSS_EXTRA_MONTHS });
+        }
+        text = t('verdict.appealLost', { months: APPEAL_LOSS_EXTRA_MONTHS });
       }
     } else {
-      text = won ? `胜诉，${c.defendant}赔偿 ${money(c.claim)}` : '败诉，白花了诉讼费';
+      text = won ? t('verdict.suitWon', { defendant: ct.defendant, amount: money(c.claim) }) : t('verdict.suitLost');
     }
     setCoins((prev) => prev - cost + (won ? c.claim : 0));
     const remaining = loadCases().filter((x) => x.id !== c.id);
     saveCases(remaining);
     setCases(activeCases(remaining, prisonCrime(), gameYear, gameMonth));
-    const verdict: CaseVerdict = { id: c.id, title: c.title, won, text, year: gameYear, month: gameMonth };
+    const verdict: CaseVerdict = { id: c.id, title: ct.title, won, text, year: gameYear, month: gameMonth };
     pushHistory(verdict);
     setHistory(loadHistory());
-    addLifeLog('大事', `${c.title}${won ? '胜诉' : '败诉'}`, `${text}（花费 ${money(cost)}${withLawyer ? '，请了律政士' : ''}）。`);
+    addLifeLog(
+      '大事',
+      `${c.title}${won ? '胜诉' : '败诉'}`,
+      `${text}（花费 ${money(cost)}${withLawyer ? '，请了律政士' : ''}）。`,
+      undefined,
+      {
+        key: won ? (withLawyer ? 'courtWonLawyer' : 'courtWon') : withLawyer ? 'courtLostLawyer' : 'courtLost',
+        params: { title: ct.title, text, cost: money(cost) },
+      },
+    );
     showToast(`⚖️ ${text}`);
   };
 
@@ -120,12 +136,13 @@ export const CourtModal: React.FC<CourtModalProps> = ({ onClose, coins, setCoins
           cases.map((c) => {
             const withLawyer = !!lawyer[c.id];
             const chance = winChance(c, reputation, withLawyer);
+            const ct = courtCaseText(c);
             return (
               <div key={c.id} className="bg-[#21232e] border-2 border-black rounded-xl p-3 shadow-[0_2px_0_#000] space-y-2">
                 <div>
-                  <div className="text-white font-black text-xs">{c.title}</div>
+                  <div className="text-white font-black text-xs">{ct.title}</div>
                   <div className="text-[10px] text-gray-400 font-bold mt-0.5">
-                    {t('defendant', { name: c.defendant })}
+                    {t('defendant', { name: ct.defendant })}
                     {c.noble && t('noble')} · {t('date', { year: c.year, month: c.month })}
                     {c.claim > 0 && t('claim', { amount: money(c.claim) })}
                     {c.kind === 'appeal' && t('appealHint')}
@@ -140,7 +157,7 @@ export const CourtModal: React.FC<CourtModalProps> = ({ onClose, coins, setCoins
                   <button
                     onClick={() => hearCase(c)}
                     disabled={coins < caseCost(withLawyer)}
-                    className="bg-gradient-to-b from-[#ffe56c] to-[#f5b822] text-black text-xs font-black px-3 py-2 rounded-xl border-2 border-black shadow-[0_2px_0_#000] cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
+                    className="bg-gradient-to-b from-[#ffe56c] to-[#f5b822] text-black text-xs font-black px-3 py-2 rounded-xl border-2 border-black shadow-[0_2px_0_#000] cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed shrink-0 whitespace-nowrap"
                   >
                     {t('trial', { cost: money(caseCost(withLawyer)) })}
                   </button>

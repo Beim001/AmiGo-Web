@@ -16,6 +16,7 @@ import {
   compete,
   competeBlocked,
   contendersFor,
+  leisureText,
   loadFightingCock,
   loadLeisureRecord,
   maxBet,
@@ -28,8 +29,8 @@ import {
   COCKFIGHT_ENTRY_FEE,
 } from '../lib/leisure';
 import { loadVehicles } from '../lib/vehicles';
-import { addLifeLog } from '../lib/lifeLog';
-import { isInPrison, PRISON_BLOCK_TEXT, RAID_CHANCE } from '../lib/prison';
+import { addLifeLog, type LifeLogI18n } from '../lib/lifeLog';
+import { isInPrison, prisonBlockText, RAID_CHANCE } from '../lib/prison';
 import { useTranslation } from 'react-i18next';
 
 // 文娱休闲（第 67.10 题）：剧院、赌场、赛马、斗鸡、斗牛、摔跤，每项每月一次；观赛下注或亲自上场
@@ -86,72 +87,133 @@ export const LeisureModal: React.FC<LeisureModalProps> = ({ onClose, coins, setC
     const v = visitLeisure(record, id, gameYear, gameMonth);
     setRecord(v.record);
     saveLeisureRecord(v.record);
-    if (v.rep) changeReputation(v.rep);
-    return v.rep ? `，声望 ${v.rep > 0 ? '+' : ''}${v.rep}` : '';
+    if (v.rep) {
+      changeReputation(v.rep);
+    }
+    return v.rep ? t('result.repDelta', { delta: `${v.rep > 0 ? '+' : ''}${v.rep}` }) : '';
   };
 
   /** 狱中不能去文娱场所（第 67.7 题） */
   const jailed = () => {
-    if (!isInPrison()) return false;
-    showToast(`⛓️ ${PRISON_BLOCK_TEXT}`);
+    if (!isInPrison()) {
+      return false;
+    }
+    showToast(`⛓️ ${prisonBlockText()}`);
     return true;
   };
 
   /** 赌场、斗鸡场遇上巡捕查抄：赌注没收，拘留 1 个月（第 67.7 题） */
   const raided = (def: LeisureDef, stake: number) => {
-    if ((def.id !== 'casino' && def.id !== 'cockfight') || Math.random() >= RAID_CHANCE) return false;
-    if (stake > 0) setCoins((prev) => prev - stake);
+    if ((def.id !== 'casino' && def.id !== 'cockfight') || Math.random() >= RAID_CHANCE) {
+      return false;
+    }
+    if (stake > 0) {
+      setCoins((prev) => prev - stake);
+    }
     markVisit(def.id);
     const msg = onJail('聚众赌博', 1);
-    finish(def, `巡捕突然查抄${def.venue}${stake > 0 ? `，${money(stake)} 赌注被没收` : ''}，${msg.replace('⛓️ ', '')}`, false);
+    const lt = leisureText(def);
+    const jailMsg = msg.replace('⛓️ ', '');
+    finish(
+      def,
+      stake > 0
+        ? t('result.raidedStake', { venue: lt.venue, stake: money(stake), jail: jailMsg })
+        : t('result.raided', { venue: lt.venue, jail: jailMsg }),
+      false,
+    );
     showToast(msg);
     return true;
   };
 
-  const finish = (def: LeisureDef, text: string, log: boolean) => {
-    setResult(`【${def.name}】${text}`);
-    if (log) addLifeLog('财富', `${def.name}：${text.split('，')[0]}`, text);
+  const finish = (def: LeisureDef, text: string, log: boolean, i18nMeta?: LifeLogI18n) => {
+    const lt = leisureText(def);
+    setResult(t('result.banner', { name: lt.name, text }));
+    if (log) {
+      addLifeLog('财富', `${def.name}：${text.split(/[，,]/)[0]}`, text, undefined, i18nMeta);
+    }
   };
 
   const watchTheater = (def: LeisureDef) => {
-    if (jailed()) return;
-    if (!isRegistered) return showToast(t('toast.notRegistered'));
-    if (coins < THEATER_COST) return showToast(t('toast.noMoney', { cost: money(THEATER_COST) }));
+    if (jailed()) {
+      return;
+    }
+    if (!isRegistered) {
+      return showToast(t('toast.notRegistered'));
+    }
+    if (coins < THEATER_COST) {
+      return showToast(t('toast.noMoney', { cost: money(THEATER_COST) }));
+    }
     setCoins((prev) => prev - THEATER_COST);
     setHealth((h) => Math.min(100, h + THEATER_HEALTH));
-    finish(def, `在${def.venue}看了一场戏，健康 +${THEATER_HEALTH}${markVisit(def.id)}`, false);
+    const lt = leisureText(def);
+    finish(def, t('result.theaterDone', { venue: lt.venue, health: THEATER_HEALTH, rep: markVisit(def.id) }), false);
   };
 
   const bet = (def: LeisureDef, pick: number) => {
-    if (jailed()) return;
+    if (jailed()) {
+      return;
+    }
     const blocked = betBlocked({ isRegistered, age, coins, amount });
-    if (blocked) return showToast(blocked);
-    if (raided(def, amount)) return;
+    if (blocked) {
+      return showToast(blocked);
+    }
+    if (raided(def, amount)) {
+      return;
+    }
     const contenders = contendersFor(def.id, gameYear, gameMonth);
     const r = resolveBet(contenders, pick, amount);
     setCoins((prev) => prev - amount + r.payout);
     const repText = markVisit(def.id);
-    const outcome = r.payout > 0 ? `押中「${contenders[pick].name}」，赢回 ${money(r.payout)}` : `押「${contenders[pick].name}」，开出「${contenders[r.winner].name}」，输掉 ${money(amount)}`;
-    finish(def, `${outcome}${repText}`, amount >= 10_000);
+    const outcome =
+      r.payout > 0
+        ? t('result.betWon', { pick: contenders[pick].name, payout: money(r.payout), rep: repText })
+        : t('result.betLost', { pick: contenders[pick].name, winner: contenders[r.winner].name, amount: money(amount), rep: repText });
+    finish(
+      def,
+      outcome,
+      amount >= 10_000,
+      r.payout > 0
+        ? { key: 'leisureBetWon', params: { leisureId: def.id, venue: def.name, pick: contenders[pick].name, payout: money(r.payout) } }
+        : { key: 'leisureBetLost', params: { leisureId: def.id, venue: def.name, pick: contenders[pick].name, winner: contenders[r.winner].name, amount: money(amount) } },
+    );
   };
 
   const enter = (def: LeisureDef) => {
     const ctx = { isRegistered, age, health, coins, vehicles, hasCock };
-    if (jailed()) return;
+    if (jailed()) {
+      return;
+    }
     const blocked = competeBlocked(def.id, ctx);
-    if (blocked) return showToast(blocked);
-    if (raided(def, 0)) return;
+    if (blocked) {
+      return showToast(blocked);
+    }
+    if (raided(def, 0)) {
+      return;
+    }
     const r = compete(def.id, ctx);
-    if (r.coins) setCoins((prev) => prev + r.coins);
-    if (r.health) setHealth((h) => Math.max(0, Math.min(100, h + r.health)));
-    if (r.rep) changeReputation(r.rep);
+    if (r.coins) {
+      setCoins((prev) => prev + r.coins);
+    }
+    if (r.health) {
+      setHealth((h) => Math.max(0, Math.min(100, h + r.health)));
+    }
+    if (r.rep) {
+      changeReputation(r.rep);
+    }
     if (r.lostCock) {
       setHasCock(false);
       saveFightingCock(false);
     }
     const repText = markVisit(def.id);
-    const extra = [r.health ? `健康 ${r.health}` : '', r.rep ? `声望 +${r.rep}` : ''].filter(Boolean).join('，');
-    finish(def, `${r.text}${extra ? `，${extra}` : ''}${repText}`, true);
+    const sep = t('listSeparator', { ns: 'common' });
+    const extra = [
+      r.health ? t('result.healthDelta', { delta: r.health }) : '',
+      r.rep ? t('result.repGain', { rep: r.rep }) : '',
+    ]
+      .filter(Boolean)
+      .join(sep);
+    const fullText = `${r.text}${extra ? `${sep}${extra}` : ''}${repText}`;
+    finish(def, fullText, true, { key: 'leisureCompete', params: { leisureId: def.id, venue: def.name, headline: fullText.split(/[，,]/)[0], text: fullText } });
   };
 
   const buyCock = () => {
@@ -216,6 +278,7 @@ export const LeisureModal: React.FC<LeisureModalProps> = ({ onClose, coins, setC
         </div>
 
         {LEISURES.map((def) => {
+          const lt = leisureText(def);
           const visited = visitedThisMonth(record, def.id, gameYear, gameMonth);
           const [tasteKey, tasteColor] = TASTE_LABEL[def.taste];
           const tasteText = t(tasteKey);
@@ -228,11 +291,11 @@ export const LeisureModal: React.FC<LeisureModalProps> = ({ onClose, coins, setC
               <div>
                 <div className="flex items-center justify-between gap-2">
                   <div className="text-white font-black text-sm">
-                    {def.name} <span className="text-[10px] text-gray-400 font-bold">· {def.venue}</span>
+                    {lt.name} <span className="text-[10px] text-gray-400 font-bold">· {lt.venue}</span>
                   </div>
                   {visited && <span className="text-[10px] text-gray-300 font-black shrink-0">{t('visited')}</span>}
                 </div>
-                <div className="text-[10px] text-gray-400 font-bold mt-0.5">{def.desc}</div>
+                <div className="text-[10px] text-gray-400 font-bold mt-0.5">{lt.desc}</div>
                 <div className={`text-[10px] font-black mt-0.5 ${tasteColor}`}>{tasteText}</div>
               </div>
 

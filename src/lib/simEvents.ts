@@ -1,5 +1,6 @@
 import { CURRENCY } from '../data/seasons';
 import type { LawsuitOutcome } from './court';
+import i18n from '../i18n';
 // 推演系统（undefined.md 第 8–13、24 题）
 // - 每月 50% 概率出现一张事件卡；没抽到时显示「本月无事发生」
 // - 未处理的事件一直保留、不限数量
@@ -410,4 +411,41 @@ export const resolveOption = (option: SimOption, rng: () => number = Math.random
 
 /** 选项是否因现金不足而不可选 */
 export const optionBlocked = (option: SimOption, coins: number): string | null =>
-  option.requires && coins < option.requires ? `现金不足（需 ${option.requires.toLocaleString()} ${CURRENCY.symbol}）` : null;
+  option.requires && coins < option.requires ? i18n.t('sim:blocked', { amount: option.requires.toLocaleString(), symbol: CURRENCY.symbol }) : null;
+
+/** 返回当前语言下的推演事件卡片文本 */
+export const simEventText = (def: SimEventDef): { title: string; headline: string; desc: string } => {
+  const translate = i18n.t.bind(i18n) as unknown as (key: string, opts?: Record<string, unknown>) => string;
+  const params = { symbol: CURRENCY.symbol };
+  return {
+    title: translate(`sim:events.${def.id}.title`, { ...params, defaultValue: def.title }),
+    headline: translate(`log:simEvents.${def.id}.headline`, { ...params, defaultValue: def.headline }),
+    desc: translate(`sim:events.${def.id}.desc`, { ...params, defaultValue: def.desc }),
+  };
+};
+
+/** 返回当前语言下的推演事件选项文案 */
+export const simOptionText = (def: SimEventDef, idx: number): { label: string; hint: string } => {
+  const translate = i18n.t.bind(i18n) as unknown as (key: string, opts?: Record<string, unknown>) => string;
+  const opt = def.options[idx];
+  const params = { symbol: CURRENCY.symbol };
+  return {
+    label: translate(`log:simEvents.${def.id}.opt${idx}`, { ...params, defaultValue: opt?.label ?? '' }),
+    hint: translate(`sim:events.${def.id}.hint${idx}`, { ...params, defaultValue: opt?.hint ?? '' }),
+  };
+};
+
+/** 返回当前语言下的推演事件结算叙述 */
+export const simResultText = (def: SimEventDef, idx: number, result: Resolution): string => {
+  const translate = i18n.t.bind(i18n) as unknown as (key: string, opts?: Record<string, unknown>) => string;
+  const params = { symbol: CURRENCY.symbol };
+  const key = idx === 0 ? `log:simEvents.${def.id}.r0` : result.succeeded ? `log:simEvents.${def.id}.r1s` : `log:simEvents.${def.id}.r1f`;
+  let text = translate(key, { ...params, defaultValue: result.text });
+  if (result.jail && idx === 1 && !result.succeeded) {
+    const extra = translate(`log:simEvents.${def.id}.r1j`, { ...params, defaultValue: '' });
+    if (extra) {
+      text = `${text}${extra}`;
+    }
+  }
+  return text;
+};

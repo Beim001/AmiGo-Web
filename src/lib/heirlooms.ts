@@ -1,4 +1,5 @@
 import { CURRENCY } from '../data/seasons';
+import i18n from '../i18n';
 // 传家宝（undefined.md 第 33、34 题，默认值）
 // - 获得途径：拍卖会（随机开办，需门票或受邀）、「机遇」推演事件（如参军获得勋章）
 // - 传家宝只作展示与收藏，不提供数值加成；估价计入家族资产（排行榜财力）
@@ -50,6 +51,26 @@ export const QUALITY_STYLE: Record<HeirloomQuality, string> = {
 };
 
 export const heirloomById = (id: string) => HEIRLOOMS.find((h) => h.id === id);
+
+/** 返回当前语言下的传家宝名称、描述与寓意 */
+export const heirloomText = (id: string): { name: string; desc: string; meaning: string } => {
+  const def = heirloomById(id);
+  const translate = i18n.t.bind(i18n) as unknown as (key: string, opts?: Record<string, unknown>) => string;
+  return {
+    name: translate(`family:heirloomItems.${id}.name`, { defaultValue: def?.name ?? id }),
+    desc: translate(`family:heirloomItems.${id}.desc`, { defaultValue: def?.desc ?? '' }),
+    meaning: translate(`family:heirloomItems.${id}.meaning`, { defaultValue: def?.meaning ?? '' }),
+  };
+};
+
+/** 返回当前语言下的传家宝品质标签 */
+export const heirloomQualityLabel = (quality: HeirloomQuality): string => i18n.t(`family:heirloomQuality.${quality}`);
+
+/** 返回当前语言下的传家宝来源标签 */
+export const heirloomSourceLabel = (source: string): string => {
+  const translate = i18n.t.bind(i18n) as unknown as (key: string, opts?: Record<string, unknown>) => string;
+  return translate(`family:heirloomSource.${source}`, { defaultValue: source });
+};
 
 export interface OwnedHeirloom {
   id: string;
@@ -180,11 +201,19 @@ export interface RaiseResult {
 /** 加价：出价 ≥ 最低加价；达到一口价按一口价成交 */
 export const raiseBid = (lot: AuctionLot, bid: number): RaiseResult => {
   const l = normalizeLot(lot);
-  if (l.status !== 'open') return { lot, outcome: 'error', error: '这件拍品已经结束竞拍' };
-  if (l.leader === 'player') return { lot, outcome: 'error', error: '你已经是最高出价者' };
+  if (l.status !== 'open') {
+    return { lot, outcome: 'error', error: i18n.t('auction:errors.closed') };
+  }
+  if (l.leader === 'player') {
+    return { lot, outcome: 'error', error: i18n.t('auction:errors.alreadyLeading') };
+  }
   const min = minNextBid(l);
-  if (!Number.isFinite(bid) || bid < min) return { lot, outcome: 'error', error: `出价不能低于 ${min.toLocaleString()} ${CURRENCY.symbol}` };
-  if (bid >= l.buyout) return buyoutLot(l);
+  if (!Number.isFinite(bid) || bid < min) {
+    return { lot, outcome: 'error', error: i18n.t('auction:errors.tooLow', { min: min.toLocaleString(), symbol: CURRENCY.symbol }) };
+  }
+  if (bid >= l.buyout) {
+    return buyoutLot(l);
+  }
   if (l.rivalMax > bid) {
     // 其他竞买人跟价：在玩家出价上加一档，但不超过心理价位
     const counter = Math.min(l.rivalMax, bid + l.increment);
@@ -196,7 +225,9 @@ export const raiseBid = (lot: AuctionLot, bid: number): RaiseResult => {
 /** 一口价直接买下 */
 export const buyoutLot = (lot: AuctionLot): RaiseResult => {
   const l = normalizeLot(lot);
-  if (l.status !== 'open') return { lot, outcome: 'error', error: '这件拍品已经结束竞拍' };
+  if (l.status !== 'open') {
+    return { lot, outcome: 'error', error: i18n.t('auction:errors.closed') };
+  }
   return { lot: { ...l, currentPrice: l.buyout, leader: 'player', status: 'won', paid: l.buyout }, outcome: 'won' };
 };
 
@@ -205,8 +236,12 @@ export const passLot = (lot: AuctionLot): AuctionLot => ({ ...normalizeLot(lot),
 
 /** 封闭式出价（旧规则，保留给旧代码与测试）：出价不低于起拍价；不低于其他竞买人的最高出价即拍得 */
 export const placeBid = (lot: AuctionLot, bid: number): { lot: AuctionLot; won: boolean; error?: string } => {
-  if (lot.status !== 'open') return { lot, won: false, error: '这件拍品已经结束竞拍' };
-  if (!Number.isFinite(bid) || bid < lot.startPrice) return { lot, won: false, error: `出价不能低于起拍价 ${lot.startPrice.toLocaleString()} ${CURRENCY.symbol}` };
+  if (lot.status !== 'open') {
+    return { lot, won: false, error: i18n.t('auction:errors.closed') };
+  }
+  if (!Number.isFinite(bid) || bid < lot.startPrice) {
+    return { lot, won: false, error: i18n.t('auction:errors.belowStart', { start: lot.startPrice.toLocaleString(), symbol: CURRENCY.symbol }) };
+  }
   const won = bid >= lot.rivalMax;
   return { lot: { ...lot, status: won ? 'won' : 'lost', paid: won ? bid : undefined }, won };
 };

@@ -1,6 +1,7 @@
 import { Lock, ShieldCheck, Copy, Check, Edit2, X, Info, Mail, Camera } from 'lucide-react';
-import { reputationLevel } from '../../lib/reputation';
+import { reputationLevelLabel } from '../../lib/reputation';
 import { TOTAL_CLOTHING_COUNT } from '../ShopModal';
+import { jobText } from '../JobModal';
 import type { ProfileModalProps } from '../ProfileModal';
 import type { NameChange } from './useNameChange';
 import type { JobPosition } from './InfoTab';
@@ -151,7 +152,7 @@ export const ProfileHeader = ({
               {isRegistered ? t('header.citizen', { age }) : t('header.unregistered')}
             </span>
             <span className="bg-purple-900/80 text-purple-200 text-[10px] font-black px-2 py-0.5 rounded border border-purple-500">
-              {currentJob ? currentJob.title : t('header.unemployed')}
+              {currentJob ? jobText(currentJob).title : t('header.unemployed')}
             </span>
           </div>
 
@@ -201,7 +202,7 @@ export const ProfileHeader = ({
       <div className="grid grid-cols-3 gap-2 mt-4 pt-3 border-t border-gray-700/80 text-center">
         <div className="bg-[#21232e] p-2 rounded-xl border border-black">
           <div className="text-[10px] text-gray-400 font-bold">{t('header.reputation')}</div>
-          <div className="text-yellow-400 font-black text-xs mt-0.5">{reputationLevel(reputation)} ({reputation})</div>
+          <div className="text-yellow-400 font-black text-xs mt-0.5">{reputationLevelLabel(reputation)} ({reputation})</div>
         </div>
         <div className="bg-[#21232e] p-2 rounded-xl border border-black">
           <div className="text-[10px] text-gray-400 font-bold">{t('header.simScore')}</div>

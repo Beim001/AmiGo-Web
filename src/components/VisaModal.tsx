@@ -46,7 +46,7 @@ import {
 import { CurrencyIcon } from './CurrencyIcon';
 import { HistoricalFlag } from './HistoricalFlag';
 import { CURRENCY } from '../data/seasons';
-import { isInPrison, PRISON_BLOCK_TEXT } from '../lib/prison';
+import { isInPrison, prisonBlockText } from '../lib/prison';
 import { useTranslation } from 'react-i18next';
 
 export interface VisaItem {
@@ -94,6 +94,9 @@ export interface TravelLog {
   story: string;
   rewardText: string;
   stampColor: string;
+  storyIdx?: number;
+  gainCoins?: number;
+  gainHealth?: number;
 }
 
 export interface PassportData {
@@ -412,6 +415,47 @@ export const VisaModal: React.FC<VisaModalProps> = ({
   onOpenBirth,
 }) => {
   const { t } = useTranslation('visa');
+  const translate = t as unknown as (key: string, opts?: Record<string, unknown>) => unknown;
+  const countryName = (code: string, fallback: string) =>
+    String(translate(`countries.${code}`, { defaultValue: fallback }));
+  const visaText = (v: VisaItem) => {
+    const base = `visas.${v.id}`;
+    const rawReqs = translate(`${base}.requirements`, { returnObjects: true, symbol: CURRENCY.symbol });
+    const rawBenefits = translate(`${base}.benefits`, { returnObjects: true, symbol: CURRENCY.symbol });
+    return {
+      country: countryName(v.countryCode, v.country),
+      visaType: String(translate(`${base}.visaType`, { defaultValue: v.visaType })),
+      categoryLabel: String(translate(`categories.${v.category}`, { defaultValue: v.categoryLabel })),
+      description: String(translate(`${base}.description`, { defaultValue: v.description })),
+      requirements: Array.isArray(rawReqs) ? (rawReqs as string[]) : v.requirements,
+      benefits: Array.isArray(rawBenefits) ? (rawBenefits as string[]) : v.benefits,
+    };
+  };
+  const issuedDisplay = (v: IssuedVisa) => {
+    const def = HISTORICAL_VISAS.find((x) => x.id === v.visaId);
+    return {
+      country: countryName(v.countryCode, v.country),
+      visaType: def ? visaText(def).visaType : v.visaType,
+    };
+  };
+  const travelLogDisplay = (log: TravelLog) => {
+    const localizedCountry = countryName(log.countryCode, log.country);
+    const storyKeyCode = log.countryCode in { GBR: 1, PRU: 1, FRA: 1, USA: 1, RUS: 1, JPN: 1, AUT: 1, ITA: 1, ESP: 1, NLD: 1, CHE: 1, SWE: 1, TUR: 1, BRA: 1, QNG: 1 } ? log.countryCode : 'QNG';
+    const items = translate(`stories.${storyKeyCode}.items`, { returnObjects: true });
+    const story =
+      typeof log.storyIdx === 'number' && Array.isArray(items) && typeof items[log.storyIdx] === 'string'
+        ? (items[log.storyIdx] as string)
+        : log.story;
+    const rewardText =
+      typeof log.gainCoins === 'number' && typeof log.gainHealth === 'number'
+        ? String(translate(`stories.${storyKeyCode}.reward`, { coins: log.gainCoins, health: log.gainHealth, symbol: CURRENCY.symbol, defaultValue: log.rewardText }))
+        : log.rewardText;
+    return {
+      destination: t('trip.destination', { country: localizedCountry }),
+      story,
+      rewardText,
+    };
+  };
   const [activeTab, setActiveTab] = useState<'hall' | 'my_visas' | 'passport' | 'travel' | 'customs'>('hall');
   
   // 申办大厅筛选与搜索状态
@@ -519,17 +563,21 @@ export const VisaModal: React.FC<VisaModalProps> = ({
       if (!searchQuery.trim()) return true;
       const q = searchQuery.toLowerCase().trim();
       return (
+        countryName(group.countryCode, group.country).toLowerCase().includes(q) ||
         group.country.toLowerCase().includes(q) ||
         group.countryCode.toLowerCase().includes(q) ||
-        group.visas.some(
-          (v) =>
-            v.visaType.toLowerCase().includes(q) ||
-            v.description.toLowerCase().includes(q) ||
-            v.categoryLabel.toLowerCase().includes(q)
-        )
+        group.visas.some((v) => {
+          const vt = visaText(v);
+          return (
+            vt.visaType.toLowerCase().includes(q) ||
+            vt.description.toLowerCase().includes(q) ||
+            vt.categoryLabel.toLowerCase().includes(q) ||
+            v.visaType.toLowerCase().includes(q)
+          );
+        })
       );
     });
-  }, [countryVisaGroups, searchQuery]);
+  }, [countryVisaGroups, searchQuery, t]);
 
   // 当处于某个国家详情内时，该国家的过滤后签证列表
   const currentGroupVisas = useMemo(() => {
@@ -572,7 +620,10 @@ export const VisaModal: React.FC<VisaModalProps> = ({
       tier: 'Standard',
     };
     setPassport(newPassport);
-    addLifeLog('出行', '申领护照', `护照编号 ${newPassport.passportNumber}。`);
+    addLifeLog('出行', '申领护照', `护照编号 ${newPassport.passportNumber}。`, undefined, {
+      key: 'passportIssued',
+      params: { passportNo: newPassport.passportNumber },
+    });
     showToast(t('toast.passportIssued'), 'success');
   };
 
@@ -585,9 +636,10 @@ export const VisaModal: React.FC<VisaModalProps> = ({
     }
 
     // 检查是否已持有同国家有效签证
+    const vt = visaText(visa);
     const existing = issuedVisas.find((v) => v.visaId === visa.id && v.status === 'valid');
     if (existing) {
-      showToast(t('toast.alreadyHeld', { country: visa.country, entries: existing.entriesRemaining }), 'info');
+      showToast(t('toast.alreadyHeld', { country: vt.country, entries: existing.entriesRemaining }), 'info');
       return;
     }
 
@@ -648,9 +700,12 @@ export const VisaModal: React.FC<VisaModalProps> = ({
       }
 
       // 打开仪式感签证公证书弹窗
-      addLifeLog('出行', `获得${visa.country}签证`, `${visa.visaType}，有效期至 ${expireY}.${expireM}。`);
+      addLifeLog('出行', `获得${visa.country}签证`, `${visa.visaType}，有效期至 ${expireY}.${expireM}。`, undefined, {
+        key: 'visaGranted',
+        params: { visaCountryCode: visa.countryCode, visaId: visa.id, country: visa.country, visaType: visa.visaType, expire: `${expireY}.${expireM}` },
+      });
       setAwardedVisaCertificate({ visa, issuedVisa: newVisa });
-      showToast(t('toast.approved', { country: visa.country, type: visa.visaType }), 'success');
+      showToast(t('toast.approved', { country: vt.country, type: vt.visaType }), 'success');
     }, 2200);
   };
 
@@ -658,7 +713,7 @@ export const VisaModal: React.FC<VisaModalProps> = ({
   const handleDepartTravel = (issued: IssuedVisa) => {
     // 狱中不能出国旅行（第 67.7 题）
     if (isInPrison()) {
-      showToast(`⛓️ ${PRISON_BLOCK_TEXT}`, 'error');
+      showToast(`⛓️ ${prisonBlockText()}`, 'error');
       return;
     }
     if (issued.status !== 'valid' || issued.entriesRemaining <= 0) {
@@ -692,177 +747,48 @@ export const VisaModal: React.FC<VisaModalProps> = ({
       );
 
       // 1870年历史真实旅行奇遇生成
-      let story = '';
-      let rewardText = '';
-      let gainCoins = 0;
-      let gainHealth = 0;
-
-      if (issued.countryCode === 'GBR') {
-        const outcomes = [
-          { s: '在伦敦证券交易所与巴林银行代表共进下午茶，签下大宗高精蒸汽精密机件出口大单。', c: 3200, h: 10 },
-          { s: '受邀前往剑桥大学三一学院讲学，获得英国皇家学会颁发之维多利亚银质荣誉奖章与津贴。', c: 2600, h: 15 },
-          { s: '漫步泰晤士河畔雾都码头，购入一批优质威尔士无烟煤与精密怀表，转手获利丰厚。', c: 2900, h: 10 },
-        ];
-        const res = outcomes[Math.floor(Math.random() * outcomes.length)];
-        story = res.s;
-        gainCoins = res.c;
-        gainHealth = res.h;
-        rewardText = `贸易与学术酬金 +${gainCoins} ${CURRENCY.symbol}，见闻广博，体魄 +${gainHealth}`;
-      } else if (issued.countryCode === 'PRU') {
-        const outcomes = [
-          { s: '在埃森克虏伯重工铸造厂指导蒸汽钻机调试，矿业督察官签发了丰厚的特别技术酬劳。', c: 3800, h: 10 },
-          { s: '考察柏林皇家机械制造局，成功引进了德意志高精度齿轮车床图纸并获得顾问费。', c: 3400, h: 15 },
-        ];
-        const res = outcomes[Math.floor(Math.random() * outcomes.length)];
-        story = res.s;
-        gainCoins = res.c;
-        gainHealth = res.h;
-        rewardText = `重工技术津贴 +${gainCoins} ${CURRENCY.symbol}，体魄 +${gainHealth}`;
-      } else if (issued.countryCode === 'FRA') {
-        const outcomes = [
-          { s: '漫步巴黎香榭丽舍大街与杜乐丽花园，品尝波尔多名庄红酒，结识贵族艺术家，身心得到充分调养。', c: 600, h: 30 },
-          { s: '在蒙马特高地画廊偶得一幅古典大师油画原作，转手被巴黎藏家以高价竞得。', c: 3500, h: 25 },
-        ];
-        const res = outcomes[Math.floor(Math.random() * outcomes.length)];
-        story = res.s;
-        gainCoins = res.c;
-        gainHealth = res.h;
-        rewardText = `度假圆满，体魄大满 +${gainHealth}，艺术收益 +${gainCoins} ${CURRENCY.symbol}`;
-      } else if (issued.countryCode === 'USA') {
-        const outcomes = [
-          { s: '在纽约华尔街联合交易所参与联合太平洋铁路股票发行，斩获巨额资本红利。', c: 7500, h: 15 },
-          { s: '考察加利福尼亚旧金山淘金矿区，与西海岸矿业公司达成大宗黄金提炼合作。', c: 6200, h: 10 },
-        ];
-        const res = outcomes[Math.floor(Math.random() * outcomes.length)];
-        story = res.s;
-        gainCoins = res.c;
-        gainHealth = res.h;
-        rewardText = `美洲资本红利 +${gainCoins} ${CURRENCY.symbol}，体魄 +${gainHealth}`;
-      } else if (issued.countryCode === 'RUS') {
-        const outcomes = [
-          { s: '在圣彼得堡涅瓦大街与皇室供货商达成西伯利亚顶级紫貂皮草采购契约，获利颇丰。', c: 3600, h: 10 },
-          { s: '赴莫斯科参加全俄工商业展览会，获得沙皇财政部颁发的荣誉通商奖金。', c: 3100, h: 15 },
-        ];
-        const res = outcomes[Math.floor(Math.random() * outcomes.length)];
-        story = res.s;
-        gainCoins = res.c;
-        gainHealth = res.h;
-        rewardText = `欧亚贸易收益 +${gainCoins} ${CURRENCY.symbol}，体魄 +${gainHealth}`;
-      } else if (issued.countryCode === 'JPN') {
-        const outcomes = [
-          { s: '在横滨开埠口岸与商行达成生丝贸易契约，并在箱根温泉中洗尽铅华，身心全面焕发。', c: 2200, h: 35 },
-          { s: '在京都古刹密林深处淘得一把传世古名刀与稀世漆器，获赠海量古金币。', c: 4500, h: 20 },
-        ];
-        const res = outcomes[Math.floor(Math.random() * outcomes.length)];
-        story = res.s;
-        gainCoins = res.c;
-        gainHealth = res.h;
-        rewardText = `体魄大涨 +${gainHealth}，东洋奇珍收益 +${gainCoins} ${CURRENCY.symbol}`;
-      } else if (issued.countryCode === 'AUT') {
-        const outcomes = [
-          { s: '在维也纳金色大厅聆听施特劳斯圆舞曲，与哈布斯堡贵族敲定多瑙河航运谷物期货合同。', c: 3300, h: 15 },
-          { s: '受聘为维也纳工艺美术学院客座讲师，获得皇家文化基金会丰厚津贴。', c: 2800, h: 20 },
-        ];
-        const res = outcomes[Math.floor(Math.random() * outcomes.length)];
-        story = res.s;
-        gainCoins = res.c;
-        gainHealth = res.h;
-        rewardText = `多瑙河商贸收益 +${gainCoins} ${CURRENCY.symbol}，体魄 +${gainHealth}`;
-      } else if (issued.countryCode === 'ITA') {
-        const outcomes = [
-          { s: '漫步罗马斗兽场与万神殿，并与佛罗伦萨商行达成大理石雕塑采购订单。', c: 3400, h: 25 },
-          { s: '在威尼斯大运河畔与造船工坊洽谈地中海海运协议，斩获丰厚佣金。', c: 3000, h: 20 },
-        ];
-        const res = outcomes[Math.floor(Math.random() * outcomes.length)];
-        story = res.s;
-        gainCoins = res.c;
-        gainHealth = res.h;
-        rewardText = `地中海贸易收益 +${gainCoins} ${CURRENCY.symbol}，体魄 +${gainHealth}`;
-      } else if (issued.countryCode === 'ESP') {
-        const outcomes = [
-          { s: '在马德里皇家商会签订安达卢西亚特产雪莉酒与橄榄油采购总约，销路极佳。', c: 3100, h: 15 },
-          { s: '探访加的斯古港口，获得大西洋越洋货轮的优先配载权。', c: 2800, h: 20 },
-        ];
-        const res = outcomes[Math.floor(Math.random() * outcomes.length)];
-        story = res.s;
-        gainCoins = res.c;
-        gainHealth = res.h;
-        rewardText = `西班牙商贸收益 +${gainCoins} ${CURRENCY.symbol}，体魄 +${gainHealth}`;
-      } else if (issued.countryCode === 'NLD') {
-        const outcomes = [
-          { s: '在阿姆斯特丹证券交易所精准交割东印度香料期票，斩获巨额投机收益。', c: 4600, h: 15 },
-          { s: '考察鹿特丹世界港口船坞，与荷兰皇家航运公会建立深厚互信合作。', c: 3800, h: 15 },
-        ];
-        const res = outcomes[Math.floor(Math.random() * outcomes.length)];
-        story = res.s;
-        gainCoins = res.c;
-        gainHealth = res.h;
-        rewardText = `低地金融收益 +${gainCoins} ${CURRENCY.symbol}，体魄 +${gainHealth}`;
-      } else if (issued.countryCode === 'CHE') {
-        const outcomes = [
-          { s: '在日内瓦钟表大师工坊订购专属陀飞轮天文台怀表，并于阿尔卑斯峰峦间尽情呼吸，体魄焕新。', c: 4200, h: 40 },
-          { s: '结识瑞士私人银行合伙人，获得跨国贵金属保密托存优先权。', c: 3600, h: 35 },
-        ];
-        const res = outcomes[Math.floor(Math.random() * outcomes.length)];
-        story = res.s;
-        gainCoins = res.c;
-        gainHealth = res.h;
-        rewardText = `瑞士钟表与银行收益 +${gainCoins} ${CURRENCY.symbol}，体魄暴增 +${gainHealth}`;
-      } else if (issued.countryCode === 'SWE') {
-        const outcomes = [
-          { s: '在斯德哥尔摩与诺贝尔实验室工程师共同改进安全雷管，获得技术转让分红。', c: 4100, h: 15 },
-          { s: '签订大批基律纳特级高品位铁矿石长期供销合同。', c: 3500, h: 20 },
-        ];
-        const res = outcomes[Math.floor(Math.random() * outcomes.length)];
-        story = res.s;
-        gainCoins = res.c;
-        gainHealth = res.h;
-        rewardText = `北欧工矿分红 +${gainCoins} ${CURRENCY.symbol}，体魄 +${gainHealth}`;
-      } else if (issued.countryCode === 'TUR') {
-        const outcomes = [
-          { s: '穿行于伊斯坦布尔大巴扎，采购名贵波斯毛毯与大马士革手工刀剑，返程大获全胜。', c: 3700, h: 20 },
-          { s: '在博斯普鲁斯海峡与奥斯曼帝国海关总监达成丝路关税减免协定。', c: 3200, h: 15 },
-        ];
-        const res = outcomes[Math.floor(Math.random() * outcomes.length)];
-        story = res.s;
-        gainCoins = res.c;
-        gainHealth = res.h;
-        rewardText = `近东丝路大单 +${gainCoins} ${CURRENCY.symbol}，体魄 +${gainHealth}`;
-      } else if (issued.countryCode === 'BRA') {
-        const outcomes = [
-          { s: '在里约热内卢港口交割整船优质热带咖啡豆与橡胶原料，赚取丰厚外汇。', c: 7200, h: 20 },
-          { s: '获得佩德罗二世皇帝赐予的帝国开拓者勋章及皇室特许经营权。', c: 6000, h: 25 },
-        ];
-        const res = outcomes[Math.floor(Math.random() * outcomes.length)];
-        story = res.s;
-        gainCoins = res.c;
-        gainHealth = res.h;
-        rewardText = `南美热带大宗分红 +${gainCoins} ${CURRENCY.symbol}，体魄 +${gainHealth}`;
-      } else {
-        const outcomes = [
-          { s: '在上海公共租界江海关采购优质湖丝与景德镇青花瓷，转运返航大受追捧，获利丰厚。', c: 4800, h: 15 },
-          { s: '考察广州十三行洋行街，同治洋务通商大臣颁发通商奖赏与整箱名贵贡茶。', c: 3900, h: 20 },
-        ];
-        const res = outcomes[Math.floor(Math.random() * outcomes.length)];
-        story = res.s;
-        gainCoins = res.c;
-        gainHealth = res.h;
-        rewardText = `洋务丝茶贸易收益 +${gainCoins} ${CURRENCY.symbol}，体魄 +${gainHealth}`;
-      }
+      const OUTCOME_STATS: Record<string, Array<{ c: number; h: number }>> = {
+        GBR: [{ c: 3200, h: 10 }, { c: 2600, h: 15 }, { c: 2900, h: 10 }],
+        PRU: [{ c: 3800, h: 10 }, { c: 3400, h: 15 }],
+        FRA: [{ c: 600, h: 30 }, { c: 3500, h: 25 }],
+        USA: [{ c: 7500, h: 15 }, { c: 6200, h: 10 }],
+        RUS: [{ c: 3600, h: 10 }, { c: 3100, h: 15 }],
+        JPN: [{ c: 2200, h: 35 }, { c: 4500, h: 20 }],
+        AUT: [{ c: 3300, h: 15 }, { c: 2800, h: 20 }],
+        ITA: [{ c: 3400, h: 25 }, { c: 3000, h: 20 }],
+        ESP: [{ c: 3100, h: 15 }, { c: 2800, h: 20 }],
+        NLD: [{ c: 4600, h: 15 }, { c: 3800, h: 15 }],
+        CHE: [{ c: 4200, h: 40 }, { c: 3600, h: 35 }],
+        SWE: [{ c: 4100, h: 15 }, { c: 3500, h: 20 }],
+        TUR: [{ c: 3700, h: 20 }, { c: 3200, h: 15 }],
+        BRA: [{ c: 7200, h: 20 }, { c: 6000, h: 25 }],
+        QNG: [{ c: 4800, h: 15 }, { c: 3900, h: 20 }],
+      };
+      const storyCode = issued.countryCode in OUTCOME_STATS ? issued.countryCode : 'QNG';
+      const statsPool = OUTCOME_STATS[storyCode];
+      const storyIdx = Math.floor(Math.random() * statsPool.length);
+      const { c: gainCoins, h: gainHealth } = statsPool[storyIdx];
+      const storyItems = translate(`stories.${storyCode}.items`, { returnObjects: true });
+      const story = Array.isArray(storyItems) && typeof storyItems[storyIdx] === 'string' ? (storyItems[storyIdx] as string) : '';
+      const rewardText = String(translate(`stories.${storyCode}.reward`, { coins: gainCoins, health: gainHealth, symbol: CURRENCY.symbol, defaultValue: '' }));
 
       if (gainCoins > 0) setCoins((prev) => prev + gainCoins);
       if (gainHealth > 0) setHealth((prev) => Math.min(100, prev + gainHealth));
 
+      const localizedCountry = countryName(issued.countryCode, issued.country);
       const newLog: TravelLog = {
         id: `log_${Date.now()}`,
         country: issued.country,
         countryCode: issued.countryCode,
-        destination: `${issued.country} · 出境游历考察`,
+        destination: t('trip.destination', { country: localizedCountry }),
         year: gameYear,
         month: gameMonth,
         eventType: issued.visaType,
         story,
         rewardText,
+        storyIdx,
+        gainCoins,
+        gainHealth,
         stampColor:
           issued.countryCode === 'GBR'
             ? '#8b5cf6'
@@ -876,7 +802,10 @@ export const VisaModal: React.FC<VisaModalProps> = ({
       };
 
       setTravelLogs((prev) => [newLog, ...prev]);
-      addLifeLog('出行', `出访${issued.country}`, story);
+      addLifeLog('出行', `出访${issued.country}`, story, undefined, {
+        key: 'travelAbroad',
+        params: { visaCountryCode: issued.countryCode, storyCode, storyIdx, country: issued.country, story },
+      });
       setIsTravelling(false);
       setTravelResultModal(newLog);
     }, 800);
@@ -928,13 +857,13 @@ export const VisaModal: React.FC<VisaModalProps> = ({
                   setSelectedCountryGroup(null);
                 }
               }}
-              className={`flex-1 py-2 px-2.5 rounded-xl text-xs font-black flex items-center justify-center gap-1.5 transition-all border-2 border-black shadow-[0_2px_0_#000] active:translate-y-0.5 cursor-pointer whitespace-nowrap ${
+              className={`flex-1 shrink-0 py-1.5 px-2 rounded-xl text-[11px] sm:text-xs font-black leading-tight flex items-center justify-center gap-1 transition-all border-2 border-black shadow-[0_2px_0_#000] active:translate-y-0.5 cursor-pointer whitespace-nowrap ${
                 isActive
                   ? 'bg-sky-500 text-black border-black font-black'
                   : 'bg-[#222534] text-gray-400 hover:text-white hover:bg-[#2c3042]'
               }`}
             >
-              <Icon size={14} className={isActive ? 'text-black' : 'text-gray-400'} />
+              <Icon size={13} className={`shrink-0 ${isActive ? 'text-black' : 'text-gray-400'}`} />
               <span>{tab.label}</span>
             </button>
           );
@@ -946,23 +875,23 @@ export const VisaModal: React.FC<VisaModalProps> = ({
         {/* Banner Alert if Passport not issued */}
         {!passport.issued && (
           <div className="bg-[#241c14] border-2 border-amber-500/80 rounded-2xl p-3.5 shadow-[0_3px_0_#000] flex items-center justify-between gap-3">
-            <div className="flex items-center gap-3">
+            <div className="flex items-center gap-3 min-w-0">
               <div className="w-10 h-10 rounded-xl bg-amber-500/20 border border-amber-500/50 flex items-center justify-center text-amber-400 flex-shrink-0">
                 <BadgeAlert size={22} />
               </div>
-              <div>
+              <div className="min-w-0">
                 <div className="text-white font-black text-xs">{t('noPassport.title')}</div>
-                <div className="text-gray-300 text-[11px] mt-0.5">
+                <div className="text-gray-300 text-[11px] mt-0.5 leading-snug">
                   {t('noPassport.desc')}
                 </div>
               </div>
             </div>
             <button
               onClick={() => setActiveTab('passport')}
-              className="bg-amber-500 hover:bg-amber-400 text-black text-xs font-black py-1.5 px-3 rounded-xl border-2 border-black active:translate-y-0.5 cursor-pointer flex-shrink-0 shadow-[0_2px_0_#000] flex items-center gap-1"
+              className="bg-amber-500 hover:bg-amber-400 text-black text-xs font-black py-1.5 px-3 rounded-xl border-2 border-black active:translate-y-0.5 cursor-pointer flex-shrink-0 whitespace-nowrap shadow-[0_2px_0_#000] flex items-center gap-1"
             >
               <span>{t('noPassport.go')}</span>
-              <ArrowRight size={13} />
+              <ArrowRight size={13} className="shrink-0" />
             </button>
           </div>
         )}
@@ -1030,7 +959,7 @@ export const VisaModal: React.FC<VisaModalProps> = ({
                             />
                             <div className="flex items-center gap-2 truncate">
                               <span className="text-white font-black text-sm tracking-wide group-hover:text-sky-300 transition-colors">
-                                {countryGroup.country}
+                                {countryName(countryGroup.countryCode, countryGroup.country)}
                               </span>
                               {hasValidVisa && (
                                 <span className="bg-emerald-950 text-emerald-300 border border-emerald-500/50 text-[10px] font-black px-2 py-0.5 rounded-full flex items-center gap-1 flex-shrink-0">
@@ -1058,19 +987,19 @@ export const VisaModal: React.FC<VisaModalProps> = ({
               /* 视图 2：点开具体国家后的签证列表（包含顶栏、筛选与列表/网格模式） */
               <div className="space-y-3">
                 {/* 顶栏返回块 */}
-                <div className="bg-[#1b1e2b] border-2 border-black rounded-2xl p-3 shadow-[0_3px_0_#000] flex items-center justify-between">
-                  <div className="flex items-center gap-2.5">
+                <div className="bg-[#1b1e2b] border-2 border-black rounded-2xl p-3 shadow-[0_3px_0_#000] flex items-center justify-between gap-2.5">
+                  <div className="flex items-center gap-2.5 min-w-0">
                     <HistoricalFlag
                       code={selectedCountryGroup.countryCode}
                       width={34}
                       height={22}
-                      className="shadow-sm"
+                      className="shadow-sm shrink-0"
                     />
-                    <div>
-                      <span className="text-white font-black text-sm block">
-                        {t('consulate', { country: selectedCountryGroup.country })}
+                    <div className="min-w-0">
+                      <span className="text-white font-black text-sm leading-snug block">
+                        {t('consulate', { country: countryName(selectedCountryGroup.countryCode, selectedCountryGroup.country) })}
                       </span>
-                      <span className="text-gray-400 text-[10px] font-mono">
+                      <span className="text-gray-400 text-[10px] font-mono block mt-0.5">
                         {t('consulateCount', { count: selectedCountryGroup.visas.length })}
                       </span>
                     </div>
@@ -1078,23 +1007,23 @@ export const VisaModal: React.FC<VisaModalProps> = ({
 
                   <button
                     onClick={() => setSelectedCountryGroup(null)}
-                    className="bg-[#2a2d3e] hover:bg-[#363a50] text-xs text-gray-200 font-bold px-3 py-1.5 rounded-xl border border-black cursor-pointer active:translate-y-0.5 transition-all flex items-center gap-1"
+                    className="bg-[#2a2d3e] hover:bg-[#363a50] text-xs text-gray-200 font-bold px-2.5 py-1.5 rounded-xl border border-black cursor-pointer active:translate-y-0.5 transition-all flex items-center gap-1 whitespace-nowrap shrink-0"
                   >
-                    <ChevronLeft size={14} />
+                    <ChevronLeft size={14} className="shrink-0" />
                     <span>{t('backToCountries')}</span>
                   </button>
                 </div>
 
                 {/* 类别与排序筛选栏 */}
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 p-3 bg-[#1b1e2b] border-2 border-black rounded-2xl shadow-[0_3px_0_#000]">
-                  <div className="flex items-center gap-2 flex-1 min-w-0">
+                <div className="flex items-center justify-between gap-1.5 p-2.5 bg-[#1b1e2b] border-2 border-black rounded-2xl shadow-[0_3px_0_#000]">
+                  <div className="flex items-center gap-1.5 flex-1 min-w-0">
                     {/* Category Dropdown */}
-                    <div className="relative flex-1 sm:w-44">
-                      <SlidersHorizontal size={13} className="absolute left-2.5 top-1/2 -translate-y-1/2 text-sky-400 pointer-events-none z-10" />
+                    <div className="relative flex-1 min-w-0 sm:max-w-[11.5rem]">
+                      <SlidersHorizontal size={12} className="absolute left-2.5 top-1/2 -translate-y-1/2 text-sky-400 pointer-events-none z-10" />
                       <select
                         value={selectedCategory}
                         onChange={(e) => setSelectedCategory(e.target.value)}
-                        className="w-full appearance-none bg-[#131622] border border-black/90 hover:border-sky-400/60 rounded-xl pl-8 pr-7 py-1.5 text-xs text-sky-200 font-bold focus:outline-none focus:border-sky-400 cursor-pointer transition-colors shadow-inner"
+                        className="w-full appearance-none bg-[#131622] border border-black/90 hover:border-sky-400/60 rounded-xl pl-7 pr-6 py-1.5 text-[11px] sm:text-xs text-sky-200 font-bold focus:outline-none focus:border-sky-400 cursor-pointer transition-colors shadow-inner truncate"
                       >
                         <option value="all">{t('categories.all')}</option>
                         <option value="business">{t('categories.business')}</option>
@@ -1103,48 +1032,46 @@ export const VisaModal: React.FC<VisaModalProps> = ({
                         <option value="investment">{t('categories.investment')}</option>
                         <option value="work">{t('categories.work')}</option>
                       </select>
-                      <ChevronDown size={13} className="absolute right-2 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none" />
+                      <ChevronDown size={12} className="absolute right-2 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none" />
                     </div>
 
                     {/* Sort Dropdown */}
-                    <div className="relative flex-1 sm:w-44">
-                      <TrendingUp size={13} className="absolute left-2.5 top-1/2 -translate-y-1/2 text-amber-400 pointer-events-none z-10" />
+                    <div className="relative flex-1 min-w-0 sm:max-w-[11.5rem]">
+                      <TrendingUp size={12} className="absolute left-2.5 top-1/2 -translate-y-1/2 text-amber-400 pointer-events-none z-10" />
                       <select
                         value={sortBy}
                         onChange={(e) => setSortBy(e.target.value as any)}
-                        className="w-full appearance-none bg-[#131622] border border-black/90 hover:border-sky-400/60 rounded-xl pl-8 pr-7 py-1.5 text-xs text-gray-200 font-bold focus:outline-none focus:border-sky-400 cursor-pointer transition-colors shadow-inner"
+                        className="w-full appearance-none bg-[#131622] border border-black/90 hover:border-sky-400/60 rounded-xl pl-7 pr-6 py-1.5 text-[11px] sm:text-xs text-gray-200 font-bold focus:outline-none focus:border-sky-400 cursor-pointer transition-colors shadow-inner truncate"
                       >
                         <option value="default">{t('sorts.default')}</option>
                         <option value="cost_asc">{t('sorts.cost_asc')}</option>
                         <option value="cost_desc">{t('sorts.cost_desc')}</option>
                         <option value="duration">{t('sorts.duration')}</option>
                       </select>
-                      <ChevronDown size={13} className="absolute right-2 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none" />
+                      <ChevronDown size={12} className="absolute right-2 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none" />
                     </div>
                   </div>
 
                   {/* View Mode Switcher */}
-                  <div className="flex items-center justify-end flex-shrink-0">
-                    <div className="flex items-center bg-[#131622] border border-black/90 rounded-xl p-0.5 shadow-inner">
-                      <button
-                        onClick={() => setViewMode('list')}
-                        title={t('listView')}
-                        className={`p-1.5 rounded-lg cursor-pointer transition-colors ${
-                          viewMode === 'list' ? 'bg-sky-400 text-black font-bold' : 'text-gray-400 hover:text-white'
-                        }`}
-                      >
-                        <Layers size={14} />
-                      </button>
-                      <button
-                        onClick={() => setViewMode('grid')}
-                        title={t('gridView')}
-                        className={`p-1.5 rounded-lg cursor-pointer transition-colors ${
-                          viewMode === 'grid' ? 'bg-sky-400 text-black font-bold' : 'text-gray-400 hover:text-white'
-                        }`}
-                      >
-                        <SlidersHorizontal size={14} />
-                      </button>
-                    </div>
+                  <div className="flex items-center bg-[#131622] border border-black/90 rounded-xl p-0.5 shadow-inner flex-shrink-0">
+                    <button
+                      onClick={() => setViewMode('list')}
+                      title={t('listView')}
+                      className={`p-1.5 rounded-lg cursor-pointer transition-colors ${
+                        viewMode === 'list' ? 'bg-sky-400 text-black font-bold' : 'text-gray-400 hover:text-white'
+                      }`}
+                    >
+                      <Layers size={14} />
+                    </button>
+                    <button
+                      onClick={() => setViewMode('grid')}
+                      title={t('gridView')}
+                      className={`p-1.5 rounded-lg cursor-pointer transition-colors ${
+                        viewMode === 'grid' ? 'bg-sky-400 text-black font-bold' : 'text-gray-400 hover:text-white'
+                      }`}
+                    >
+                      <SlidersHorizontal size={14} />
+                    </button>
                   </div>
                 </div>
 
@@ -1164,6 +1091,7 @@ export const VisaModal: React.FC<VisaModalProps> = ({
                   <div className="bg-[#1b1e2b] border-2 border-black rounded-2xl overflow-hidden shadow-[0_4px_0_#000] divide-y divide-black/60">
                     {currentGroupVisas.map((visa) => {
                       const isHeld = issuedVisas.some((v) => v.visaId === visa.id && v.status === 'valid');
+                      const vt = visaText(visa);
 
                       return (
                         <div
@@ -1182,7 +1110,7 @@ export const VisaModal: React.FC<VisaModalProps> = ({
                                     borderColor: `${visa.color}50`,
                                   }}
                                 >
-                                  {visa.categoryLabel}
+                                  {vt.categoryLabel}
                                 </span>
                                 <span className="text-[10px] text-gray-400 font-mono bg-[#14161f] px-1.5 py-0.2 rounded border border-black/60">
                                   {visa.visaCode}
@@ -1194,12 +1122,12 @@ export const VisaModal: React.FC<VisaModalProps> = ({
                                 )}
                               </div>
 
-                              <div className="text-sky-300 font-black text-xs sm:text-sm mt-0.5 truncate">
-                                {visa.visaType}
+                              <div className="text-sky-300 font-black text-xs sm:text-sm mt-1 leading-snug">
+                                {vt.visaType}
                               </div>
 
-                              <div className="text-gray-400 text-[11px] mt-1 line-clamp-1">
-                                {visa.description}
+                              <div className="text-gray-400 text-[11px] mt-1 line-clamp-2 leading-snug">
+                                {vt.description}
                               </div>
                             </div>
                           </div>
@@ -1215,10 +1143,10 @@ export const VisaModal: React.FC<VisaModalProps> = ({
                               </div>
                             </div>
 
-                            <div className="flex items-center gap-1.5">
+                            <div className="flex items-center gap-1.5 shrink-0">
                               <button
                                 onClick={() => setSelectedVisaDetail(visa)}
-                                className="bg-[#2a2e40] hover:bg-[#353a50] text-gray-200 hover:text-white px-2.5 py-1.5 rounded-xl border border-black text-xs font-bold active:translate-y-0.5 cursor-pointer shadow-[0_2px_0_#000]"
+                                className="bg-[#2a2e40] hover:bg-[#353a50] text-gray-200 hover:text-white px-2.5 py-1.5 rounded-xl border border-black text-xs font-bold active:translate-y-0.5 cursor-pointer shadow-[0_2px_0_#000] whitespace-nowrap shrink-0"
                               >
                                 {t('detailButton')}
                               </button>
@@ -1226,13 +1154,13 @@ export const VisaModal: React.FC<VisaModalProps> = ({
                               <button
                                 onClick={() => handleApplyVisa(visa, false)}
                                 disabled={isApplying || isHeld}
-                                className={`py-1.5 px-3 rounded-xl font-black text-xs border-2 border-black shadow-[0_2px_0_#000] active:translate-y-0.5 cursor-pointer flex items-center gap-1 transition-all ${
+                                className={`py-1.5 px-3 rounded-xl font-black text-xs border-2 border-black shadow-[0_2px_0_#000] active:translate-y-0.5 cursor-pointer flex items-center gap-1 whitespace-nowrap shrink-0 transition-all ${
                                   isHeld
                                     ? 'bg-gray-700 text-gray-400 cursor-not-allowed border-gray-600'
                                     : 'bg-sky-500 hover:bg-sky-400 text-black'
                                 }`}
                               >
-                                <Stamp size={13} />
+                                <Stamp size={13} className="shrink-0" />
                                 <span>{isHeld ? t('held') : t('apply')}</span>
                               </button>
                             </div>
@@ -1246,6 +1174,7 @@ export const VisaModal: React.FC<VisaModalProps> = ({
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
                     {currentGroupVisas.map((visa) => {
                       const isHeld = issuedVisas.some((v) => v.visaId === visa.id && v.status === 'valid');
+                      const vt = visaText(visa);
                       return (
                         <div
                           key={visa.id}
@@ -1265,7 +1194,7 @@ export const VisaModal: React.FC<VisaModalProps> = ({
                                   {visa.visaCode}
                                 </span>
                                 <span className="text-[10px] bg-[#14161f] text-gray-300 px-1.5 py-0.2 rounded border border-black">
-                                  {visa.categoryLabel}
+                                  {vt.categoryLabel}
                                 </span>
                                 {isHeld && (
                                   <span className="text-[10px] bg-emerald-500/20 text-emerald-300 border border-emerald-500/50 px-1.5 py-0.2 rounded font-bold">
@@ -1273,7 +1202,7 @@ export const VisaModal: React.FC<VisaModalProps> = ({
                                   </span>
                                 )}
                               </div>
-                              <div className="text-sky-300 text-sm font-black mt-1">{visa.visaType}</div>
+                              <div className="text-sky-300 text-sm font-black mt-1">{vt.visaType}</div>
                             </div>
 
                             <div className="text-right">
@@ -1287,7 +1216,7 @@ export const VisaModal: React.FC<VisaModalProps> = ({
                           </div>
 
                           <p className="text-gray-300 text-[11px] leading-relaxed bg-[#151722] p-2.5 rounded-xl border border-black/60">
-                            {visa.description}
+                            {vt.description}
                           </p>
 
                           <div className="space-y-2 text-[11px]">
@@ -1296,7 +1225,7 @@ export const VisaModal: React.FC<VisaModalProps> = ({
                               <span>{t('requirements')}</span>
                             </div>
                             <div className="flex flex-wrap gap-1.5">
-                              {visa.requirements.map((req, i) => (
+                              {vt.requirements.map((req, i) => (
                                 <span
                                   key={i}
                                   className="bg-[#151722] text-gray-300 px-2 py-0.5 rounded-md border border-black/40 text-[10px]"
@@ -1311,10 +1240,10 @@ export const VisaModal: React.FC<VisaModalProps> = ({
                               <span>{t('perks')}</span>
                             </div>
                             <div className="text-amber-300/90 text-[10px] space-y-1">
-                              {visa.benefits.slice(0, 2).map((b, i) => (
+                              {vt.benefits.slice(0, 2).map((b, i) => (
                                 <div key={i} className="flex items-start gap-1.5">
                                   <Check size={12} className="text-amber-400 flex-shrink-0 mt-0.5" />
-                                  <span className="truncate">{b}</span>
+                                  <span className="leading-snug">{b}</span>
                                 </div>
                               ))}
                             </div>
@@ -1384,6 +1313,7 @@ export const VisaModal: React.FC<VisaModalProps> = ({
                 <div className="space-y-3">
                   {issuedVisas.map((visa) => {
                     const isValid = visa.status === 'valid';
+                    const idisp = issuedDisplay(visa);
                     return (
                       <div
                         key={visa.id}
@@ -1398,12 +1328,12 @@ export const VisaModal: React.FC<VisaModalProps> = ({
                             </div>
                             <div>
                               <div className="flex items-center gap-2">
-                                <span className="text-white font-black text-sm">{visa.country}</span>
+                                <span className="text-white font-black text-sm">{idisp.country}</span>
                                 <span className="text-[10px] bg-sky-500/20 text-sky-300 font-mono px-1.5 py-0.2 rounded border border-sky-500/40">
                                   {visa.visaCode}
                                 </span>
                               </div>
-                              <div className="text-gray-300 text-xs font-bold mt-0.5">{visa.visaType}</div>
+                              <div className="text-gray-300 text-xs font-bold mt-0.5">{idisp.visaType}</div>
                             </div>
                           </div>
 
@@ -1491,7 +1421,9 @@ export const VisaModal: React.FC<VisaModalProps> = ({
                 ) : (
                   issuedVisas
                     .filter((v) => v.status === 'valid')
-                    .map((visa) => (
+                    .map((visa) => {
+                      const idisp = issuedDisplay(visa);
+                      return (
                       <div
                         key={visa.id}
                         className="bg-[#181d2a] border-2 border-black rounded-2xl p-3.5 shadow-[0_3px_0_#000] flex items-center justify-between gap-3 group hover:border-sky-400 transition-all"
@@ -1500,13 +1432,13 @@ export const VisaModal: React.FC<VisaModalProps> = ({
                           <HistoricalFlag code={visa.countryCode} width={38} height={24} />
                           <div>
                             <div className="flex items-center gap-1.5">
-                              <span className="text-white font-black text-xs">{visa.country}</span>
+                              <span className="text-white font-black text-xs">{idisp.country}</span>
                               <span className="text-[10px] bg-sky-500/20 text-sky-300 px-1.5 py-0.2 rounded font-mono border border-sky-500/40">
                                 {visa.visaCode}
                               </span>
                             </div>
                             <div className="text-[11px] text-gray-400 mt-0.5">
-                              {t('travel.entries', { type: visa.visaType, count: visa.entriesRemaining })}
+                              {t('travel.entries', { type: idisp.visaType, count: visa.entriesRemaining })}
                             </div>
                           </div>
                         </div>
@@ -1520,7 +1452,8 @@ export const VisaModal: React.FC<VisaModalProps> = ({
                           <span>{t('travel.board', { symbol: CURRENCY.symbol })}</span>
                         </button>
                       </div>
-                    ))
+                      );
+                    })
                 )}
               </div>
             </div>
@@ -1643,7 +1576,9 @@ export const VisaModal: React.FC<VisaModalProps> = ({
                 </div>
               ) : (
                 <div className="space-y-3">
-                  {travelLogs.map((log) => (
+                  {travelLogs.map((log) => {
+                    const tl = travelLogDisplay(log);
+                    return (
                     <div
                       key={log.id}
                       className="bg-[#14161f] border-2 border-black rounded-2xl p-3.5 space-y-2 shadow-[0_2px_0_#000] relative overflow-hidden"
@@ -1658,20 +1593,21 @@ export const VisaModal: React.FC<VisaModalProps> = ({
 
                       <div className="flex items-center gap-2 text-xs">
                         <HistoricalFlag code={log.countryCode} width={24} height={15} />
-                        <span className="text-white font-black">{log.destination}</span>
+                        <span className="text-white font-black">{tl.destination}</span>
                         <span className="text-gray-500 font-mono text-[10px]">
                           {log.year}.{log.month < 10 ? '0' + log.month : log.month}
                         </span>
                       </div>
 
-                      <p className="text-gray-300 text-[11px] leading-relaxed pr-16">{log.story}</p>
+                      <p className="text-gray-300 text-[11px] leading-relaxed pr-16">{tl.story}</p>
 
                       <div className="text-emerald-300 font-bold text-[10px] bg-emerald-950/30 border border-emerald-500/30 px-2 py-1 rounded-lg flex items-center gap-1">
                         <Sparkles size={12} className="text-emerald-400" />
-                        <span>{log.rewardText}</span>
+                        <span>{tl.rewardText}</span>
                       </div>
                     </div>
-                  ))}
+                    );
+                  })}
                 </div>
               )}
             </div>
@@ -1680,7 +1616,9 @@ export const VisaModal: React.FC<VisaModalProps> = ({
       </div>
 
       {/* Selected Visa Detail Modal (点击列表中的签证弹出公文详情) */}
-      {selectedVisaDetail && (
+      {selectedVisaDetail && (() => {
+        const svt = visaText(selectedVisaDetail);
+        return (
         <div className="fixed inset-0 z-50 bg-black/80 flex items-center justify-center p-4 animate-in fade-in">
           <div className="bg-[#1e212f] border-4 border-black rounded-3xl p-5 max-w-md w-full space-y-4 shadow-[0_10px_30px_rgba(0,0,0,0.9)] relative overflow-hidden">
             <button
@@ -1695,7 +1633,7 @@ export const VisaModal: React.FC<VisaModalProps> = ({
               <HistoricalFlag code={selectedVisaDetail.countryCode} width={50} height={32} />
               <div>
                 <div className="flex items-center gap-2">
-                  <span className="text-white font-black text-base">{selectedVisaDetail.country}</span>
+                  <span className="text-white font-black text-base">{svt.country}</span>
                   <span
                     className="text-[10px] font-mono font-bold px-1.5 py-0.2 rounded border"
                     style={{
@@ -1707,13 +1645,13 @@ export const VisaModal: React.FC<VisaModalProps> = ({
                     {selectedVisaDetail.visaCode}
                   </span>
                 </div>
-                <div className="text-sky-300 text-xs font-bold mt-0.5">{selectedVisaDetail.visaType}</div>
+                <div className="text-sky-300 text-xs font-bold mt-0.5">{svt.visaType}</div>
               </div>
             </div>
 
             {/* Description */}
             <p className="text-gray-200 text-xs leading-relaxed bg-[#14161f] p-3 rounded-xl border border-black/80">
-              {selectedVisaDetail.description}
+              {svt.description}
             </p>
 
             {/* Specs Grid */}
@@ -1740,7 +1678,7 @@ export const VisaModal: React.FC<VisaModalProps> = ({
             <div className="space-y-2 text-xs bg-[#14161f] p-3 rounded-xl border border-black/80">
               <div className="text-gray-400 text-[11px] font-bold">{t('detail.perks')}</div>
               <div className="text-amber-300/90 text-[11px] space-y-1">
-                {selectedVisaDetail.benefits.map((b, i) => (
+                {svt.benefits.map((b, i) => (
                   <div key={i} className="flex items-start gap-1.5">
                     <Check size={13} className="text-amber-400 flex-shrink-0 mt-0.5" />
                     <span>{b}</span>
@@ -1782,10 +1720,13 @@ export const VisaModal: React.FC<VisaModalProps> = ({
             })()}
           </div>
         </div>
-      )}
+        );
+      })()}
 
       {/* 1. 申办提交过程交互动画 Overlay */}
-      {isApplying && applyingVisaInfo && (
+      {isApplying && applyingVisaInfo && (() => {
+        const avt = visaText(applyingVisaInfo.visa);
+        return (
         <div className="fixed inset-0 z-50 bg-black/85 backdrop-blur-md flex items-center justify-center p-4 animate-in fade-in">
           <div className="bg-[#1b1e2c] border-4 border-black rounded-3xl p-6 max-w-sm w-full space-y-5 shadow-[0_12px_40px_rgba(0,0,0,0.9)] text-center relative overflow-hidden">
             {/* 领事馆徽记与国旗 */}
@@ -1800,10 +1741,10 @@ export const VisaModal: React.FC<VisaModalProps> = ({
               </div>
               <div className="mt-1">
                 <div className="text-amber-400 text-[11px] font-mono font-bold tracking-widest uppercase">
-                  {t('review.office', { country: applyingVisaInfo.visa.country })}
+                  {t('review.office', { country: avt.country })}
                 </div>
                 <h3 className="text-white text-base font-black mt-0.5">
-                  {t('review.checking', { type: applyingVisaInfo.visa.visaType })}
+                  {t('review.checking', { type: avt.visaType })}
                 </h3>
               </div>
             </div>
@@ -1863,10 +1804,13 @@ export const VisaModal: React.FC<VisaModalProps> = ({
             </div>
           </div>
         </div>
-      )}
+        );
+      })()}
 
       {/* 2. 官方签证准许公证书 Modal (Award Certificate Popup) */}
-      {awardedVisaCertificate && (
+      {awardedVisaCertificate && (() => {
+        const cvt = visaText(awardedVisaCertificate.visa);
+        return (
         <div className="fixed inset-0 z-50 bg-black/85 backdrop-blur-md flex items-center justify-center p-4 animate-in fade-in zoom-in-95">
           <div className="bg-[#181a27] border-4 border-amber-600/80 rounded-3xl max-w-lg w-full p-5 sm:p-6 shadow-[0_0_50px_rgba(217,119,6,0.3)] relative overflow-hidden space-y-4">
             {/* 证书顶部金边装饰条 */}
@@ -1884,7 +1828,7 @@ export const VisaModal: React.FC<VisaModalProps> = ({
                 <span>{t('cert.title')}</span>
               </div>
               <h2 className="text-white text-lg sm:text-xl font-black tracking-wide pt-1">
-                {t('cert.subtitle', { country: awardedVisaCertificate.visa.country })}
+                {t('cert.subtitle', { country: cvt.country })}
               </h2>
               <p className="text-gray-400 text-[10px] font-mono">
                 OFFICIAL CONSULAR VISA CERTIFICATE — ISSUED IN {gameYear}
@@ -1906,8 +1850,8 @@ export const VisaModal: React.FC<VisaModalProps> = ({
                 <div className="flex items-center gap-3">
                   <HistoricalFlag code={awardedVisaCertificate.visa.countryCode} width={42} height={26} className="shadow-md rounded border border-black" />
                   <div>
-                    <div className="text-white font-black text-sm">{awardedVisaCertificate.visa.country}</div>
-                    <div className="text-sky-300 font-bold text-xs">{awardedVisaCertificate.visa.visaType}</div>
+                    <div className="text-white font-black text-sm">{cvt.country}</div>
+                    <div className="text-sky-300 font-bold text-xs">{cvt.visaType}</div>
                   </div>
                 </div>
                 <div className="text-right">
@@ -1915,7 +1859,7 @@ export const VisaModal: React.FC<VisaModalProps> = ({
                     {awardedVisaCertificate.visa.visaCode}
                   </span>
                   <div className="text-gray-400 text-[10px] font-mono mt-0.5">
-                    {t('cert.category', { category: awardedVisaCertificate.visa.categoryLabel })}
+                    {t('cert.category', { category: cvt.categoryLabel })}
                   </div>
                 </div>
               </div>
@@ -1951,7 +1895,7 @@ export const VisaModal: React.FC<VisaModalProps> = ({
                   <span>{t('cert.perks')}</span>
                 </div>
                 <div className="space-y-0.5 text-[11px] text-gray-200">
-                  {awardedVisaCertificate.visa.benefits.slice(0, 3).map((b, i) => (
+                  {cvt.benefits.slice(0, 3).map((b, i) => (
                     <div key={i} className="flex items-start gap-1.5">
                       <Check size={12} className="text-emerald-400 flex-shrink-0 mt-0.5" />
                       <span>{b}</span>
@@ -1982,10 +1926,13 @@ export const VisaModal: React.FC<VisaModalProps> = ({
             </div>
           </div>
         </div>
-      )}
+        );
+      })()}
 
       {/* Travel Expedition Result Modal Popup */}
-      {travelResultModal && (
+      {travelResultModal && (() => {
+        const tl = travelLogDisplay(travelResultModal);
+        return (
         <div className="fixed inset-0 z-50 bg-black/80 flex items-center justify-center p-4 animate-in fade-in">
           <div className="bg-[#1e212f] border-4 border-black rounded-3xl p-5 max-w-sm w-full space-y-4 shadow-[0_10px_30px_rgba(0,0,0,0.9)] text-center relative overflow-hidden">
             <div className="flex items-center justify-center">
@@ -1994,16 +1941,16 @@ export const VisaModal: React.FC<VisaModalProps> = ({
 
             <div>
               <div className="text-amber-400 font-bold text-xs">{t('trip.title')}</div>
-              <h2 className="text-white text-base font-black mt-0.5">{travelResultModal.destination}</h2>
+              <h2 className="text-white text-base font-black mt-0.5">{tl.destination}</h2>
             </div>
 
             <p className="text-gray-200 text-xs leading-relaxed bg-[#14161f] p-3 rounded-2xl border border-black/80 text-left">
-              {travelResultModal.story}
+              {tl.story}
             </p>
 
             <div className="bg-emerald-950/40 border border-emerald-500/50 p-2.5 rounded-xl text-emerald-300 text-xs font-bold flex items-center justify-center gap-1.5">
               <Sparkles size={14} className="text-emerald-400 flex-shrink-0" />
-              <span>{travelResultModal.rewardText}</span>
+              <span>{tl.rewardText}</span>
             </div>
 
             <button
@@ -2014,7 +1961,8 @@ export const VisaModal: React.FC<VisaModalProps> = ({
             </button>
           </div>
         </div>
-      )}
+        );
+      })()}
 
       {/* Toast Notification */}
       {toastMsg && (

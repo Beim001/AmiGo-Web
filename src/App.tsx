@@ -9,7 +9,7 @@ import { CreditsRoll } from './components/CreditsRoll';
 import { randomAppearance, applyBeauty, BEAUTY_TRAIT } from './lib/appearance';
 import { SIMPLE_MODE_KEY } from './lib/simpleMode';
 import { rankFamilies, familyNetWorth, familyCohesion as familyCohesionOf } from './lib/familyRank';
-import { classById, rollPlayerLifespan, idleOccupation } from './lib/lineage';
+import { classById, rollPlayerLifespan, idleOccupationLabel } from './lib/lineage';
 import { heirloomsValue } from './lib/heirlooms';
 import { diseaseInfo } from './lib/disease';
 import { SuccessionModal } from './components/SuccessionModal';
@@ -34,7 +34,7 @@ import { AuthGate } from './components/AuthGate';
 import { GameWorkspace } from './components/GameWorkspace';
 import { useMonthAdvance } from './hooks/useMonthAdvance';
 import { OverlayHost } from './components/OverlayHost';
-import { JOB_POSITIONS, readCurrentJobId } from './components/JobModal';
+import { JOB_POSITIONS, jobText, readCurrentJobId } from './components/JobModal';
 import { loadStored, saveStored } from './lib/storage';
 import { useCloudSave } from './lib/cloudSave';
 import { useTranslation } from 'react-i18next';
@@ -124,8 +124,8 @@ export default function App() {
   const playerOccupation = (() => {
     const id = readCurrentJobId();
     const job = id ? JOB_POSITIONS.find((j) => j.id === id) : null;
-    if (job) return job.title;
-    return idleOccupation(familyClass.id, currentAge);
+    if (job) return jobText(job).title;
+    return idleOccupationLabel(familyClass.id, currentAge);
   })();
 
   // 外貌（第 61 题）：出生登记时捏脸；旧存档没有外貌时随机生成

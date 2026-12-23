@@ -1,0 +1,28 @@
+{
+  "toast": {
+    "received": "🙏 領到{{name}}（{{gain}}）"
+  },
+  "healthGain": "健康 +{{amount}}",
+  "title": "社會福利",
+  "church": "教會救濟",
+  "churchDesc": "帝國時期沒有官方的社會福利，貧苦人家只能求助於宗教機構。家裡現金加存款不足 {{wealth}} {{symbol}}，或健康低於 {{health}} 時，每個季度可以領一次救濟（兩種任選其一）。",
+  "current": "現在：現金 + 存款 {{wealth}} {{symbol}} · 健康 {{health}}",
+  "available": "✅ 本季度可以領取",
+  "streak": "已連續 {{count}} 個季度領取救濟",
+  "receive": "領取",
+  "others": "其他福利",
+  "federalOnly": "：聯邦時代開放（{{note}}）",
+  "reliefs": {
+    "soup": { "name": "啟明教經學院施粥", "desc": "經學院在門前施粥，幫貧苦人家調養身體。" },
+    "alms": { "name": "東正教會救濟金", "desc": "東正教會向貧苦人家發放救濟金。" }
+  },
+  "future": {
+    "unemployment": { "name": "失業救濟", "note": "維基中失業救濟是聯邦時代工黨的主張，帝國時期沒有" },
+    "pension": { "name": "養老金", "note": "帝國時期沒有官方養老制度" }
+  },
+  "blocked": {
+    "notRegistered": "請先完成出生登記",
+    "alreadyClaimed": "本季度已經領過救濟了，下個季度再來",
+    "ineligible": "只有家裡現金加存款不足 {{wealth}} {{symbol}}，或健康低於 {{health}} 時才能領"
+  }
+}

@@ -7,16 +7,16 @@ import type { useSeason } from '../hooks/useSeason';
 import type { useAntibodies } from '../hooks/useAntibodies';
 import type { useAvatar } from '../hooks/useAvatar';
 import type { AppUser } from '../lib/bilibiliToy';
-import type { SocialClass } from '../lib/lineage';
+import { classLabel, type SocialClass } from '../lib/lineage';
 import type { FamilyOrigin } from '../lib/family';
 import type { DiseaseInfo } from '../lib/disease';
 import type { Appearance } from '../lib/appearance';
 import { addHeirloom, buildFamilyMembers } from '../lib/family';
-import { antibodyNames } from '../lib/disease';
+import { antibodyNames, diseaseLabel } from '../lib/disease';
 import { unlockAchievement } from '../lib/achievements';
 import { isMinor } from '../lib/monthly';
 import { findFinanceBackground } from '../lib/stockMarket';
-import { TICKET_PRICE, raiseBid, buyoutLot, passLot, normalizeLot, heirloomById } from '../lib/heirlooms';
+import { TICKET_PRICE, raiseBid, buyoutLot, passLot, normalizeLot, heirloomById, heirloomText } from '../lib/heirlooms';
 import { addLifeLog } from '../lib/lifeLog';
 import { CURRENCY } from '../data/seasons';
 import { BirthModal } from './BirthModal';
@@ -33,7 +33,7 @@ import { WealthChartModal } from './WealthChartModal';
 import { GenderRightsModal } from './GenderRightsModal';
 import { ProfileModal } from './ProfileModal';
 import { ShopModal } from './ShopModal';
-import { JobModal, JOB_POSITIONS, readJobHistoryIds } from './JobModal';
+import { JobModal, JOB_POSITIONS, jobText, readJobHistoryIds } from './JobModal';
 import { HousingModal } from './HousingModal';
 import { VisaModal } from './VisaModal';
 import { ImmigrationModal } from './ImmigrationModal';
@@ -144,7 +144,7 @@ export const OverlayHost: React.FC<OverlayHostProps> = (props) => {
             parentsPay={isRegistered && isMinor(currentAge) && familyClass.parentsPayMedical}
             disease={currentDisease}
             onCureDisease={() => {
-              if (currentDisease && antibodyActions.gainRecoveryImmunity(currentDisease.id)) showToast(t('toast.immunity', { disease: currentDisease.name }));
+              if (currentDisease && antibodyActions.gainRecoveryImmunity(currentDisease.id)) showToast(t('toast.immunity', { disease: diseaseLabel(currentDisease.id) }));
               setDisease(null);
               unlockAchievement('cured');
             }}
@@ -245,7 +245,10 @@ export const OverlayHost: React.FC<OverlayHostProps> = (props) => {
                   gameMonth,
                 }).filter((m) => !m.isPlayer && m.status !== '已故'),
               },
-              (jobId) => JOB_POSITIONS.find((j) => j.id === jobId)?.title,
+              (jobId) => {
+                const j = JOB_POSITIONS.find((x) => x.id === jobId);
+                return j ? jobText(j).title : undefined;
+              },
             )}
           />
         );
@@ -305,7 +308,7 @@ export const OverlayHost: React.FC<OverlayHostProps> = (props) => {
             ownedClothes={ownedClothes}
             isRegistered={isRegistered}
             age={currentAge}
-            originLabel={isRegistered ? t('originLabel', { classLabel: familyOrigin.classLabel, surname: familyOrigin.surname }) : t('notRegistered')}
+            originLabel={isRegistered ? t('originLabel', { classLabel: classLabel(familyOrigin.classId), surname: familyOrigin.surname }) : t('notRegistered')}
             simScore={simScore}
             reputation={reputation}
             playerTraits={playerTraits}
@@ -441,10 +444,11 @@ export const OverlayHost: React.FC<OverlayHostProps> = (props) => {
               const lot = auction.lots[i];
               if (!lot) return t('auction.lotMissing');
               const h = heirloomById(lot.heirloomId);
+              const localizedName = h ? heirloomText(h.id).name : t('auction.lotFallbackName');
               const update = (next: typeof lot) => setAuction({ ...auction, lots: auction.lots.map((l, idx) => (idx === i ? next : l)) });
               if (action.type === 'pass') {
                 update(passLot(lot));
-                return t('auction.passed', { name: h?.name ?? t('auction.lotFallbackName') });
+                return t('auction.passed', { name: localizedName });
               }
               const want = action.type === 'buyout' ? normalizeLot(lot).buyout : action.amount;
               if (!Number.isFinite(want) || want <= 0) return t('auction.bidRequired');
@@ -456,8 +460,17 @@ export const OverlayHost: React.FC<OverlayHostProps> = (props) => {
               const paid = res.lot.paid ?? want;
               setCoins((c) => c - paid);
               setFamily((prev) => addHeirloom(prev, { id: lot.heirloomId, source: '拍卖会', year: gameYear, month: gameMonth, keeper: '当家人' }));
-              addLifeLog('财富', `拍得传家宝：${h?.name ?? ''}`, `在北城拍卖会以 ${paid.toLocaleString()} ${CURRENCY.symbol} ${action.type === 'buyout' ? '一口价买下' : '落槌拍得'}。`);
-              return t(action.type === 'buyout' ? 'auction.wonBuyout' : 'auction.wonHammer', { paid: paid.toLocaleString(), symbol: CURRENCY.symbol, name: h?.name ?? '' });
+              addLifeLog(
+                '财富',
+                `拍得传家宝：${h?.name ?? ''}`,
+                `在北城拍卖会以 ${paid.toLocaleString()} ${CURRENCY.symbol} ${action.type === 'buyout' ? '一口价买下' : '落槌拍得'}。`,
+                undefined,
+                {
+                  key: action.type === 'buyout' ? 'auctionBuyout' : 'auctionWon',
+                  params: { heirloomId: lot.heirloomId, name: h?.name ?? '', paid: paid.toLocaleString(), symbol: CURRENCY.symbol },
+                },
+              );
+              return t(action.type === 'buyout' ? 'auction.wonBuyout' : 'auction.wonHammer', { paid: paid.toLocaleString(), symbol: CURRENCY.symbol, name: localizedName });
             }}
           />
         );
