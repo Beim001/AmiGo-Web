@@ -1,11 +1,12 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Send, ShieldCheck, Sparkles, X } from 'lucide-react';
+import { Globe, Send, ShieldCheck, Sparkles, Users, X } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import {
   POST_MAX_LENGTH,
   sanitizePostText,
   validatePostInput,
   type CreatePostInput,
+  type PostVisibility,
   type ShareEventDraft,
 } from '../../lib/socialPost';
 import { translateFeedError } from '../../lib/feedClient';
@@ -16,7 +17,7 @@ export interface PendingShareDraft {
 }
 
 export interface PostComposerProps {
-  /** 当前账号是否允许发布公开动态（已登录且已验证邮箱） */
+  /** 当前账号是否允许发布动态（已登录且已验证邮箱） */
   canPost: boolean;
   /** 从人生日志点击「分享」带入的可编辑草稿 */
   pendingShare?: PendingShareDraft | null;
@@ -29,7 +30,7 @@ export interface PostComposerProps {
 const formatGameDate = (year: number, month: number) => `${year}.${month < 10 ? `0${month}` : month}`;
 
 /**
- * 动态发布表单：支持自由发帖与人生日志事件预填审阅，展示字数上限、隐私说明与错误提示。
+ * 动态发布表单：支持公开与仅好友可见切换、人生日志事件预填审阅、字数上限与隐私说明。
  */
 export const PostComposer: React.FC<PostComposerProps> = ({
   canPost,
@@ -40,6 +41,7 @@ export const PostComposer: React.FC<PostComposerProps> = ({
   const { t } = useTranslation('feed');
   const { t: tLog } = useTranslation('log');
   const [text, setText] = useState('');
+  const [visibility, setVisibility] = useState<PostVisibility>('public');
   const [attachedEvent, setAttachedEvent] = useState<Omit<ShareEventDraft, 'text'> | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -80,6 +82,7 @@ export const PostComposer: React.FC<PostComposerProps> = ({
     }
     const payload: CreatePostInput = {
       text,
+      visibility,
       ...(attachedEvent
         ? {
             gameYear: attachedEvent.gameYear,
@@ -161,12 +164,39 @@ export const PostComposer: React.FC<PostComposerProps> = ({
         className="w-full resize-none bg-[#1b1c25] text-white placeholder-gray-500 text-xs font-bold rounded-lg border-2 border-black px-3 py-2 focus:outline-none focus:border-yellow-400 disabled:opacity-60"
       />
 
-      <div className="flex items-center justify-between gap-2">
-        <span
-          className={`text-[11px] font-black font-mono ${overLimit ? 'text-rose-400' : 'text-gray-400'}`}
-        >
-          {t('composer.charCount', { count: cleanedLength, max: POST_MAX_LENGTH })}
-        </span>
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div className="flex items-center gap-2">
+          <div className="inline-flex bg-[#1b1c25] p-0.5 rounded-lg border border-black gap-0.5">
+            <button
+              type="button"
+              disabled={!canPost || submitting}
+              onClick={() => setVisibility('public')}
+              className={`px-2 py-0.5 rounded text-[10px] font-black flex items-center gap-1 cursor-pointer disabled:opacity-50 ${
+                visibility === 'public' ? 'bg-yellow-400 text-black' : 'text-gray-400 hover:text-white'
+              }`}
+            >
+              <Globe size={11} />
+              {t('visibility.public')}
+            </button>
+            <button
+              type="button"
+              disabled={!canPost || submitting}
+              onClick={() => setVisibility('friends')}
+              className={`px-2 py-0.5 rounded text-[10px] font-black flex items-center gap-1 cursor-pointer disabled:opacity-50 ${
+                visibility === 'friends' ? 'bg-sky-400 text-black' : 'text-gray-400 hover:text-white'
+              }`}
+            >
+              <Users size={11} />
+              {t('visibility.friends')}
+            </button>
+          </div>
+          <span
+            className={`text-[11px] font-black font-mono ${overLimit ? 'text-rose-400' : 'text-gray-400'}`}
+          >
+            {t('composer.charCount', { count: cleanedLength, max: POST_MAX_LENGTH })}
+          </span>
+        </div>
+
         <button
           type="submit"
           disabled={submitDisabled}
@@ -197,7 +227,9 @@ export const PostComposer: React.FC<PostComposerProps> = ({
 
       <div className="flex items-start gap-1.5 text-[10px] text-gray-400 font-bold leading-relaxed pt-0.5">
         <ShieldCheck size={13} className="text-gray-400 shrink-0 mt-0.5" />
-        <span>{t('composer.privacyNotice')}</span>
+        <span>
+          {visibility === 'friends' ? t('composer.friendsPrivacyNotice') : t('composer.privacyNotice')}
+        </span>
       </div>
     </form>
   );

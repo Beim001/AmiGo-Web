@@ -3,17 +3,36 @@
     "lifeLog": "人生日志",
     "feed": "玩家动态"
   },
+  "scopes": {
+    "all": "全部",
+    "friends": "好友",
+    "mine": "我的"
+  },
+  "allCategories": "全部事件",
+  "visibility": {
+    "public": "公开",
+    "friends": "仅好友可见"
+  },
   "refresh": "刷新",
   "loading": "正在加载动态...",
   "loadMore": "加载更多",
   "loadingMore": "正在加载...",
   "noMore": "没有更多动态了",
   "empty": "动态墙还空着，来发布第一条吧。",
+  "emptyFiltered": "当前筛选条件下还没有动态。",
   "loadFailed": "暂时无法连接动态服务器，请稍后重试。",
   "retry": "重新加载",
   "meBadge": "我",
   "devMockBadge": "本地测试模式（数据保存在本机浏览器）",
   "shareButton": "分享",
+  "author": {
+    "viewing": "正在查看 {{name}} 的动态",
+    "backToAll": "返回全部",
+    "addFriend": "加好友",
+    "pendingSent": "已发申请",
+    "acceptFriend": "同意好友",
+    "isFriend": "已是好友"
+  },
   "composer": {
     "placeholder": "写下你的人生见闻或游戏感想...",
     "sharedEventTitle": "附带人生事件",
@@ -22,8 +41,47 @@
     "submitting": "发布中...",
     "posted": "动态已发布",
     "charCount": "{{count}} / {{max}}",
-    "loginRequired": "登录并验证邮箱后即可发布公开动态；未验证账号仍可浏览动态墙。",
-    "privacyNotice": "公开发布提示：动态对所有玩家可见，仅公开你的账号昵称、填写的正文与所选事件摘要，不包含本地或云端存档数据；删除后立即移除。"
+    "loginRequired": "登录并验证邮箱后即可发布动态；未验证账号仍可浏览公开动态。",
+    "privacyNotice": "公开发布提示：动态对所有玩家可见，仅公开你的账号昵称、填写的正文与所选事件摘要，不包含本地或云端存档数据；删除后立即移除。",
+    "friendsPrivacyNotice": "好友可见提示：仅你本人和已添加的好友可以看到本条动态，不包含本地或云端存档数据；删除后立即移除。"
+  },
+  "reactions": {
+    "like": "赞",
+    "clap": "鼓掌",
+    "wow": "惊叹"
+  },
+  "replies": {
+    "button": "回复",
+    "loading": "正在加载回复...",
+    "empty": "还没有回复，来说点什么吧。",
+    "placeholder": "写一条简短回复...",
+    "submit": "回复",
+    "delete": "删除回复",
+    "loadMore": "加载更多回复",
+    "loginRequired": "登录并验证邮箱后即可发表回复。"
+  },
+  "friends": {
+    "button": "好友",
+    "title": "好友与申请",
+    "myIdLabel": "我的玩家编号：",
+    "copyMyId": "复制编号",
+    "copied": "已复制",
+    "addPlaceholder": "输入对方玩家编号或昵称...",
+    "addButton": "添加",
+    "loading": "正在加载好友列表...",
+    "incomingTitle": "收到的好友申请",
+    "outgoingTitle": "已发出的申请",
+    "listTitle": "我的好友（{{count}}）",
+    "empty": "还没有好友，可点击玩家昵称或在上方添加。",
+    "accept": "同意",
+    "reject": "拒绝",
+    "remove": "移除",
+    "cancelRequest": "撤回",
+    "requestSent": "已向 {{name}} 发送好友申请",
+    "autoAccepted": "已与 {{name}} 互加为好友",
+    "accepted": "已同意好友申请",
+    "rejected": "已拒绝好友申请",
+    "removed": "已移除好友关系"
   },
   "actions": {
     "delete": "删除",
@@ -66,17 +124,21 @@
     "actionFailed": "审核操作失败，请稍后重试"
   },
   "errors": {
-    "emptyText": "请输入动态内容",
-    "textTooLong": "动态正文不能超过 {{max}} 字",
+    "emptyText": "请输入内容",
+    "textTooLong": "正文超出字数上限（最多 {{max}} 字）",
     "sensitiveContent": "内容包含不合规词汇，请修改后再发布",
     "invalidGameDate": "附带的游戏年月格式无效",
     "invalidEvent": "附带事件摘要不合法或过长",
+    "invalidVisibility": "可见范围设置无效",
     "tooManyRequests": "操作过于频繁，请稍后再试",
     "unauthorized": "请先登录账号",
-    "emailNotVerified": "请先完成邮箱验证后再发布或举报",
+    "emailNotVerified": "请先完成邮箱验证后再操作",
     "forbidden": "你没有权限执行此操作",
-    "notFound": "该动态不存在或已被删除",
+    "notFound": "目标动态或记录不存在",
     "cannotReportOwnPost": "不能举报自己发布的动态",
+    "userNotFound": "未找到该玩家或对方尚未验证邮箱",
+    "cannotAddSelf": "不能添加自己为好友",
+    "ambiguousUser": "存在多名相同昵称的玩家，请改用玩家编号添加",
     "network": "网络连接失败，请稍后重试",
     "unknown": "请求失败，请稍后重试"
   }

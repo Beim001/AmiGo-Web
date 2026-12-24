@@ -2,12 +2,15 @@ import { describe, expect, it } from 'vitest';
 import {
   EVENT_SUMMARY_MAX_LENGTH,
   POST_MAX_LENGTH,
+  REPLY_MAX_LENGTH,
   buildSharedEventDraft,
   clampPostLimit,
   decodePostCursor,
   encodePostCursor,
+  normalizeFriendPair,
   sanitizePostText,
   validatePostInput,
+  validateReplyInput,
 } from './socialPost';
 
 describe('动态正文与事件校验', () => {
@@ -87,8 +90,44 @@ describe('动态正文与事件校验', () => {
         gameMonth: 7,
         eventCategory: null,
         eventSummary: null,
+        visibility: 'public',
       },
     });
+  });
+
+  it('校验动态可见性、回复正文与好友无序对规范化', () => {
+    expect(validatePostInput({ text: '仅好友看', visibility: 'friends' })).toEqual({
+      ok: true,
+      value: {
+        text: '仅好友看',
+        gameYear: null,
+        gameMonth: null,
+        eventCategory: null,
+        eventSummary: null,
+        visibility: 'friends',
+      },
+    });
+    expect(validatePostInput({ text: '非法范围', visibility: 'private' as never })).toEqual({
+      ok: false,
+      code: 'INVALID_VISIBILITY',
+    });
+
+    expect(validateReplyInput({ text: '   ' })).toEqual({ ok: false, code: 'EMPTY_TEXT' });
+    expect(validateReplyInput({ text: 'r'.repeat(REPLY_MAX_LENGTH + 1) })).toEqual({
+      ok: false,
+      code: 'TEXT_TOO_LONG',
+    });
+    expect(validateReplyInput({ text: '加_微_信买金' })).toEqual({
+      ok: false,
+      code: 'SENSITIVE_CONTENT',
+    });
+    expect(validateReplyInput({ text: '恭喜在帝国民政署完婚！' })).toEqual({
+      ok: true,
+      value: { text: '恭喜在帝国民政署完婚！' },
+    });
+
+    expect(normalizeFriendPair('user-b', 'user-a')).toEqual(['user-a', 'user-b']);
+    expect(normalizeFriendPair('user-a', 'user-b')).toEqual(['user-a', 'user-b']);
   });
 
   it('校验附带事件分类与摘要长度、空白及敏感词', () => {

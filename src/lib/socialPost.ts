@@ -3,9 +3,12 @@
 import { findSensitiveWord } from './sensitiveWordList';
 
 export const POST_MAX_LENGTH = 280;
+export const REPLY_MAX_LENGTH = 200;
 export const EVENT_SUMMARY_MAX_LENGTH = 120;
 export const POST_PAGE_DEFAULT = 20;
 export const POST_PAGE_MAX = 50;
+export const REPLY_PAGE_DEFAULT = 20;
+export const REPLY_PAGE_MAX = 50;
 export const GAME_YEAR_MIN = 1800;
 export const GAME_YEAR_MAX = 2500;
 export const GAME_MONTH_MIN = 1;
@@ -14,15 +17,33 @@ export const GAME_MONTH_MAX = 12;
 export const POST_EVENT_CATEGORIES = ['growth', 'career', 'wealth', 'travel', 'health', 'milestone'] as const;
 export type PostEventCategory = (typeof POST_EVENT_CATEGORIES)[number];
 
+export const POST_VISIBILITIES = ['public', 'friends'] as const;
+export type PostVisibility = (typeof POST_VISIBILITIES)[number];
+
+export const POST_REACTIONS = ['like', 'clap', 'wow'] as const;
+export type PostReactionType = (typeof POST_REACTIONS)[number];
+
+export const POST_FEED_SCOPES = ['all', 'mine', 'friends'] as const;
+export type PostFeedScope = (typeof POST_FEED_SCOPES)[number];
+
 export const POST_REPORT_REASONS = ['spam', 'harassment', 'inappropriate', 'other'] as const;
 export type PostReportReason = (typeof POST_REPORT_REASONS)[number];
 
 export const POST_MODERATE_ACTIONS = ['hide', 'unhide', 'delete', 'dismiss'] as const;
 export type PostModerateAction = (typeof POST_MODERATE_ACTIONS)[number];
 
+export const FRIEND_RESPOND_ACTIONS = ['accept', 'reject'] as const;
+export type FriendRespondAction = (typeof FRIEND_RESPOND_ACTIONS)[number];
+
+export type FriendRelation = 'self' | 'friend' | 'outgoing' | 'incoming' | 'none';
+
 const EVENT_CATEGORY_SET = new Set<string>(POST_EVENT_CATEGORIES);
+const VISIBILITY_SET = new Set<string>(POST_VISIBILITIES);
+const REACTION_SET = new Set<string>(POST_REACTIONS);
+const FEED_SCOPE_SET = new Set<string>(POST_FEED_SCOPES);
 const REPORT_REASON_SET = new Set<string>(POST_REPORT_REASONS);
 const MODERATE_ACTION_SET = new Set<string>(POST_MODERATE_ACTIONS);
+const FRIEND_RESPOND_SET = new Set<string>(FRIEND_RESPOND_ACTIONS);
 
 /** 人生日志内部中文分类到动态墙标准分类键的映射 */
 export const LOG_CATEGORY_TO_EVENT_CATEGORY: Record<string, PostEventCategory> = {
@@ -56,6 +77,7 @@ export interface CreatePostInput {
   gameMonth?: number | null;
   eventCategory?: PostEventCategory | null;
   eventSummary?: string | null;
+  visibility?: PostVisibility;
 }
 
 export interface ValidatedPostInput {
@@ -64,6 +86,7 @@ export interface ValidatedPostInput {
   gameMonth: number | null;
   eventCategory: PostEventCategory | null;
   eventSummary: string | null;
+  visibility: PostVisibility;
 }
 
 export type PostValidationErrorCode =
@@ -71,11 +94,18 @@ export type PostValidationErrorCode =
   | 'TEXT_TOO_LONG'
   | 'SENSITIVE_CONTENT'
   | 'INVALID_GAME_DATE'
-  | 'INVALID_EVENT';
+  | 'INVALID_EVENT'
+  | 'INVALID_VISIBILITY';
 
 export type PostValidationResult =
   | { ok: true; value: ValidatedPostInput }
   | { ok: false; code: PostValidationErrorCode };
+
+export type ReplyValidationErrorCode = 'EMPTY_TEXT' | 'TEXT_TOO_LONG' | 'SENSITIVE_CONTENT';
+
+export type ReplyValidationResult =
+  | { ok: true; value: { text: string } }
+  | { ok: false; code: ReplyValidationErrorCode };
 
 export interface PostCursor {
   createdAt: number;
@@ -93,11 +123,27 @@ export interface ShareEventDraft {
 export const isPostEventCategory = (value: unknown): value is PostEventCategory =>
   typeof value === 'string' && EVENT_CATEGORY_SET.has(value);
 
+export const isPostVisibility = (value: unknown): value is PostVisibility =>
+  typeof value === 'string' && VISIBILITY_SET.has(value);
+
+export const isPostReactionType = (value: unknown): value is PostReactionType =>
+  typeof value === 'string' && REACTION_SET.has(value);
+
+export const isPostFeedScope = (value: unknown): value is PostFeedScope =>
+  typeof value === 'string' && FEED_SCOPE_SET.has(value);
+
 export const isPostReportReason = (value: unknown): value is PostReportReason =>
   typeof value === 'string' && REPORT_REASON_SET.has(value);
 
 export const isPostModerateAction = (value: unknown): value is PostModerateAction =>
   typeof value === 'string' && MODERATE_ACTION_SET.has(value);
+
+export const isFriendRespondAction = (value: unknown): value is FriendRespondAction =>
+  typeof value === 'string' && FRIEND_RESPOND_SET.has(value);
+
+/** 按字典序规整两名玩家 ID，用于好友关系表主键定位 */
+export const normalizeFriendPair = (uidA: string, uidB: string): [string, string] =>
+  uidA < uidB ? [uidA, uidB] : [uidB, uidA];
 
 /** 去除不可见零宽字符并规整换行，保留纯文本内容 */
 export const sanitizePostText = (raw: string): string =>
@@ -201,6 +247,14 @@ export const validatePostInput = (raw: unknown): PostValidationResult => {
     eventSummary = cleaned;
   }
 
+  let visibility: PostVisibility = 'public';
+  if (input.visibility !== undefined && input.visibility !== null && input.visibility !== '') {
+    if (!isPostVisibility(input.visibility)) {
+      return { ok: false, code: 'INVALID_VISIBILITY' };
+    }
+    visibility = input.visibility;
+  }
+
   return {
     ok: true,
     value: {
@@ -209,8 +263,31 @@ export const validatePostInput = (raw: unknown): PostValidationResult => {
       gameMonth,
       eventCategory,
       eventSummary,
+      visibility,
     },
   };
+};
+
+/** 校验动态回复正文，供前后端共用 */
+export const validateReplyInput = (raw: unknown): ReplyValidationResult => {
+  if (!raw || typeof raw !== 'object') {
+    return { ok: false, code: 'EMPTY_TEXT' };
+  }
+  const input = raw as Record<string, unknown>;
+  if (typeof input.text !== 'string') {
+    return { ok: false, code: 'EMPTY_TEXT' };
+  }
+  const text = sanitizePostText(input.text);
+  if (text.length === 0) {
+    return { ok: false, code: 'EMPTY_TEXT' };
+  }
+  if (text.length > REPLY_MAX_LENGTH) {
+    return { ok: false, code: 'TEXT_TOO_LONG' };
+  }
+  if (findPostSensitiveWord(text)) {
+    return { ok: false, code: 'SENSITIVE_CONTENT' };
+  }
+  return { ok: true, value: { text } };
 };
 
 const CURSOR_ID_RE = /^[A-Za-z0-9_-]{1,64}$/;
@@ -247,6 +324,17 @@ export const clampPostLimit = (raw: string | undefined): number => {
     return POST_PAGE_DEFAULT;
   }
   return Math.max(1, Math.min(POST_PAGE_MAX, n));
+};
+
+export const clampReplyLimit = (raw: string | undefined): number => {
+  if (!raw) {
+    return REPLY_PAGE_DEFAULT;
+  }
+  const n = Number(raw);
+  if (!Number.isInteger(n)) {
+    return REPLY_PAGE_DEFAULT;
+  }
+  return Math.max(1, Math.min(REPLY_PAGE_MAX, n));
 };
 
 const truncateText = (text: string, max: number): string => {

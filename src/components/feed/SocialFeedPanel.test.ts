@@ -17,10 +17,36 @@ const jsonResponse = (body: unknown, status = 200) =>
     headers: { 'Content-Type': 'application/json' },
   });
 
+const makePost = (overrides: Record<string, unknown> = {}) => ({
+  id: 'p1',
+  authorId: 'u1',
+  authorName: '测试作者',
+  text: '测试动态',
+  gameYear: null,
+  gameMonth: null,
+  eventCategory: null,
+  eventSummary: null,
+  visibility: 'public',
+  createdAt: Date.now() - 10_000,
+  isMine: false,
+  replyCount: 0,
+  reactions: { like: 0, clap: 0, wow: 0 },
+  viewerReactions: [],
+  ...overrides,
+});
+
+const emptyFriends = { ok: true, myUid: 'u1', friends: [], incoming: [], outgoing: [] };
+
 const setTextareaValue = (textarea: HTMLTextAreaElement, value: string) => {
   const setter = Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value')?.set;
   setter?.call(textarea, value);
   textarea.dispatchEvent(new Event('input', { bubbles: true }));
+};
+
+const setInputValue = (input: HTMLInputElement, value: string) => {
+  const setter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')?.set;
+  setter?.call(input, value);
+  input.dispatchEvent(new Event('input', { bubbles: true }));
 };
 
 beforeEach(() => {
@@ -44,32 +70,32 @@ describe('动态墙界面', () => {
   it('以纯文本渲染动态内容，不解析 HTML 标签，并支持分页加载更多', async () => {
     const fetchMock = vi.fn(async (input: RequestInfo | URL) => {
       const url = String(input);
+      if (url === '/api/friends') {
+        return jsonResponse(emptyFriends);
+      }
       if (url.includes('cursor=c1')) {
         return jsonResponse({
           ok: true,
           posts: [
-            {
+            makePost({
               id: 'p2',
               authorId: 'u2',
               authorName: '第二页玩家',
               text: '第二页的动态内容',
-              gameYear: null,
-              gameMonth: null,
-              eventCategory: null,
-              eventSummary: null,
               createdAt: Date.now() - 120_000,
-              isMine: false,
-            },
+            }),
           ],
           nextCursor: null,
           admin: false,
           canPost: true,
+          viewerUid: 'u1',
+          author: null,
         });
       }
       return jsonResponse({
         ok: true,
         posts: [
-          {
+          makePost({
             id: 'p1',
             authorId: 'u1',
             authorName: '测试作者',
@@ -78,13 +104,14 @@ describe('动态墙界面', () => {
             gameMonth: 5,
             eventCategory: 'milestone',
             eventSummary: '拍得传家宝',
-            createdAt: Date.now() - 10_000,
             isMine: true,
-          },
+          }),
         ],
         nextCursor: 'c1',
         admin: false,
         canPost: true,
+        viewerUid: 'u1',
+        author: null,
       });
     });
     vi.stubGlobal('fetch', fetchMock);
@@ -125,9 +152,12 @@ describe('动态墙界面', () => {
 
     vi.stubGlobal(
       'fetch',
-      vi.fn(async () =>
-        jsonResponse({ ok: true, posts: [], nextCursor: null, admin: false, canPost: true }),
-      ),
+      vi.fn(async (input: RequestInfo | URL) => {
+        if (String(input) === '/api/friends') {
+          return jsonResponse(emptyFriends);
+        }
+        return jsonResponse({ ok: true, posts: [], nextCursor: null, admin: false, canPost: true, viewerUid: 'u1', author: null });
+      }),
     );
 
     const retryBtn = Array.from(container!.querySelectorAll('button')).find((b) =>
@@ -163,9 +193,12 @@ describe('动态墙界面', () => {
 
     vi.stubGlobal(
       'fetch',
-      vi.fn(async () =>
-        jsonResponse({ ok: true, posts: [], nextCursor: null, admin: false, canPost: true }),
-      ),
+      vi.fn(async (input: RequestInfo | URL) => {
+        if (String(input) === '/api/friends') {
+          return jsonResponse(emptyFriends);
+        }
+        return jsonResponse({ ok: true, posts: [], nextCursor: null, admin: false, canPost: true, viewerUid: 'u1', author: null });
+      }),
     );
 
     await act(async () => {
@@ -212,30 +245,22 @@ describe('动态墙界面', () => {
     expect(container!.textContent).toContain('暂时无法连接动态服务器');
 
     let posts = [
-      {
+      makePost({
         id: 'mine-1',
         authorId: 'u-me',
         authorName: '管理员甲',
         text: '我的第一条动态',
-        gameYear: null,
-        gameMonth: null,
-        eventCategory: null,
-        eventSummary: null,
         createdAt: Date.now() - 5000,
         isMine: true,
-      },
-      {
+      }),
+      makePost({
         id: 'other-1',
         authorId: 'u-other',
         authorName: '路人乙',
         text: '路人的动态',
-        gameYear: null,
-        gameMonth: null,
-        eventCategory: null,
-        eventSummary: null,
         createdAt: Date.now() - 10_000,
         isMine: false,
-      },
+      }),
     ];
     let moderatedAction: string | null = null;
 
@@ -244,8 +269,11 @@ describe('动态墙界面', () => {
       vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
         const url = String(input);
         const method = init?.method ?? 'GET';
+        if (url === '/api/friends') {
+          return jsonResponse(emptyFriends);
+        }
         if (url === '/api/posts' && method === 'GET') {
-          return jsonResponse({ ok: true, posts, nextCursor: null, admin: true, canPost: true });
+          return jsonResponse({ ok: true, posts, nextCursor: null, admin: true, canPost: true, viewerUid: 'u-me', author: null });
         }
         if (url === '/api/admin/posts/reports' && method === 'GET') {
           return jsonResponse({
@@ -260,6 +288,7 @@ describe('动态墙界面', () => {
                 gameMonth: null,
                 eventCategory: null,
                 eventSummary: null,
+                visibility: 'public',
                 hidden: false,
                 createdAt: Date.now() - 10_000,
                 reports: 1,
@@ -270,18 +299,14 @@ describe('动态墙界面', () => {
         }
         if (url === '/api/posts' && method === 'POST') {
           const body = JSON.parse(String(init?.body ?? '{}')) as { text: string };
-          const created = {
+          const created = makePost({
             id: 'new-1',
             authorId: 'u-me',
             authorName: '管理员甲',
             text: body.text,
-            gameYear: null,
-            gameMonth: null,
-            eventCategory: null,
-            eventSummary: null,
             createdAt: Date.now(),
             isMine: true,
-          };
+          });
           posts = [created, ...posts];
           return jsonResponse({ ok: true, post: created }, 201);
         }
@@ -374,5 +399,56 @@ describe('动态墙界面', () => {
       refreshBtn!.click();
     });
     expect(container!.textContent).toContain('待处理举报 1 次');
+
+    // 表态回应切换
+    const likeBtn = Array.from(container!.querySelectorAll('button')).find((b) =>
+      b.textContent?.includes('赞'),
+    );
+    expect(likeBtn).toBeDefined();
+    await act(async () => {
+      likeBtn!.click();
+    });
+    expect(likeBtn!.textContent).toContain('1');
+
+    // 展开回复区并发表回复
+    const replyToggleBtn = Array.from(container!.querySelectorAll('button')).find((b) =>
+      b.textContent?.includes('回复'),
+    );
+    await act(async () => {
+      replyToggleBtn!.click();
+    });
+    const replyInput = container!.querySelector('input[placeholder*="回复"]') as HTMLInputElement;
+    expect(replyInput).not.toBeNull();
+    await act(async () => {
+      setInputValue(replyInput, '测试模式发表一条回复');
+    });
+    const replyForm = replyInput.closest('form')!;
+    await act(async () => {
+      replyForm.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+    });
+    expect(container!.textContent).toContain('测试模式发表一条回复');
+
+    // 打开好友面板并同意待处理好友申请
+    const friendsToggleBtn = container!.querySelector('button[aria-controls="feed-friends-panel"]') as HTMLButtonElement;
+    expect(friendsToggleBtn).not.toBeNull();
+    await act(async () => {
+      friendsToggleBtn.click();
+    });
+    expect(container!.textContent).toContain('蒸汽工程师');
+    const acceptBtn = Array.from(container!.querySelectorAll('button')).find((b) => b.textContent === '同意');
+    await act(async () => {
+      acceptBtn!.click();
+    });
+    expect(container!.textContent).toContain('我的好友（2）');
+
+    // 点击作者进入作者动态视图
+    const authorBtn = Array.from(container!.querySelectorAll('button')).find(
+      (b) => b.textContent === '维多利亚旅人',
+    );
+    await act(async () => {
+      authorBtn!.click();
+    });
+    expect(container!.textContent).toContain('正在查看 维多利亚旅人 的动态');
+    expect(container!.textContent).toContain('已是好友');
   });
 });
