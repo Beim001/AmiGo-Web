@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import i18n, { DEFAULT_LANGUAGE, changeLanguage } from '../i18n';
-import { addLifeLog, clearLifeLog, readLifeLog, resolveLifeLogText } from './lifeLog';
+import { LIFE_LOG_KEY, addLifeLog, clearLifeLog, readLifeLog, resolveLifeLogText, type LifeLogEntry } from './lifeLog';
 import { SIM_EVENTS } from './simEvents';
 
 const tLog = () => i18n.getFixedT(i18n.resolvedLanguage ?? DEFAULT_LANGUAGE, 'log');
@@ -90,12 +90,115 @@ describe('人生日志多语言解析', () => {
     });
   });
 
-  it('缺少结构化键的旧存档日志安全回退显示原始文案', async () => {
+  it('缺少结构化键的未知旧存档日志安全回退显示原始文案', async () => {
     await changeLanguage('en');
     expect(resolveLifeLogText({ title: '旧日志标题', desc: '旧日志正文' }, tLog())).toEqual({
       title: '旧日志标题',
       desc: '旧日志正文',
     });
+  });
+
+  it('旧存档中无 i18n 字段的标准中文人生日志自动迁移并随语言切换实时回译', async () => {
+    const legacyEntries: LifeLogEntry[] = [
+      {
+        id: 'old_1',
+        year: 1870,
+        month: 1,
+        age: 8,
+        category: '成长',
+        title: '出生登记',
+        desc: '出生于中产之家（Kremov家族），性别男，特质：勤勉、精明。',
+      },
+      {
+        id: 'old_2',
+        year: 1872,
+        month: 5,
+        age: 10,
+        category: '财富',
+        title: '在阿米诺斯储蓄银行开户',
+        desc: '卡号 AMN-SAV-1029。',
+      },
+      {
+        id: 'old_3',
+        year: 1876,
+        month: 3,
+        age: 14,
+        category: '财富',
+        title: '拍得传家宝：波斯青金石花瓶',
+        desc: '在北城拍卖会以 220,000 ₽ 落槌拍得。',
+      },
+      {
+        id: 'old_4',
+        year: 1878,
+        month: 6,
+        age: 16,
+        category: '大事',
+        title: '起诉欠薪胜诉',
+        desc: '胜诉，拖欠工钱的东家赔偿 4,000 ₽（花费 6,000 ₽，请了律政士）。',
+      },
+      {
+        id: 'old_5',
+        year: 1879,
+        month: 2,
+        age: 17,
+        category: '大事',
+        title: '街头捡到一只鼓鼓的钱包！',
+        desc: '交给巡捕房：失主登门道谢，送上 100 ₽ 酬谢。',
+      },
+    ];
+    localStorage.setItem(LIFE_LOG_KEY, JSON.stringify(legacyEntries));
+
+    const migrated = readLifeLog();
+    expect(migrated.every((e) => Boolean(e.i18n))).toBe(true);
+
+    await changeLanguage('en');
+    for (const entry of migrated) {
+      const view = resolveLifeLogText(entry, tLog());
+      expect(view.title, `en title ${entry.id}`).not.toMatch(/[\u4e00-\u9fff]/);
+      expect(view.desc, `en desc ${entry.id}`).not.toMatch(/[\u4e00-\u9fff]/);
+    }
+
+    await changeLanguage('zh-TW');
+    expect(resolveLifeLogText(migrated[2], tLog()).title).toBe('拍得傳家寶：波斯青金石花瓶');
+    expect(resolveLifeLogText(migrated[3], tLog()).title).toBe('起訴欠薪勝訴');
+    expect(resolveLifeLogText(migrated[3], tLog()).desc).toContain('請了律政士');
+  });
+
+  it('法院结构化人生日志与古玩、委托拍卖日志在各语言下实时解析', async () => {
+    addLifeLog('大事', '上诉：冲撞贵族胜诉', '上诉胜诉，当庭释放，不留前科，受冲撞的贵族赔偿 5,000 ₽（花费 1,000 ₽）。', { year: 1880, month: 5, age: 18 }, {
+      key: 'courtWon',
+      params: {
+        title: '上诉：冲撞贵族',
+        text: '上诉胜诉，当庭释放，不留前科，受冲撞的贵族赔偿 5,000 ₽',
+        cost: '1,000 ₽',
+        courtCaseKind: 'appeal',
+        courtRawTitle: '上诉：冲撞贵族',
+        courtDefendant: '受冲撞的贵族',
+        courtCrime: '冲撞贵族',
+        courtClaim: 5000,
+        verdictKey: 'appealWonComp',
+        symbol: '₽',
+      },
+    });
+    addLifeLog('财富', '拍得古玩：镀银三叉烛台', '在北城拍卖会以 18,000 ₽ 落槌拍得，已计入家族资产。', { year: 1880, month: 6, age: 18 }, {
+      key: 'auctionCurioWon',
+      params: { curioId: 'curio_candlestick', name: '镀银三叉烛台', paid: '18,000', symbol: '₽' },
+    });
+    addLifeLog('财富', '委托拍卖传家宝：波斯青金石花瓶', '在北城拍卖会以 180,000 ₽ 成交，扣除佣金 18,000 ₽ 后实得 162,000 ₽，声望 -2。', { year: 1880, month: 6, age: 18 }, {
+      key: 'heirloomConsigned',
+      params: { heirloomId: 'persian_vase', name: '波斯青金石花瓶', hammer: '180,000', commission: '18,000', net: '162,000', rep: 2, symbol: '₽' },
+    });
+
+    const entries = readLifeLog();
+    await changeLanguage('en');
+    for (const entry of entries) {
+      const view = resolveLifeLogText(entry, tLog());
+      expect(view.title).not.toMatch(/[\u4e00-\u9fff]/);
+      expect(view.desc).not.toMatch(/[\u4e00-\u9fff]/);
+    }
+    expect(resolveLifeLogText(entries[0], tLog()).desc).toContain('5,000 ₽');
+    expect(resolveLifeLogText(entries[1], tLog()).title).toContain('Silver-Plated Candelabra');
+    expect(resolveLifeLogText(entries[2], tLog()).desc).toContain('162,000 ₽');
   });
 
   it('全部推演事件在英文与繁体语言包中都有对应日志翻译', async () => {

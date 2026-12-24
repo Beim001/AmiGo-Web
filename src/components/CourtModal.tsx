@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { ChevronLeft, Scale } from 'lucide-react';
 import { CurrencyIcon } from './CurrencyIcon';
 import { CURRENCY } from '../data/seasons';
@@ -11,6 +11,7 @@ import {
   CourtCase,
   CaseVerdict,
   activeCases,
+  buildVerdict,
   caseCost,
   courtCaseText,
   loadCases,
@@ -18,6 +19,7 @@ import {
   pushHistory,
   saveCases,
   tryCase,
+  verdictDisplay,
   winChance,
 } from '../lib/court';
 import { loadPrison, savePrison } from '../lib/prison';
@@ -43,56 +45,82 @@ export const CourtModal: React.FC<CourtModalProps> = ({ onClose, coins, setCoins
   const [history, setHistory] = useState<CaseVerdict[]>(loadHistory);
   const [lawyer, setLawyer] = useState<Record<string, boolean>>({});
   const [toast, setToast] = useState<string | null>(null);
+  const toastTimerRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (toastTimerRef.current !== null) {
+        window.clearTimeout(toastTimerRef.current);
+      }
+    };
+  }, []);
+
   const showToast = (msg: string) => {
+    if (toastTimerRef.current !== null) {
+      window.clearTimeout(toastTimerRef.current);
+    }
     setToast(msg);
-    setTimeout(() => setToast((prev) => (prev === msg ? null : prev)), 2600);
+    toastTimerRef.current = window.setTimeout(() => {
+      setToast(null);
+      toastTimerRef.current = null;
+    }, 2600);
   };
   const money = (n: number) => `${n.toLocaleString()} ${CURRENCY.symbol}`;
 
   const hearCase = (c: CourtCase) => {
-    if (!isRegistered) return showToast(t('toast.notRegistered'));
+    if (!isRegistered) {
+      showToast(t('toast.notRegistered'));
+      return;
+    }
     const withLawyer = !!lawyer[c.id];
     const cost = caseCost(withLawyer);
-    if (coins < cost) return showToast(t('toast.noMoney', { cost: money(cost) }));
+    if (coins < cost) {
+      showToast(t('toast.noMoney', { cost: money(cost) }));
+      return;
+    }
     const won = tryCase(c, reputation, withLawyer);
-    const ct = courtCaseText(c);
-    let text: string;
     if (c.kind === 'appeal') {
       const prison = loadPrison();
       if (won) {
-        // 上诉胜诉：当即出狱，不留前科
         savePrison(null);
-        text =
-          c.claim > 0
-            ? t('verdict.appealWonComp', { defendant: ct.defendant, amount: money(c.claim) })
-            : t('verdict.appealWon');
-      } else {
-        if (prison) {
-          savePrison({ ...prison, sentence: prison.sentence + APPEAL_LOSS_EXTRA_MONTHS, monthsLeft: prison.monthsLeft + APPEAL_LOSS_EXTRA_MONTHS });
-        }
-        text = t('verdict.appealLost', { months: APPEAL_LOSS_EXTRA_MONTHS });
+      } else if (prison) {
+        savePrison({
+          ...prison,
+          sentence: prison.sentence + APPEAL_LOSS_EXTRA_MONTHS,
+          monthsLeft: prison.monthsLeft + APPEAL_LOSS_EXTRA_MONTHS,
+        });
       }
-    } else {
-      text = won ? t('verdict.suitWon', { defendant: ct.defendant, amount: money(c.claim) }) : t('verdict.suitLost');
     }
+    const verdict = buildVerdict(c, won, gameYear, gameMonth, CURRENCY.symbol);
     setCoins((prev) => prev - cost + (won ? c.claim : 0));
     const remaining = loadCases().filter((x) => x.id !== c.id);
     saveCases(remaining);
     setCases(activeCases(remaining, prisonCrime(), gameYear, gameMonth));
-    const verdict: CaseVerdict = { id: c.id, title: ct.title, won, text, year: gameYear, month: gameMonth };
     pushHistory(verdict);
     setHistory(loadHistory());
     addLifeLog(
       '大事',
       `${c.title}${won ? '胜诉' : '败诉'}`,
-      `${text}（花费 ${money(cost)}${withLawyer ? '，请了律政士' : ''}）。`,
+      `${verdict.text}（花费 ${money(cost)}${withLawyer ? '，请了律政士' : ''}）。`,
       undefined,
       {
         key: won ? (withLawyer ? 'courtWonLawyer' : 'courtWon') : withLawyer ? 'courtLostLawyer' : 'courtLost',
-        params: { title: ct.title, text, cost: money(cost) },
+        params: {
+          title: verdict.title,
+          text: verdict.text,
+          cost: money(cost),
+          courtCaseKind: c.kind,
+          courtRawTitle: c.title,
+          courtDefendant: c.defendant,
+          ...(c.crime ? { courtCrime: c.crime } : {}),
+          courtClaim: c.claim,
+          verdictKey: verdict.verdictKey ?? (won ? 'suitWon' : 'suitLost'),
+          ...(verdict.extraMonths !== undefined ? { extraMonths: verdict.extraMonths } : {}),
+          symbol: CURRENCY.symbol,
+        },
       },
     );
-    showToast(`⚖️ ${text}`);
+    showToast(`⚖️ ${verdict.text}`);
   };
 
   return (
@@ -170,15 +198,18 @@ export const CourtModal: React.FC<CourtModalProps> = ({ onClose, coins, setCoins
         {history.length > 0 && (
           <div className="bg-[#21232e] border-2 border-black rounded-xl p-3 shadow-[0_2px_0_#000] space-y-1">
             <div className="text-white font-black text-xs">{t('history')}</div>
-            {history.map((v) => (
-              <div key={`${v.id}_${v.year}_${v.month}`} className="text-[10px] font-bold">
-                <span className={v.won ? 'text-emerald-300' : 'text-rose-300'}>{v.won ? t('won') : t('lost')}</span>
-                <span className="text-gray-400">
-                  {' '}
-                  · {v.year}.{v.month} · {v.title}：{v.text}
-                </span>
-              </div>
-            ))}
+            {history.map((v) => {
+              const display = verdictDisplay(v);
+              return (
+                <div key={`${v.id}_${v.year}_${v.month}`} className="text-[10px] font-bold">
+                  <span className={v.won ? 'text-emerald-300' : 'text-rose-300'}>{v.won ? t('won') : t('lost')}</span>
+                  <span className="text-gray-400">
+                    {' '}
+                    · {v.year}.{v.month} · {display.title}：{display.text}
+                  </span>
+                </div>
+              );
+            })}
           </div>
         )}
       </div>

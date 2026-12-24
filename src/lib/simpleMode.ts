@@ -88,7 +88,17 @@ export const buyRecommended = (stocks: StockItem[], holdings: StockHolding[], bu
     } else {
       next.push({ stockId: s.id, shares, avgCost: s.price });
     }
-    logs.push({ id: `simple_buy_${tradingDay}_${i}_${s.id}`, type: 'buy', stockName: s.name, shares, price: s.price, total: cost, time: `交易日 #${tradingDay}` });
+    logs.push({
+      id: `simple_buy_${tradingDay}_${i}_${s.id}`,
+      type: 'buy',
+      stockId: s.id,
+      stockName: s.name,
+      shares,
+      price: s.price,
+      total: cost,
+      time: `交易日 #${tradingDay}`,
+      tradingDay,
+    });
     summary.push(i18n.t('stock:summaryItem', { name: stockText(s).name, shares }));
   });
   return { holdings: next, logs, cashDelta: -spent, summary };
@@ -106,7 +116,17 @@ export const sellAll = (stocks: StockItem[], holdings: StockHolding[], tradingDa
     const total = Math.round(h.shares * s.price);
     income += total;
     profit += total - Math.round(h.shares * h.avgCost);
-    logs.push({ id: `simple_sell_${tradingDay}_${i}_${s.id}`, type: 'sell', stockName: s.name, shares: h.shares, price: s.price, total, time: `交易日 #${tradingDay}` });
+    logs.push({
+      id: `simple_sell_${tradingDay}_${i}_${s.id}`,
+      type: 'sell',
+      stockId: s.id,
+      stockName: s.name,
+      shares: h.shares,
+      price: s.price,
+      total,
+      time: `交易日 #${tradingDay}`,
+      tradingDay,
+    });
     summary.push(i18n.t('stock:summaryItem', { name: stockText(s).name, shares: h.shares }));
   });
   return { holdings: [], logs, cashDelta: income, summary, profit };

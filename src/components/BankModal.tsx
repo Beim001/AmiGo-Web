@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { ChevronLeft, Landmark, Wallet, Building, TrendingUp, ChevronRight, AlertTriangle } from 'lucide-react';
 import { addLifeLog } from '../lib/lifeLog';
 import { BANK_LIST, BankAccounts, loadAccounts, saveAccounts as persistBankAccounts, currentRateEvent, loanRateFor, formatRate, bankText, rateEventText, bankTxText } from '../lib/bank';
@@ -36,6 +36,15 @@ export const BankModal = ({
   const [activeTab, setActiveTab] = useState<'deposit' | 'investment' | 'loan' | 'history'>('deposit');
   const [amountInput, setAmountInput] = useState('');
   const [toastMsg, setToastMsg] = useState<string | null>(null);
+  const toastTimerRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (toastTimerRef.current !== null) {
+        window.clearTimeout(toastTimerRef.current);
+      }
+    };
+  }, []);
 
   // 多银行账户数据（读取时会把已归档理财基金的申购本金退回存款）
   const [accounts, setAccounts] = useState<BankAccounts>(() => loadAccounts(bankDeposit, bankLoan));
@@ -48,7 +57,7 @@ export const BankModal = ({
     setBankLoan(totals.loan);
   };
 
-  // 打开时保存一次：落盘退款结果并刷新汇总
+  // 打开时保存一次：保存退款结果并刷新汇总
   React.useEffect(() => {
     saveAccounts(accounts);
   }, []);
@@ -57,8 +66,14 @@ export const BankModal = ({
   const localizedRateEvent = rateEvent ? rateEventText(rateEvent) : null;
 
   const showToast = (msg: string) => {
+    if (toastTimerRef.current !== null) {
+      window.clearTimeout(toastTimerRef.current);
+    }
     setToastMsg(msg);
-    setTimeout(() => setToastMsg(null), 2500);
+    toastTimerRef.current = window.setTimeout(() => {
+      setToastMsg(null);
+      toastTimerRef.current = null;
+    }, 2500);
   };
 
   // 开立新银行账户
@@ -82,7 +97,16 @@ export const BankModal = ({
         deposit: 0,
         loan: 0,
         transactions: [
-          { id: Date.now().toString(), type: 'deposit' as const, title: `在 [${bank.shortName}] 开立银行账户`, amount: 0, time: '刚才' }
+          {
+            id: Date.now().toString(),
+            type: 'deposit' as const,
+            title: `在 [${bank.shortName}] 开立银行账户`,
+            amount: 0,
+            time: '刚才',
+            txKey: 'opened' as const,
+            txParams: { bankId: bank.id },
+            timeKey: 'justNow' as const,
+          },
         ],
       },
     };
@@ -101,29 +125,11 @@ export const BankModal = ({
   const currentBankText = currentBank ? bankText(currentBank) : null;
   const currentAccount = selectedBankId ? accounts[selectedBankId] : null;
 
-  // 增加流水
-  const addTransactionForCurrent = (type: 'deposit' | 'withdraw' | 'loan' | 'repay' | 'interest' | 'investment', title: string, amount: number) => {
-    if (!selectedBankId || !currentAccount) return;
-    const newTx = {
-      id: Date.now().toString(),
-      type,
-      title,
-      amount,
-      time: '刚才',
-    };
-    const updated = {
-      ...accounts,
-      [selectedBankId]: {
-        ...currentAccount,
-        transactions: [newTx, ...(currentAccount.transactions || [])],
-      },
-    };
-    saveAccounts(updated);
-  };
-
   // 存款处理
   const handleDeposit = () => {
-    if (!selectedBankId || !currentAccount) return;
+    if (!selectedBankId || !currentAccount) {
+      return;
+    }
     const val = parseInt(amountInput, 10);
     if (isNaN(val) || val <= 0) {
       showToast(t('toast.depositInvalid'));
@@ -141,7 +147,16 @@ export const BankModal = ({
         ...currentAccount,
         deposit: currentAccount.deposit + val,
         transactions: [
-          { id: Date.now().toString(), type: 'deposit' as const, title: `存入 [${currentBank?.shortName}]`, amount: val, time: '刚才' },
+          {
+            id: Date.now().toString(),
+            type: 'deposit' as const,
+            title: `存入 [${currentBank?.shortName}]`,
+            amount: val,
+            time: '刚才',
+            txKey: 'deposit' as const,
+            txParams: { bankId: selectedBankId },
+            timeKey: 'justNow' as const,
+          },
           ...(currentAccount.transactions || [])
         ],
       },
@@ -153,7 +168,9 @@ export const BankModal = ({
 
   // 取款处理
   const handleWithdraw = () => {
-    if (!selectedBankId || !currentAccount) return;
+    if (!selectedBankId || !currentAccount) {
+      return;
+    }
     const val = parseInt(amountInput, 10);
     if (isNaN(val) || val <= 0) {
       showToast(t('toast.withdrawInvalid'));
@@ -170,7 +187,16 @@ export const BankModal = ({
         ...currentAccount,
         deposit: currentAccount.deposit - val,
         transactions: [
-          { id: Date.now().toString(), type: 'withdraw' as const, title: `从 [${currentBank?.shortName}] 支取现金`, amount: -val, time: '刚才' },
+          {
+            id: Date.now().toString(),
+            type: 'withdraw' as const,
+            title: `从 [${currentBank?.shortName}] 支取现金`,
+            amount: -val,
+            time: '刚才',
+            txKey: 'withdraw' as const,
+            txParams: { bankId: selectedBankId },
+            timeKey: 'justNow' as const,
+          },
           ...(currentAccount.transactions || [])
         ],
       },
@@ -183,7 +209,9 @@ export const BankModal = ({
 
   // 申请贷款
   const handleApplyLoan = (loanAmount: number) => {
-    if (!selectedBankId || !currentAccount || !currentBank) return;
+    if (!selectedBankId || !currentAccount || !currentBank) {
+      return;
+    }
     if (currentAccount.loan + loanAmount > currentBank.maxLoan) {
       showToast(t('toast.overLimit', { limit: currentBank.maxLoan.toLocaleString(), symbol: CURRENCY.symbol }));
       return;
@@ -195,7 +223,16 @@ export const BankModal = ({
         ...currentAccount,
         loan: currentAccount.loan + loanAmount,
         transactions: [
-          { id: Date.now().toString(), type: 'loan' as const, title: `申请 [${currentBank.shortName}] 信贷放款`, amount: loanAmount, time: '刚才' },
+          {
+            id: Date.now().toString(),
+            type: 'loan' as const,
+            title: `申请 [${currentBank.shortName}] 信贷放款`,
+            amount: loanAmount,
+            time: '刚才',
+            txKey: 'loan' as const,
+            txParams: { bankId: currentBank.id },
+            timeKey: 'justNow' as const,
+          },
           ...(currentAccount.transactions || [])
         ],
       },
@@ -213,7 +250,9 @@ export const BankModal = ({
 
   // 归还贷款
   const handleRepayLoan = () => {
-    if (!selectedBankId || !currentAccount || !currentBank) return;
+    if (!selectedBankId || !currentAccount || !currentBank) {
+      return;
+    }
     const val = parseInt(amountInput, 10);
     if (isNaN(val) || val <= 0) {
       showToast(t('toast.repayInvalid'));
@@ -236,7 +275,16 @@ export const BankModal = ({
         ...currentAccount,
         loan: currentAccount.loan - repayVal,
         transactions: [
-          { id: Date.now().toString(), type: 'repay' as const, title: `归还 [${currentBank.shortName}] 信贷欠款`, amount: -repayVal, time: '刚才' },
+          {
+            id: Date.now().toString(),
+            type: 'repay' as const,
+            title: `归还 [${currentBank.shortName}] 信贷欠款`,
+            amount: -repayVal,
+            time: '刚才',
+            txKey: 'repay' as const,
+            txParams: { bankId: currentBank.id },
+            timeKey: 'justNow' as const,
+          },
           ...(currentAccount.transactions || [])
         ],
       },

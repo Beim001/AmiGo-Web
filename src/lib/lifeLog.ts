@@ -8,7 +8,7 @@ import i18n from '../i18n';
 import { diseaseLabel } from './disease';
 import { BANK_LIST, RATE_EVENTS, bankText, rateEventText } from './bank';
 import { CHILD_JOBS, ClassId, childJobText, classLabel, promotionReason } from './lineage';
-import { heirloomText } from './heirlooms';
+import { curioText, heirloomText } from './heirlooms';
 import { traitText } from './traits';
 import { crimeLabel } from './prison';
 import { RELIEFS, reliefText } from './welfare';
@@ -17,6 +17,10 @@ import { LEISURES, leisureText } from './leisure';
 import { stockNameByIdOrRaw } from './stockMarket';
 import { relationLabel } from './kinship';
 import { guardianNameLabel, kinOccupationLabel } from './familyDisplay';
+import { verdictDisplay } from './court';
+import { enrichCourtLifeLogParams, inferLegacyLifeLogI18n, migrateLifeLogEntries } from './lifeLogMigration';
+
+export { inferLegacyLifeLogI18n, migrateLifeLogEntries } from './lifeLogMigration';
 
 const JOB_DEPT_KEY: Record<string, string> = {
   j1: 'foreign_affairs', j2: 'police', j3: 'customs', j4: 'stock_exchange', j5: 'far_east_railway',
@@ -65,8 +69,20 @@ export interface LifeLogEntry {
 export const readLifeLog = (): LifeLogEntry[] => {
   try {
     const saved = JSON.parse(localStorage.getItem(LIFE_LOG_KEY) || '[]');
-    return Array.isArray(saved) ? saved : [];
-  } catch {
+    if (!Array.isArray(saved)) {
+      return [];
+    }
+    const migrated = migrateLifeLogEntries(saved as LifeLogEntry[]);
+    if (migrated.changed) {
+      try {
+        localStorage.setItem(LIFE_LOG_KEY, JSON.stringify(migrated.entries));
+      } catch (err) {
+        console.warn('[日志] 写回迁移后的旧存档日志失败', err);
+      }
+    }
+    return migrated.entries;
+  } catch (err) {
+    console.warn('[日志] 读取人生日志失败', err);
     return [];
   }
 };
@@ -75,7 +91,8 @@ const readNumber = (key: string, fallback: number) => {
   try {
     const v = Number(localStorage.getItem(key));
     return Number.isFinite(v) && v > 0 ? v : fallback;
-  } catch {
+  } catch (err) {
+    console.warn(`[日志] 读取数值存档 ${key} 失败`, err);
     return fallback;
   }
 };
@@ -107,18 +124,18 @@ export const addLifeLog = (
     };
     localStorage.setItem(LIFE_LOG_KEY, JSON.stringify([...readLifeLog(), entry]));
     window.dispatchEvent(new Event(LIFE_LOG_EVENT));
-  } catch {
-    // 忽略受限环境下的存储异常
+  } catch (err) {
+    console.warn('[日志] 写入人生日志失败', err);
   }
 };
 
-/** 将单条日志解析为当前语言的标题与正文；无结构化键的旧存档直接回退原文 */
+/** 将单条日志解析为当前语言的标题与正文；缺失结构化键的旧存档尝试自动推断，无法识别时回退原文 */
 export const resolveLifeLogText = (
   entry: Pick<LifeLogEntry, 'title' | 'desc' | 'i18n'>,
   t: TFunction<'log'>,
 ): { title: string; desc: string } => {
   const translate = t as unknown as (key: string, opts?: Record<string, unknown>) => string;
-  const meta = entry.i18n;
+  const meta = entry.i18n ?? inferLegacyLifeLogI18n(entry);
   if (!meta) {
     return { title: entry.title, desc: entry.desc };
   }
@@ -187,6 +204,10 @@ export const resolveLifeLogText = (
       if (!params.desc || meta.key === 'heirloomGained') {
         params.desc = ht.desc;
       }
+    }
+    if (typeof params.curioId === 'string' && params.curioId) {
+      const ct = curioText(params.curioId);
+      params.name = ct.name;
     }
     if (typeof params.traitId === 'string' && params.traitId) {
       params.trait = traitText(params.traitId).name;
@@ -292,6 +313,12 @@ export const resolveLifeLogText = (
     if (typeof params.guardian === 'string' && params.guardian) {
       params.guardian = guardianNameLabel(params.guardian);
     }
+    const courtEnriched = enrichCourtLifeLogParams(meta.key, params);
+    if (courtEnriched.verdict) {
+      const display = verdictDisplay(courtEnriched.verdict);
+      params.title = display.title;
+      params.text = display.text;
+    }
     const title = translate(`entries.${meta.key}.title`, { ...params, defaultValue: '' });
     const desc = translate(`entries.${meta.key}.desc`, { ...params, defaultValue: '' });
     if (title || desc) {
@@ -306,5 +333,7 @@ export const clearLifeLog = () => {
   try {
     localStorage.removeItem(LIFE_LOG_KEY);
     window.dispatchEvent(new Event(LIFE_LOG_EVENT));
-  } catch {}
+  } catch (err) {
+    console.warn('[日志] 清空人生日志失败', err);
+  }
 };
