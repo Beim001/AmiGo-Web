@@ -1,12 +1,12 @@
 import React, { useState } from 'react';
-import { childLifespan, ageAt, generateSpouseCandidates, marry, MARRIAGE_FEE, MARRIAGE_MIN_AGE, SPOUSE_MEMBER_ID, canInteract, applyInteraction, GIFT_COST, addHeirloom, buildFamilyMembers, listHeirs, Gender, FamilyMemberView } from '../lib/family';
-import { affinityBonus, rollMaintenance, fertileMaxAge, MAINTENANCE_COST, FERTILITY_TRAITS, SIMPLE_MAINTENANCE_CHANCE, SIMPLE_MAINTENANCE_RESERVE, traitNames, traitById, traitText } from '../lib/traits';
+import { generateSpouseCandidates, marry, MARRIAGE_FEE, MARRIAGE_MIN_AGE, SPOUSE_MEMBER_ID, canInteract, applyInteraction, GIFT_COST, addHeirloom, buildFamilyMembers, listHeirs, Gender, FamilyMemberView } from '../lib/family';
+import { affinityBonus, rollMaintenance, fertileMaxAge, MAINTENANCE_COST, FERTILITY_TRAITS, traitNames, traitById, traitText } from '../lib/traits';
 import { REP } from '../lib/reputation';
 import { unlockAchievement, recordGiftsGiven } from '../lib/achievements';
 import { currentSeason, CURRENCY } from '../data/seasons';
 import { VACCINE_SUCCESS, diseaseLabel, vaccinesAvailable } from '../lib/disease';
 import { SimpleCard } from '../components/SimpleModeView';
-import { autoOptionIndex, recommendJobs, recommendHome, shouldSuggestHome, buyRecommended, sellAll } from '../lib/simpleMode';
+import { autoOptionIndex, recommendJobs, recommendHome, shouldSuggestHome, buyRecommended, sellAll, runSimpleAutoMaintenance } from '../lib/simpleMode';
 import { giftById, giftAffinityGain, removeGift, giftText } from '../lib/gifts';
 import { classById, readChildJob, CHILD_JOB_KEY, CHILD_LABOR_MAX_AGE, CHILD_JOBS, childJobText } from '../lib/lineage';
 import { heirloomById } from '../lib/heirlooms';
@@ -213,52 +213,39 @@ export const useSimpleMode = ({
       recordGiftsGiven(given);
     }
 
-    // 自动保养：自己、配偶、16 岁以上的子女与孙辈，每人每月一次，概率低于手动保养；至少保留一笔现金
-    const monthKey = gameYear * 12 + gameMonth;
-    const maintained: Record<string, number> = {};
-    let maintainCount = 0;
-    const canMaintain = (key: string, traits: string[]) =>
-      (maintenanceLog[key] ?? 0) !== monthKey && FERTILITY_TRAITS.some((id) => !traits.includes(id)) && cash >= MAINTENANCE_COST + SIMPLE_MAINTENANCE_RESERVE;
-    const doMaintain = (key: string, traits: string[], who: string): string[] => {
-      cash -= MAINTENANCE_COST;
-      maintained[key] = monthKey;
-      maintainCount++;
-      const r = rollMaintenance(traits, Math.random, SIMPLE_MAINTENANCE_CHANCE);
-      if (r.gained) {
-        const zhName = traitById(r.gained)?.name ?? r.gained;
-        const localizedTrait = traitText(r.gained).name;
-        out.push(i18n.t('simple:auto.maintenanceGained', { who, trait: localizedTrait }));
-        addLifeLog('健康', `${who}保养获得「${zhName}」`, '简洁模式自动保养。', undefined, {
-          key: 'maintenanceGainedSimple',
-          params: { who: key === 'self' ? '__self__' : who, traitId: r.gained, trait: zhName },
-        });
-      }
-      return r.traits;
-    };
-    if (canMaintain('self', playerTraits)) {
-      const t = doMaintain('self', playerTraits, i18n.t('simple:you'));
-      if (t !== playerTraits) setPlayerTraits(t);
+    // 自动保养：自己、配偶与所有世代的 16 岁以上在世直系后代，每人每月一次，概率低于手动保养；至少保留一笔现金
+    const maintenance = runSimpleAutoMaintenance({
+      family: fam,
+      playerTraits,
+      selfLabel: i18n.t('simple:you'),
+      coins: cash,
+      gameYear,
+      gameMonth,
+      maintenanceLog,
+    });
+    fam = maintenance.family;
+    cash = maintenance.coins;
+    if (maintenance.playerTraits !== playerTraits) {
+      setPlayerTraits(maintenance.playerTraits);
     }
-    if (fam.spouse && canMaintain('spouse', fam.spouse.traits ?? [])) {
-      const t = doMaintain('spouse', fam.spouse.traits ?? [], fam.spouse.name);
-      fam = { ...fam, spouse: { ...fam.spouse, traits: t } };
+    for (const gain of maintenance.gains) {
+      const zhName = traitById(gain.traitId)?.name ?? gain.traitId;
+      const localizedTrait = traitText(gain.traitId).name;
+      out.push(i18n.t('simple:auto.maintenanceGained', { who: gain.who, trait: localizedTrait }));
+      addLifeLog('健康', `${gain.who}保养获得「${zhName}」`, '简洁模式自动保养。', undefined, {
+        key: 'maintenanceGainedSimple',
+        params: { who: gain.key === 'self' ? '__self__' : gain.who, traitId: gain.traitId, trait: zhName },
+      });
     }
-    const aliveAdult = (c: Parameters<typeof childLifespan>[0]) => {
-      const age = ageAt(c.birthYear, c.birthMonth, gameYear, gameMonth);
-      return age >= 16 && age < childLifespan(c);
-    };
-    fam = {
-      ...fam,
-      children: fam.children.map((c) => {
-        let child = c;
-        if (aliveAdult(c) && canMaintain(c.id, c.traits ?? [])) child = { ...child, traits: doMaintain(c.id, c.traits ?? [], c.name) };
-        const kids = (child.kids ?? []).map((k) => (aliveAdult(k) && canMaintain(k.id, k.traits ?? []) ? { ...k, traits: doMaintain(k.id, k.traits ?? [], k.name) } : k));
-        return kids.some((k, i) => k !== (child.kids ?? [])[i]) ? { ...child, kids } : child;
-      }),
-    };
-    if (maintainCount > 0) {
-      out.push(i18n.t('simple:auto.maintenanceDone', { count: maintainCount, cost: (maintainCount * MAINTENANCE_COST).toLocaleString(), symbol: CURRENCY.symbol }));
-      setMaintenanceLog((prev) => ({ ...prev, ...maintained }));
+    if (maintenance.count > 0) {
+      out.push(
+        i18n.t('simple:auto.maintenanceDone', {
+          count: maintenance.count,
+          cost: maintenance.cost.toLocaleString(),
+          symbol: CURRENCY.symbol,
+        }),
+      );
+      setMaintenanceLog((prev) => ({ ...prev, ...maintenance.maintained }));
     }
     if (fam !== family) setFamily(fam);
     setCoins(cash);
