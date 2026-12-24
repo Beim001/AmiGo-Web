@@ -11,7 +11,10 @@ import {
   consignHeirloom,
   curiosValue,
   generateAuction,
+  heirloomFutureStoryText,
   heirloomReputationOf,
+  heirloomSourceForEvent,
+  heirloomText,
   isSellableHeirloom,
 } from './heirlooms';
 import {
@@ -25,18 +28,91 @@ import {
   removeHeirloom,
   succeed,
 } from './family';
-import { SIM_EVENTS } from './simEvents';
+import { SIM_EVENTS, optionBlocked, resolveOption } from './simEvents';
 
 describe('传家宝目录、品质声望与委托拍卖规则', () => {
-  it('可拍卖传家宝池包含 15 件，并新增 3 件机遇事件传家宝', () => {
+  it('可拍卖传家宝池包含 15 件，新增机遇传家宝均有对应推演事件与非空由来', () => {
     const auctionable = HEIRLOOMS.filter((h) => h.auctionable);
     expect(auctionable).toHaveLength(15);
 
-    for (const id of ['kin_locket', 'cellar_goblet', 'caravan_astrolabe']) {
+    const opportunityHeirloomIds = [
+      'kin_locket',
+      'cellar_goblet',
+      'caravan_astrolabe',
+      'zhanguo_shuyi',
+      'zhanguo_old_aminoac',
+      'dongtu_architecture',
+      'yuantian_scripture',
+    ];
+    for (const id of opportunityHeirloomIds) {
       expect(HEIRLOOMS.some((h) => h.id === id && !h.auctionable)).toBe(true);
     }
-    for (const eventId of ['kin_legacy', 'house_cache', 'caravan_trade']) {
+
+    const opportunityEventIds = [
+      'kin_legacy',
+      'house_cache',
+      'caravan_trade',
+      'zhanguo_shuyi_find',
+      'zhanguo_aminoac_find',
+      'dongtu_manual_find',
+      'yuantian_scripture_find',
+    ];
+    for (const eventId of opportunityEventIds) {
       expect(SIM_EVENTS.some((ev) => ev.id === eventId)).toBe(true);
+    }
+
+    for (const item of HEIRLOOMS) {
+      expect(item.origin.trim().length, `origin missing for ${item.id}`).toBeGreaterThan(0);
+      expect(heirloomText(item.id).origin.trim().length, `localized origin missing for ${item.id}`).toBeGreaterThan(0);
+    }
+  });
+
+  it('两版《战国传》附带阿米联邦共和国献宝剧情预告，且新典籍售出后可回流拍卖池', () => {
+    for (const id of ['zhanguo_shuyi', 'zhanguo_old_aminoac']) {
+      expect(heirloomFutureStoryText(id)).toContain('献宝');
+      expect(isSellableHeirloom(id)).toBe(true);
+    }
+    expect(heirloomFutureStoryText('dongtu_architecture')).toBeNull();
+    expect(heirloomFutureStoryText('yuantian_scripture')).toBeNull();
+
+    const allAuctionableIds = HEIRLOOMS.filter((h) => h.auctionable).map((h) => h.id);
+    const reflowAuction = generateAuction(1885, 4, allAuctionableIds, true, () => 0, ['zhanguo_shuyi']);
+    expect(reflowAuction.lots[0].heirloomId).toBe('zhanguo_shuyi');
+    expect(reflowAuction.lots[0].isCurio).toBeUndefined();
+  });
+
+  it('4 个典籍机遇事件满足门槛筛选、防重复获取与成功结算规则', () => {
+    const cases = [
+      { eventId: 'zhanguo_shuyi_find', heirloomId: 'zhanguo_shuyi', minAge: 20, cost: 30000, source: '古籍秘阁' },
+      { eventId: 'zhanguo_aminoac_find', heirloomId: 'zhanguo_old_aminoac', minAge: 18, cost: 15000, source: '修道院藏书' },
+      { eventId: 'dongtu_manual_find', heirloomId: 'dongtu_architecture', minAge: 18, cost: 12000, source: '教堂修缮' },
+      { eventId: 'yuantian_scripture_find', heirloomId: 'yuantian_scripture', minAge: 20, cost: 25000, source: '深山访古' },
+    ];
+
+    for (const c of cases) {
+      const def = SIM_EVENTS.find((ev) => ev.id === c.eventId);
+      expect(def).toBeDefined();
+      const baseCtx = { age: c.minAge, classId: 'commoner', employed: true, coins: c.cost, hasChildren: false, ownedHeirlooms: [] as string[] };
+      expect(def!.when(baseCtx)).toBe(true);
+      expect(def!.when({ ...baseCtx, age: c.minAge - 1 })).toBe(false);
+      expect(def!.when({ ...baseCtx, coins: c.cost - 1 })).toBe(false);
+      expect(def!.when({ ...baseCtx, ownedHeirlooms: [c.heirloomId] })).toBe(false);
+
+      const risky = def!.options[1];
+      expect(optionBlocked(risky, c.cost - 1)).not.toBeNull();
+      expect(optionBlocked(risky, c.cost)).toBeNull();
+
+      const success = resolveOption(risky, () => 0);
+      expect(success.succeeded).toBe(true);
+      expect(success.coins).toBe(-c.cost);
+      expect(success.heirloom).toBe(c.heirloomId);
+
+      const failure = resolveOption(risky, () => 0.99);
+      expect(failure.succeeded).toBe(false);
+      expect(failure.coins).toBe(-c.cost);
+      expect(failure.heirloom).toBeUndefined();
+
+      expect(heirloomSourceForEvent(c.eventId)).toBe(c.source);
     }
   });
 

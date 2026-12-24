@@ -74,6 +74,8 @@ export interface SimEventDef {
     | 'gem'
     | 'vase'
     | 'map'
+    | 'scroll'
+    | 'book'
     | 'wallet'
     | 'snow'
     | 'herb'
@@ -283,6 +285,42 @@ export const SIM_EVENTS: SimEventDef[] = [
     options: [
       { label: '只看热闹不买', hint: '稳妥', kind: 'safe', result: { text: '你在商队营地逛了一圈便回去了。' } },
       { label: `出价 6,000 ${CURRENCY.symbol} 换下星盘`, hint: '有风险 · 可能是稀世珍品', kind: 'risky', requires: 6000, chance: 0.5, success: { coins: -6000, heirloom: 'caravan_astrolabe', text: '行家验明这是真品丝路黄铜星盘，堪称稀世珍品！' }, failure: { coins: -6000, text: '仔细擦洗后发现只是近代仿铸的摆件，亏了一笔。' } },
+    ],
+  },
+  {
+    id: 'zhanguo_shuyi_find', title: '机遇', headline: '旧书肆密阁惊现古术伊语孤卷', icon: 'scroll',
+    desc: `一位没落古籍藏家私下拿出一匣以古术伊语书写的百国史卷，称系失传多年的《战国传》原初传本，索价 30,000 ${CURRENCY.symbol}。`,
+    when: (c) => c.age >= 20 && c.coins >= 30000 && !c.ownedHeirlooms?.includes('zhanguo_shuyi'),
+    options: [
+      { label: '婉拒离开', hint: '稳妥', kind: 'safe', result: { text: '你担心遇上赝品，谢绝了这笔交易。' } },
+      { label: `出资 30,000 ${CURRENCY.symbol} 收购古卷`, hint: '高风险 · 可能是传世孤本', kind: 'risky', requires: 30000, chance: 0.35, success: { coins: -30000, heirloom: 'zhanguo_shuyi', text: '经古文字学者考订，此匣确为稀世的《战国传》（古术伊语本）！' }, failure: { coins: -30000, text: '展开后发现只是近代仿写的残页拼凑本，白花了一大笔钱。' } },
+    ],
+  },
+  {
+    id: 'zhanguo_aminoac_find', title: '机遇', headline: '修道院藏书楼清理阿龙时期旧抄', icon: 'book',
+    desc: `城郊古修道院整理地下书库，发掘出一批阿龙帝国时期的古阿米诺斯语典籍，院长愿以 15,000 ${CURRENCY.symbol} 捐资换取整理与受赠资格。`,
+    when: (c) => c.age >= 18 && c.coins >= 15000 && !c.ownedHeirlooms?.includes('zhanguo_old_aminoac'),
+    options: [
+      { label: '只捐少量香火钱', hint: '稳妥', kind: 'safe', result: { text: '你礼貌致意后离开，没有参与旧籍整理。' } },
+      { label: `捐资 15,000 ${CURRENCY.symbol} 资助整理`, hint: '有风险 · 可能获赠古译本', kind: 'risky', requires: 15000, chance: 0.45, success: { coins: -15000, heirloom: 'zhanguo_old_aminoac', text: '书库深处竟藏有一册完整的《战国传》（古阿米诺斯语本），院长郑重赠予你的家族！' }, failure: { coins: -15000, text: '清理出的多为寻常账簿与残破赞美诗，没有寻得珍本。' } },
+    ],
+  },
+  {
+    id: 'dongtu_manual_find', title: '机遇', headline: '古教堂翻修时寻得羊皮营造残卷', icon: 'scroll',
+    desc: `老城教堂拆修钟楼梁柱时从砖匣里翻出一卷泛黄羊皮古籍，传闻记载着东土圣僧当年亲授的营造绝学，教区希望有人出资 12,000 ${CURRENCY.symbol} 协助修缮换取典藏权。`,
+    when: (c) => c.age >= 18 && c.coins >= 12000 && !c.ownedHeirlooms?.includes('dongtu_architecture'),
+    options: [
+      { label: '留给教区自行处置', hint: '稳妥', kind: 'safe', result: { text: '你没有插手此事，照常回家。' } },
+      { label: `捐资 12,000 ${CURRENCY.symbol} 协修换藏`, hint: '有风险 · 可能是东土营造法录', kind: 'risky', requires: 12000, chance: 0.45, success: { coins: -12000, heirloom: 'dongtu_architecture', text: '经工匠与学者共同查验，这正是失传已久的《东土圣僧亲传营造法录》！' }, failure: { coins: -12000, text: '羊皮卷受潮严重，字迹大多漫漶难辨，只得作罢。' } },
+    ],
+  },
+  {
+    id: 'yuantian_scripture_find', title: '机遇', headline: '卡拉库姆行脚学者暗中展示古经', icon: 'book',
+    desc: `一位自卡拉库姆山麓远道而来的行脚学者找上门，称手中有“神使”传下的天原教典籍原本，愿以 25,000 ${CURRENCY.symbol} 托付给重信守诺的家族珍藏。`,
+    when: (c) => c.age >= 20 && c.coins >= 25000 && !c.ownedHeirlooms?.includes('yuantian_scripture'),
+    options: [
+      { label: '谢绝来意', hint: '稳妥', kind: 'safe', result: { text: '你婉拒了行脚学者的请求，他背起行囊悄然离去。' } },
+      { label: `出资 25,000 ${CURRENCY.symbol} 迎请珍藏`, hint: '高风险 · 可能是天原教圣典', kind: 'risky', requires: 25000, chance: 0.35, success: { coins: -25000, heirloom: 'yuantian_scripture', text: '打开丝囊细读，字句古奥宏阔，确系天原教根本典籍《原天神经》！' }, failure: { coins: -25000, text: '学者收钱后连夜失踪，留下的只是一册民间杂抄故事。' } },
     ],
   },
   {

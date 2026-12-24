@@ -12,7 +12,7 @@ import { reputationLevelLabel } from '../lib/reputation';
 import { TRAITS, traitText } from '../lib/traits';
 import { APPEARANCE_PARTS, appearanceOptionLabel, appearancePartLabel } from '../lib/appearance';
 import { GIFTS, TASTES, giftQualityLabel, giftTasteLabel, giftText } from '../lib/gifts';
-import { CURIOS, HEIRLOOMS, curioText, heirloomQualityLabel, heirloomSourceLabel, heirloomText } from '../lib/heirlooms';
+import { CURIOS, HEIRLOOMS, SIM_EVENT_HEIRLOOM_SOURCES, curioText, heirloomFutureStoryText, heirloomQualityLabel, heirloomSourceLabel, heirloomText } from '../lib/heirlooms';
 import { SIM_EVENTS, resolveOption, simEventText, simOptionText, simResultText } from '../lib/simEvents';
 import { FUTURE_WELFARE, RELIEFS, futureWelfareText, reliefBlocked, reliefText } from '../lib/welfare';
 import { barredJobCategoryLabel, crimeLabel, prisonBlockText } from '../lib/prison';
@@ -212,16 +212,22 @@ describe('语言切换与页面元数据同步', () => {
       expect(giftTasteLabel(taste)).not.toMatch(cjk);
     }
     for (const h of HEIRLOOMS) {
-      expect(heirloomText(h.id).name).not.toMatch(cjk);
-      expect(heirloomText(h.id).desc).not.toMatch(cjk);
-      expect(heirloomText(h.id).meaning).not.toMatch(cjk);
+      const ht = heirloomText(h.id);
+      expect(ht.name).not.toMatch(cjk);
+      expect(ht.desc).not.toMatch(cjk);
+      expect(ht.origin).not.toMatch(cjk);
+      expect(ht.meaning).not.toMatch(cjk);
       expect(heirloomQualityLabel(h.quality)).not.toMatch(cjk);
+      const story = heirloomFutureStoryText(h.id);
+      if (story) {
+        expect(story).not.toMatch(cjk);
+      }
     }
     for (const curio of CURIOS) {
       expect(curioText(curio.id).name).not.toMatch(cjk);
       expect(curioText(curio.id).desc).not.toMatch(cjk);
     }
-    for (const src of ['拍卖会', '远亲遗赠', '老宅窖藏', '商队交易']) {
+    for (const src of ['祖传', '拍卖会', '机遇', ...Object.values(SIM_EVENT_HEIRLOOM_SOURCES)]) {
       expect(heirloomSourceLabel(src)).not.toMatch(cjk);
     }
     expect(heirloomSourceLabel('拍卖会')).toBe('Auction');

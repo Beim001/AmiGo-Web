@@ -14,7 +14,7 @@ import {
 import { BEAUTY_TRAIT, applyBeauty, randomAppearance } from '../lib/appearance';
 import { DISEASES, antibodyNames } from '../lib/disease';
 import { addGifts, giftCount } from '../lib/gifts';
-import { HEIRLOOMS, generateAuction, heirloomReputationOf, isInvited } from '../lib/heirlooms';
+import { HEIRLOOMS, generateAuction, heirloomReputationOf, heirloomSourceForEvent, isInvited } from '../lib/heirlooms';
 import { clampReputation } from '../lib/reputation';
 import { layoffAllForTesting } from '../lib/kinJobs';
 import { familyAllowance } from '../lib/allowance';
@@ -22,6 +22,13 @@ import { submitSeasonScore } from '../lib/authClient';
 import { saveStored } from '../lib/storage';
 import { GACHA_PITY_KEY, PITY_LIMITED } from '../lib/gacha';
 import { CURRENCY, currentSeason } from '../data/seasons';
+
+const SCRIPTURE_HEIRLOOM_GRANTS: ReadonlyArray<{ id: string; eventId: string }> = [
+  { id: 'zhanguo_shuyi', eventId: 'zhanguo_shuyi_find' },
+  { id: 'zhanguo_old_aminoac', eventId: 'zhanguo_aminoac_find' },
+  { id: 'dongtu_architecture', eventId: 'dongtu_manual_find' },
+  { id: 'yuantian_scripture', eventId: 'yuantian_scripture_find' },
+];
 
 /**
  * 开发测试工具的接线：把 DevToolsPanel 的各项测试操作接到游戏状态上。
@@ -142,6 +149,31 @@ export const DevTools: React.FC = () => {
         });
         setReputation((r) => clampReputation(r + repAdded));
         showToast(`🛠️ 已补齐 ${toAdd.length} 件可拍卖传家宝（声望 +${repAdded}）`);
+      }}
+      onGrantScriptureHeirlooms={() => {
+        const ownedIds = new Set(getHeirlooms(family).map((h) => h.id));
+        const toAdd = SCRIPTURE_HEIRLOOM_GRANTS.filter((entry) => !ownedIds.has(entry.id));
+        if (toAdd.length === 0) {
+          showToast('🛠️ 已拥有全部 4 部典籍传家宝，可在家族传家宝页点击查看由来与剧情预告');
+          return;
+        }
+        const repAdded = toAdd.reduce((sum, entry) => sum + heirloomReputationOf(entry.id), 0);
+        setFamily((prev) => {
+          let nextFam = prev;
+          for (const entry of toAdd) {
+            nextFam = addHeirloom(nextFam, {
+              id: entry.id,
+              source: heirloomSourceForEvent(entry.eventId),
+              year: gameYear,
+              month: gameMonth,
+              keeper: '当家人',
+              repGranted: true,
+            });
+          }
+          return nextFam;
+        });
+        setReputation((r) => clampReputation(r + repAdded));
+        showToast(`🛠️ 已获得 ${toAdd.length} 部典籍传家宝（声望 +${repAdded}）`);
       }}
       giftTotal={giftCount(giftInventory)}
       giftsGiven={readGiftsGiven()}

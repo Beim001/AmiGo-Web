@@ -10,7 +10,6 @@ import type { Guardianship } from '../lib/guardianship';
 import { reputationLevelLabel } from '../lib/reputation';
 import {
   HEIRLOOM_REPUTATION,
-  HeirloomDef,
   OwnedCurio,
   OwnedHeirloom,
   QUALITY_STYLE,
@@ -22,14 +21,14 @@ import {
   heirloomText,
   isSellableHeirloom,
 } from '../lib/heirlooms';
-import { Medal, Watch, Gem, BookOpen, Swords, ScrollText, Amphora, Map as MapIcon2, Gavel, Lock } from 'lucide-react';
+import { HEIRLOOM_ICONS, HeirloomDetailModal } from './HeirloomDetailModal';
+import { Gavel, Lock, ShieldCheck, GitFork, Sparkles, Heart, Baby, ChevronRight } from 'lucide-react';
 import { nextPromotion, classLabel } from '../lib/lineage';
 import { applySurname } from '../lib/names';
 import { recordGiftsGiven } from '../lib/achievements';
 import { GiftInventory, giftById, giftAffinityGain, removeGift, tasteOf, GIFT_QUALITY_STYLE, giftQualityLabel, giftTasteLabel, giftText } from '../lib/gifts';
 import { validatePlayerName } from '../utils/sensitiveWords';
 import { addLifeLog } from '../lib/lifeLog';
-import { ShieldCheck, GitFork, Crown, Building2, Shield, Sparkles, Heart, Baby } from 'lucide-react';
 import {
   FamilyState,
   FamilyMemberView,
@@ -152,6 +151,7 @@ export const FamilyTab: React.FC<FamilyTabProps> = ({
   const sep = t('listSeparator', { ns: 'common' });
   const [subTab, setSubTab] = useState<'tree' | 'ranking' | 'heirlooms' | 'chronicles'>('tree');
   const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [selectedHeirloom, setSelectedHeirloom] = useState<OwnedHeirloom | null>(null);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
   const toastTimerRef = useRef<number | null>(null);
   const [nameDraft, setNameDraft] = useState('');
@@ -605,16 +605,17 @@ export const FamilyTab: React.FC<FamilyTabProps> = ({
               if (!item) {
                 return null;
               }
-              const ICONS: Record<HeirloomDef['icon'], React.ElementType> = {
-                crown: Crown, building: Building2, shield: Shield, medal: Medal, watch: Watch, ring: Gem, book: BookOpen,
-                sword: Swords, gem: Gem, scroll: ScrollText, vase: Amphora, map: MapIcon2,
-              };
-              const Icon = ICONS[item.icon] ?? Sparkles;
+              const Icon = HEIRLOOM_ICONS[item.icon] ?? Sparkles;
               const ht = heirloomText(item.id);
               const repBonus = HEIRLOOM_REPUTATION[item.quality];
               const sellable = isSellableHeirloom(item.id);
               return (
-                <div key={owned.id} className="bg-[#2d2f3d] border-2 border-black rounded-xl p-3 shadow-[0_4px_0_#000] flex items-start gap-3">
+                <button
+                  key={owned.id}
+                  type="button"
+                  onClick={() => setSelectedHeirloom(owned)}
+                  className="w-full text-left bg-[#2d2f3d] border-2 border-black hover:border-yellow-400 transition-colors rounded-xl p-3 shadow-[0_4px_0_#000] active:translate-y-0.5 flex items-start gap-3 cursor-pointer"
+                >
                   <div className="w-12 h-12 rounded-xl bg-[#3b3c4d] border-2 border-black flex items-center justify-center flex-shrink-0 shadow-[0_2px_0_#000]">
                     <Icon size={26} className="text-yellow-400 drop-shadow-[0_1px_0_#000]" strokeWidth={2} />
                   </div>
@@ -635,7 +636,7 @@ export const FamilyTab: React.FC<FamilyTabProps> = ({
                       <span className="text-emerald-400 text-xs font-black flex items-center gap-1">
                         <Sparkles size={12} /> {ht.meaning}
                       </span>
-                      <div className="flex items-center gap-1.5 text-right">
+                      <div className="flex items-center gap-1.5 text-right flex-wrap justify-end">
                         {!sellable && (
                           <span className="text-[9px] font-black px-1.5 py-0.5 rounded bg-amber-950/70 text-amber-300 border border-amber-600/50 inline-flex items-center gap-0.5">
                             <Lock size={9} /> {t('heirlooms.ancestralTag')}
@@ -644,10 +645,13 @@ export const FamilyTab: React.FC<FamilyTabProps> = ({
                         <span className="text-[10px] text-gray-400 font-bold">
                           {t('heirlooms.meta', { source: heirloomSourceLabel(owned.source), year: owned.year, value: item.value.toLocaleString(), symbol: CURRENCY.symbol })}
                         </span>
+                        <span className="text-[10px] text-yellow-300 font-black inline-flex items-center gap-0.5">
+                          {t('heirlooms.viewOrigin')} <ChevronRight size={11} />
+                        </span>
                       </div>
                     </div>
                   </div>
-                </div>
+                </button>
               );
             })}
             {curios.length > 0 && (
@@ -921,6 +925,13 @@ export const FamilyTab: React.FC<FamilyTabProps> = ({
             )}
           </div>
         </div>
+      )}
+      {selectedHeirloom && (
+        <HeirloomDetailModal
+          heirloomId={selectedHeirloom.id}
+          owned={selectedHeirloom}
+          onClose={() => setSelectedHeirloom(null)}
+        />
       )}
     </div>
   );

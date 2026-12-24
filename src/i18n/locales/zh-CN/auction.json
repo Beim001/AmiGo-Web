@@ -23,6 +23,7 @@
   },
   "curioBadge": "普通古玩",
   "curioNote": "普通古玩计入家族资产，不计入传家宝收藏图鉴与声望。",
+  "viewOrigin": "查看由来",
   "repBonus": "声望 +{{rep}}",
   "won": "🎉 以 {{paid}} {{symbol}} 拍得，已收入家族传家宝",
   "wonCurio": "🎉 以 {{paid}} {{symbol}} 拍得，已计入家族普通古玩资产",

@@ -39,6 +39,7 @@ import {
   Gavel,
   Amphora,
   Compass,
+  BookOpen,
 } from 'lucide-react';
 import { CURRENCY } from '../data/seasons';
 
@@ -65,6 +66,8 @@ const EVENT_ICONS: Record<SimEventDef['icon'], React.ElementType> = {
   gem: Gem,
   vase: Amphora,
   map: Compass,
+  scroll: Scroll,
+  book: BookOpen,
 };
 
 export interface SimTabProps {

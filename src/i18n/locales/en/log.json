@@ -234,6 +234,38 @@
       "r1s": "An appraiser confirmed it as a genuine Silk Road Brass Astrolabe!",
       "r1f": "A closer polish revealed a modern imitation — money lost."
     },
+    "zhanguo_shuyi_find": {
+      "headline": "Rare Old Shuyi Scrolls Surface in a Bookshop Vault",
+      "opt0": "Decline and leave",
+      "opt1": "Pay 30,000 {{symbol}} for the scrolls",
+      "r0": "Fearing a forgery, you declined the deal.",
+      "r1s": "Paleographers confirmed it as an authentic Chronicles of the Warring States (Old Shuyi Edition)!",
+      "r1f": "Unrolling them revealed a stitched modern imitation — a steep loss."
+    },
+    "zhanguo_aminoac_find": {
+      "headline": "Monastery Library Catalogs Along-Era Manuscripts",
+      "opt0": "Leave a modest alms gift",
+      "opt1": "Donate 15,000 {{symbol}} to fund cataloging",
+      "r0": "You offered polite regards and passed on the cataloging project.",
+      "r1s": "Deep in the stacks lay a complete Chronicles of the Warring States (Old Aminoac Edition), presented to your family by the abbot!",
+      "r1f": "Only routine ledgers and damaged hymnals turned up — no rare codex."
+    },
+    "dongtu_manual_find": {
+      "headline": "Parchment Building Scroll Found During Church Repairs",
+      "opt0": "Leave it to the parish",
+      "opt1": "Donate 12,000 {{symbol}} to aid repairs",
+      "r0": "You stayed out of parish affairs and returned home.",
+      "r1s": "Master builders and scholars verified it as the long-lost Treatise on Architecture by the Eastern Monks!",
+      "r1f": "Dampness had blurred most of the ink beyond reading — a wasted outlay."
+    },
+    "yuantian_scripture_find": {
+      "headline": "Wandering Karakum Scholar Reveals an Ancient Scripture",
+      "opt0": "Turn him away",
+      "opt1": "Pay 25,000 {{symbol}} to enshrine it",
+      "r0": "You declined his offer, and the scholar shouldered his pack and departed.",
+      "r1s": "Unwrapping the silk pouch revealed solemn archaic verses — the authentic Canon of Primordial Heaven!",
+      "r1f": "The scholar vanished overnight after taking payment, leaving only a folk miscellany."
+    },
     "grandkids": {
       "headline": "Grandchildren Come to Visit",
       "opt0": "Give gift money",

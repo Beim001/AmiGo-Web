@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { ChevronLeft, Gavel, Ticket, Mail, Lock, Tag } from 'lucide-react';
+import { ChevronLeft, Gavel, Ticket, Mail, Lock, Tag, ScrollText } from 'lucide-react';
+import { HeirloomDetailModal } from './HeirloomDetailModal';
 import {
   Auction,
   CONSIGN_COMMISSION,
@@ -49,6 +50,7 @@ export const AuctionModal: React.FC<AuctionModalProps> = ({
   const [bids, setBids] = useState<Record<number, string>>({});
   const [activeTab, setActiveTab] = useState<'buy' | 'consign'>('buy');
   const [confirmConsignId, setConfirmConsignId] = useState<string | null>(null);
+  const [detailTarget, setDetailTarget] = useState<{ id: string; owned?: OwnedHeirloom | null } | null>(null);
   const [toast, setToast] = useState<string | null>(null);
   const toastTimerRef = useRef<number | null>(null);
 
@@ -181,6 +183,17 @@ export const AuctionModal: React.FC<AuctionModalProps> = ({
                       </div>
                     </div>
                     <p className="text-amber-100/80 text-[11px] font-bold leading-relaxed">{display.desc}</p>
+                    {!itemInfo.isCurio && (
+                      <div>
+                        <button
+                          type="button"
+                          onClick={() => setDetailTarget({ id: itemInfo.id, owned: null })}
+                          className="text-[10px] font-black text-amber-300 hover:text-amber-200 bg-amber-950/60 border border-amber-700/70 px-2 py-0.5 rounded-md inline-flex items-center gap-1 cursor-pointer"
+                        >
+                          <ScrollText size={11} /> {t('viewOrigin')}
+                        </button>
+                      </div>
+                    )}
                     {itemInfo.isCurio && (
                       <div className="text-[10px] text-amber-200/70 font-bold">{t('curioNote')}</div>
                     )}
@@ -289,6 +302,15 @@ export const AuctionModal: React.FC<AuctionModalProps> = ({
                           </div>
                         </div>
                         <p className="text-amber-100/80 text-[11px] font-bold leading-relaxed">{ht.desc}</p>
+                        <div>
+                          <button
+                            type="button"
+                            onClick={() => setDetailTarget({ id: def.id, owned })}
+                            className="text-[10px] font-black text-amber-300 hover:text-amber-200 bg-amber-950/60 border border-amber-700/70 px-2 py-0.5 rounded-md inline-flex items-center gap-1 cursor-pointer"
+                          >
+                            <ScrollText size={11} /> {t('viewOrigin')}
+                          </button>
+                        </div>
                         <div className="text-[11px] font-bold text-amber-300">
                           {t('consign.estimate', {
                             value: def.value.toLocaleString(),
@@ -348,6 +370,14 @@ export const AuctionModal: React.FC<AuctionModalProps> = ({
           </>
         )}
       </div>
+
+      {detailTarget && (
+        <HeirloomDetailModal
+          heirloomId={detailTarget.id}
+          owned={detailTarget.owned ?? null}
+          onClose={() => setDetailTarget(null)}
+        />
+      )}
     </div>
   );
 };

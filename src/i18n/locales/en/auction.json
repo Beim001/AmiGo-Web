@@ -23,6 +23,7 @@
   },
   "curioBadge": "Curio",
   "curioNote": "Ordinary curios count toward family wealth but not heirloom collections or reputation.",
+  "viewOrigin": "View Origin",
   "repBonus": "Rep +{{rep}}",
   "won": "🎉 Won for {{paid}} {{symbol}}; added to Family Heirlooms",
   "wonCurio": "🎉 Won for {{paid}} {{symbol}}; added to Family Curio Assets",

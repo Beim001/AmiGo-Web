@@ -74,11 +74,21 @@
   },
   "heirlooms": {
     "auctionOpen": "North City Auction House is open — bid or consign",
-    "hint": "Heirlooms can be won at auction or earned via Opportunity events. They grant quality Reputation bonuses and count toward family wealth and Influence; non-ancestral heirlooms may be consigned at auction.",
+    "hint": "Heirlooms can be won at auction or earned via Opportunity events. Tap any heirloom to read its origin; they grant quality Reputation bonuses and count toward family wealth and Influence, and non-ancestral heirlooms may be consigned at auction.",
     "empty": "House {{surname}} owns no heirlooms yet.",
     "meta": "{{source}} · Year {{year}} · Est. {{value}} {{symbol}}",
     "repBonus": "Rep +{{rep}}",
     "ancestralTag": "Ancestral",
+    "viewOrigin": "Origin",
+    "originHeading": "Origin & Provenance",
+    "meaningHeading": "Symbolism",
+    "summaryHeading": "Overview",
+    "valueLabel": "Appraised Value",
+    "sourceLabel": "Acquired Via",
+    "obtainedLabel": "Acquired Date",
+    "obtainedDate": "{{year}}-{{month}}",
+    "futureStoryHeading": "Upcoming Era Story Hook",
+    "close": "Close",
     "curiosTitle": "Ordinary Curio Assets ({{count}})",
     "curiosTotal": "Total Est. {{total}} {{symbol}}",
     "curiosHint": "Ordinary curios won at auction count toward family wealth, not heirloom collections or Reputation."
@@ -150,32 +160,178 @@
     "远亲遗赠": "Kin Bequest",
     "老宅窖藏": "Estate Cache",
     "商队交易": "Caravan Trade",
+    "古籍秘阁": "Rare Book Vault",
+    "修道院藏书": "Monastery Library",
+    "教堂修缮": "Church Restoration",
+    "深山访古": "Mountain Pilgrim",
     "机遇": "Opportunity"
   },
+  "heirloomFutureStories": {
+    "federal_tribute": "Planned for the Aminoac Federal Republic era: owning either edition of Chronicles of the Warring States will unlock the exclusive Tribute Offering storyline."
+  },
   "heirloomItems": {
-    "valentine_watch": { "name": "Royal Craftsman Pocket Watch", "desc": "A golden twin-gear pocket watch passed down from Grandfather, engraved with the royal crest.", "meaning": "Token of Valentin craftsmanship" },
-    "valentine_deed": { "name": "Valentin Workshop Deed", "desc": "Property deed for the mechanical workshop at 7 Central Avenue in the capital.", "meaning": "Foundation of the family estate" },
-    "valentine_badge": { "name": "High Society Order", "desc": "An imperial decoration granted to House Valentin, symbolizing noble prestige.", "meaning": "Emblem of noble honor" },
-    "army_medal": { "name": "Imperial War Medal", "desc": "A silver medal awarded for gallantry during military service.", "meaning": "Glory of defending the realm" },
-    "rescue_ring": { "name": "Noble Gratitude Ring", "desc": "A signet ring gifted by a noble house after you rescued their drowning daughter.", "meaning": "Witness to a noble deed" },
-    "antique_watch": { "name": "Antique Nautical Watch", "desc": "A maritime pocket watch found at a junk stall, engraved inside with a sailing ship.", "meaning": "A keen eye for treasure" },
-    "kin_locket": { "name": "Silver Family Locket", "desc": "A silver-gilt locket bequeathed by a distant elder relative, inlaid with an early hand-painted family crest.", "meaning": "Enduring bonds of kinship" },
-    "cellar_goblet": { "name": "Gilded Bronze Chalice", "desc": "An antique Holy Aminoac gilded chalice unearthed behind a false wall in the old family cellar.", "meaning": "Gift of bygone eras" },
-    "caravan_astrolabe": { "name": "Silk Road Brass Astrolabe", "desc": "An antique Persian brass astrolabe traded from a passing caravan, its engravings still sharp.", "meaning": "Vision beyond the horizon" },
-    "persian_vase": { "name": "Persian Lapis Vase", "desc": "Said to have come from the Persian court after the First Perso-Aminoac War.", "meaning": "Exotic treasure" },
-    "khan_sword": { "name": "Gilded Khanate Saber", "desc": "A relic of the Darmilek Khanate with a ruby-inlaid hilt.", "meaning": "Memory of the steppe" },
-    "old_map": { "name": "Holy Aminoac Empire Parchment Map", "desc": "A parchment map drawn before the founding of Caronia.", "meaning": "Contours of the homeland" },
-    "epic_manuscript": { "name": "Manuscript of the Epic of Ibash", "desc": "A rare centuries-old handwritten copy of the Epic of Ibash.", "meaning": "Living national heritage" },
-    "amber_necklace": { "name": "Caspian Amber Necklace", "desc": "Warm honey-amber beads gathered along the Caspian shore.", "meaning": "Blessing of kin" },
-    "imperial_edict": { "name": "Nahai Imperial Edict Scroll", "desc": "An original imperial decree bearing the jade seal, long lost among commoners.", "meaning": "Witness to a dynasty's rise and fall" },
-    "silver_tea_set": { "name": "Russian Silver Samovar", "desc": "A Tula-crafted silver samovar complete with matching tea set.", "meaning": "Art of hospitality" },
-    "royal_crown_jewel": { "name": "Lost Crown Pearl", "desc": "Reputedly a lustrous pearl fallen from a Khan's diadem.", "meaning": "Supreme distinction" },
-    "bujin_porcelain": { "name": "Bujin Blue-Glaze Porcelain Plate", "desc": "A luminous imperial kiln porcelain platter fired in Bujin with heraldic motifs.", "meaning": "Everyday refinement" },
-    "strait_compass": { "name": "Strait Mariner's Sextant", "desc": "A weathered brass sextant left behind by a veteran Caronian Strait captain.", "meaning": "Steady navigation" },
-    "cavalry_saber": { "name": "Imperial Guard Ceremonial Saber", "desc": "A dress saber of the Caronian Guard Cavalry with a double-headed eagle scabbard.", "meaning": "Honor and vigilance" },
-    "royal_brooch": { "name": "Empress Emerald Brooch", "desc": "A court brooch set with a Ural emerald, dispersed from an old noble estate.", "meaning": "Splendor and poise" },
-    "chronicle_codex": { "name": "Rare Codex of the Caronian Chronicles", "desc": "A vellum-bound early imperial chronicle illuminated with gold-leaf crests.", "meaning": "Wisdom of history" },
-    "imperial_scepter": { "name": "Holy Aminoac Ceremonial Scepter", "desc": "A jeweled gilded coronation scepter fragment from the old empire.", "meaning": "Echo of imperial grandeur" }
+    "valentine_watch": {
+      "name": "Royal Craftsman Pocket Watch",
+      "desc": "A golden twin-gear pocket watch passed down from Grandfather, engraved with the royal crest.",
+      "origin": "After Grandfather Alexander completed the Great Caronian Iron Bridge in 1860, the Crown commissioned court horologists to cast this pure-gold twin-escapement watch for House Valentin as an enduring token of craftsmanship and honor.",
+      "meaning": "Token of Valentin craftsmanship"
+    },
+    "valentine_deed": {
+      "name": "Valentin Workshop Deed",
+      "desc": "Property deed for the mechanical workshop at 7 Central Avenue in the capital.",
+      "origin": "At the dawn of Caronian industrialization, House Valentin pooled its savings to purchase the streetfront factory at 7 Central Avenue under a permanent Ministry of the Interior red seal, launching generations of engineers.",
+      "meaning": "Foundation of the family estate"
+    },
+    "valentine_badge": {
+      "name": "High Society Order",
+      "desc": "An imperial decoration granted to House Valentin, symbolizing noble prestige.",
+      "origin": "In recognition of House Valentin's repeated patronage of municipal engineering and polytechnic scholarships, the Imperial Ministry of Rites conferred this gilded shield order, entitling the head of house to attend winter court banquets.",
+      "meaning": "Emblem of noble honor"
+    },
+    "army_medal": {
+      "name": "Imperial War Medal",
+      "desc": "A silver medal awarded for gallantry during military service.",
+      "origin": "Struck in pure silver by the War Office during fierce fighting along the southern frontier to honor distinguished volunteers, with the regiment number and citation year stamped on the reverse.",
+      "meaning": "Glory of defending the realm"
+    },
+    "rescue_ring": {
+      "name": "Noble Gratitude Ring",
+      "desc": "A signet ring gifted by a noble house after you rescued their drowning daughter.",
+      "origin": "Following a daring rescue along a swift riverbank, the grateful nobleman slipped his own house-crest signet ring from his finger to commemorate the life-saving deed.",
+      "meaning": "Witness to a noble deed"
+    },
+    "antique_watch": {
+      "name": "Antique Nautical Watch",
+      "desc": "A maritime pocket watch found at a junk stall, engraved inside with a sailing ship.",
+      "origin": "Originally carried by a late-eighteenth-century first mate sailing between the Caspian and the Straits, it changed hands for decades before a discerning eye rescued it from a dusty stall.",
+      "meaning": "A keen eye for treasure"
+    },
+    "kin_locket": {
+      "name": "Silver Family Locket",
+      "desc": "A silver-gilt locket bequeathed by a distant elder relative, inlaid with an early hand-painted family crest.",
+      "origin": "Cherished for half a lifetime by a distant elder who moved south in youth, it was entrusted on their deathbed to a loyal steward to return across the mountains so kinship would never be forgotten.",
+      "meaning": "Enduring bonds of kinship"
+    },
+    "cellar_goblet": {
+      "name": "Gilded Bronze Chalice",
+      "desc": "An antique Holy Aminoac gilded chalice unearthed behind a false wall in the old family cellar.",
+      "origin": "Its ornamentation marks it as a ceremonial noble vessel of the Holy Aminoac Empire, sealed behind a cellar partition during wartime upheaval and rediscovered over a century later during repairs.",
+      "meaning": "Gift of bygone eras"
+    },
+    "caravan_astrolabe": {
+      "name": "Silk Road Brass Astrolabe",
+      "desc": "An antique Persian brass astrolabe traded from a passing caravan, its engravings still sharp.",
+      "origin": "Crafted in an Isfahan astronomical workshop, it guided southern Caspian caravans across desert basins and mountain passes by measuring star altitudes and oasis bearings.",
+      "meaning": "Vision beyond the horizon"
+    },
+    "zhanguo_shuyi": {
+      "name": "Chronicles of the Warring States (Old Shuyi Edition)",
+      "desc": "An exceedingly rare original Old Shuyi manuscript recounting the kingdoms and pivotal events of the Hundred-State Era.",
+      "origin": "An austere historical chronicle recording the states and landmark events of the Hundred-State Era. Its author is lost to time; originally written in Old Shuyi, it was translated into Old Aminoac by scholars of the Along Empire and later rendered into Standard Aminoac in modern times, becoming vital primary material for studying that age. This scroll is a surviving Old Shuyi transmission.",
+      "meaning": "Fount of warring-era history"
+    },
+    "zhanguo_old_aminoac": {
+      "name": "Chronicles of the Warring States (Old Aminoac Edition)",
+      "desc": "An Along Empire scholarly manuscript translated into Old Aminoac from the Old Shuyi original.",
+      "origin": "An austere historical chronicle recording the states and landmark events of the Hundred-State Era. Its author is lost to time; originally written in Old Shuyi, it was translated into Old Aminoac by scholars of the Along Empire and later rendered into Standard Aminoac in modern times, becoming vital primary material for studying that age. This codex is an Old Aminoac translation from the Along Empire.",
+      "meaning": "History bridged across tongues"
+    },
+    "dongtu_architecture": {
+      "name": "Treatise on Architecture by the Eastern Monks",
+      "desc": "A parchment architectural treatise detailing Eastern timber-and-stone framing and city-wall restoration.",
+      "origin": "In an unrecorded age, a band of monks arrived from the Eastern Lands to debate scripture with the Pontiff. Seeing the city badly damaged, they imparted Eastern building methods to the people; devotees transcribed the teachings onto parchment, and an anonymous scholar of the Along Empire later compiled and circulated the treatise.",
+      "meaning": "Craftsmanship shared in service"
+    },
+    "yuantian_scripture": {
+      "name": "Canon of Primordial Heaven",
+      "desc": "Foundational scripture of the Tianyuan Faith, rooted in Aminoac beliefs and integrating the folk faiths of the Karakum peoples.",
+      "origin": "A reclusive Aminoac hermit calling himself the Divine Envoy wandered across the realms, taking the faith of the Aminoac people as his core and synthesizing the indigenous beliefs of the Karakum tribes to compose this foundational canon of the Tianyuan Faith.",
+      "meaning": "Sacred synthesis of faiths"
+    },
+    "persian_vase": {
+      "name": "Persian Lapis Vase",
+      "desc": "Said to have come from the Persian court after the First Perso-Aminoac War.",
+      "origin": "Fired with Badakhshan lapis lazuli and fine gold glaze, it drifted northward with diplomatic retinues after the First Perso-Aminoac War before surfacing at the North City auction house.",
+      "meaning": "Exotic treasure"
+    },
+    "khan_sword": {
+      "name": "Gilded Khanate Saber",
+      "desc": "A relic of the Darmilek Khanate with a ruby-inlaid hilt.",
+      "origin": "Once carried by a guard centurion of the Darmilek Khanate and forged of folded wootz steel, it was acquired by wealthy merchants after the old khanate order collapsed.",
+      "meaning": "Memory of the steppe"
+    },
+    "old_map": {
+      "name": "Holy Aminoac Empire Parchment Map",
+      "desc": "A parchment map drawn before the founding of Caronia.",
+      "origin": "Hand-drawn on calfskin vellum by the Imperial Survey Office of the Holy Aminoac Empire, detailing ancient roads, mountain passes, and harbor names prized by later historians.",
+      "meaning": "Contours of the homeland"
+    },
+    "epic_manuscript": {
+      "name": "Manuscript of the Epic of Ibash",
+      "desc": "A rare centuries-old handwritten copy of the Epic of Ibash.",
+      "origin": "Compiled and copied over decades by hereditary bards and monastic scribes of Ibash with mineral-pigment illuminations; only a handful survived the wars.",
+      "meaning": "Living national heritage"
+    },
+    "amber_necklace": {
+      "name": "Caspian Amber Necklace",
+      "desc": "Warm honey-amber beads gathered along the Caspian shore.",
+      "origin": "Polished and strung by hand by an elderly silversmith from natural Caspian fishing-village amber, traditionally passed from mother to daughter as a bridal keepsake.",
+      "meaning": "Blessing of kin"
+    },
+    "imperial_edict": {
+      "name": "Nahai Imperial Edict Scroll",
+      "desc": "An original imperial decree bearing the jade seal, long lost among commoners.",
+      "origin": "An original mid-dynasty scroll of imperial grace issued under the Nahai Dynasty with crisp vermilion seals on silk, scattered when palace archives were dispersed and kept in secret collections.",
+      "meaning": "Witness to a dynasty's rise and fall"
+    },
+    "silver_tea_set": {
+      "name": "Russian Silver Samovar",
+      "desc": "A Tula-crafted silver samovar complete with matching tea set.",
+      "origin": "Wrought by a famed Tula workshop in the mid-nineteenth century and brought south to Caronia by merchant caravans, long gracing aristocratic salons and guild parlors.",
+      "meaning": "Art of hospitality"
+    },
+    "royal_crown_jewel": {
+      "name": "Lost Crown Pearl",
+      "desc": "Reputedly a lustrous pearl fallen from a Khan's diadem.",
+      "origin": "Legend tells it loosened from the central mount of an ancient Khan's coronation crown during palace turmoil, passing through a century of private vaults before reappearing at a North City night auction.",
+      "meaning": "Supreme distinction"
+    },
+    "bujin_porcelain": {
+      "name": "Bujin Blue-Glaze Porcelain Plate",
+      "desc": "A luminous imperial kiln porcelain platter fired in Bujin with heraldic motifs.",
+      "origin": "Fired by the Bujin imperial kilns adapting Eastern blue-and-white techniques for banquet ware, featuring a clear luminous glaze and a dated workshop mark on the base.",
+      "meaning": "Everyday refinement"
+    },
+    "strait_compass": {
+      "name": "Strait Mariner's Sextant",
+      "desc": "A weathered brass sextant left behind by a veteran Caronian Strait captain.",
+      "origin": "Belonged to the most seasoned master mariner of Tinghe Port, accompanying him through thirty years of fog and gales across the Caronian Strait until its brass vernier gained a warm patina.",
+      "meaning": "Steady navigation"
+    },
+    "cavalry_saber": {
+      "name": "Imperial Guard Ceremonial Saber",
+      "desc": "A dress saber of the Caronian Guard Cavalry with a double-headed eagle scabbard.",
+      "origin": "Issued exclusively to officers of the Caronian Guard Cavalry for state parades and royal ceremonies, engraved by master armorers at the capital arsenal in very limited numbers.",
+      "meaning": "Honor and vigilance"
+    },
+    "royal_brooch": {
+      "name": "Empress Emerald Brooch",
+      "desc": "A court brooch set with a Ural emerald, dispersed from an old noble estate.",
+      "origin": "Set with a high-clarity Ural emerald in delicate gold filigree, originally presented by the court to titled ladies before entering the auction market when an old estate declined.",
+      "meaning": "Splendor and poise"
+    },
+    "chronicle_codex": {
+      "name": "Rare Codex of the Caronian Chronicles",
+      "desc": "A vellum-bound early imperial chronicle illuminated with gold-leaf crests.",
+      "origin": "An official chronicle compiled by court historians in the founding years of Caronia recording laws, taxation, and treaties; once held in the imperial library, this sole copy survived later upheavals.",
+      "meaning": "Wisdom of history"
+    },
+    "imperial_scepter": {
+      "name": "Holy Aminoac Ceremonial Scepter",
+      "desc": "A jeweled gilded coronation scepter fragment from the old empire.",
+      "origin": "The upper finial of the ceremonial coronation scepter from the zenith of the Holy Aminoac Empire, encrusted with rubies and sapphires around the imperial crest.",
+      "meaning": "Echo of imperial grandeur"
+    }
   },
   "curioItems": {
     "curio_candlestick": { "name": "Silver-Plated Candelabra", "desc": "An ornate vintage three-branch candelabra often displayed on aristocratic dining tables." },

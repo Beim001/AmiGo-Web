@@ -3,7 +3,7 @@ import type { Game } from './useGameState';
 import { addHeirloom, getHeirlooms } from '../lib/family';
 import { clampReputation, CHARITY_UNIT, charityRemaining } from '../lib/reputation';
 import { eventDef, resolveOption, optionBlocked } from '../lib/simEvents';
-import { heirloomById, heirloomReputationOf } from '../lib/heirlooms';
+import { heirloomById, heirloomReputationOf, heirloomSourceForEvent } from '../lib/heirlooms';
 import { addCase, appealCase, loadCases, saveCases, suitCase } from '../lib/court';
 import { JAIL_REPUTATION, crimeLabel, savePrison, sentenceTo, isInPrison } from '../lib/prison';
 import { CHILD_JOB_KEY } from '../lib/lineage';
@@ -104,19 +104,11 @@ export const usePlayerActions = ({
     if (result.heirloom) {
       const h = heirloomById(result.heirloom);
       const alreadyOwned = getHeirlooms(family).some((item) => item.id === result.heirloom);
-      const SOURCE: Record<string, string> = {
-        army: '参军',
-        rescue: '见义勇为',
-        antique: '旧货摊',
-        kin_legacy: '远亲遗赠',
-        house_cache: '老宅窖藏',
-        caravan_trade: '商队交易',
-      };
       if (!alreadyOwned) {
         setFamily((prev) =>
           addHeirloom(prev, {
             id: result.heirloom!,
-            source: SOURCE[def.id] ?? def.title,
+            source: heirloomSourceForEvent(def.id, def.title),
             year: gameYear,
             month: gameMonth,
             keeper: '当家人',

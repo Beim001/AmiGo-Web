@@ -38,6 +38,8 @@ interface DevToolsPanelProps {
   onOpenAuctionNow: () => void;
   /** 补齐全部可拍卖传家宝（测试古玩拍品与委托拍卖出售） */
   onFillAuctionHeirlooms: () => void;
+  /** 发放 4 部典籍传家宝（测试传家宝详情弹窗由来与剧情预告） */
+  onGrantScriptureHeirlooms: () => void;
   /** 简洁模式开关（第 49 题） */
   simpleMode: boolean;
   onToggleSimpleMode: () => void;
@@ -100,6 +102,7 @@ export const DevToolsPanel: React.FC<DevToolsPanelProps> = ({
   onUnlockAllAchievements,
   onOpenAuctionNow,
   onFillAuctionHeirlooms,
+  onGrantScriptureHeirlooms,
   simpleMode,
   onToggleSimpleMode,
   smartFastForward,
@@ -292,6 +295,9 @@ export const DevToolsPanel: React.FC<DevToolsPanelProps> = ({
               </button>
               <button disabled={!isRegistered} onClick={onFillAuctionHeirlooms} className={`${btn} w-full mt-1.5`}>
                 集齐可拍卖传家宝（测试古玩与委托出售）
+              </button>
+              <button disabled={!isRegistered} onClick={onGrantScriptureHeirlooms} className={`${btn} w-full mt-1.5`}>
+                获得 4 部典籍传家宝（测试详情与由来）
               </button>
               <button
                 onClick={() => {
