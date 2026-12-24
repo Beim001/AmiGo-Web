@@ -34,13 +34,21 @@
     "ticketBought": "🎟️ Ticket purchased (-{{price}} {{symbol}}) — welcome",
     "lotMissing": "Lot not found",
     "lotFallbackName": "Lot",
+    "alreadyOwned": "Your family already owns \"{{name}}\"",
     "passed": "You passed on \"{{name}}\"",
     "bidRequired": "Please enter a bid",
     "bidNoMoney": "Insufficient cash ({{want}} {{symbol}} needed, {{coins}} {{symbol}} on hand)",
     "bidInvalid": "Invalid bid",
     "outbid": "Another bidder raised to {{price}} {{symbol}}. Bid higher?",
-    "wonBuyout": "🎉 Bought out \"{{name}}\" for {{paid}} {{symbol}}",
-    "wonHammer": "🎉 Sold! Won \"{{name}}\" for {{paid}} {{symbol}}"
+    "wonBuyout": "🎉 Bought out \"{{name}}\" for {{paid}} {{symbol}} (Rep +{{rep}})",
+    "wonHammer": "🎉 Sold! Won \"{{name}}\" for {{paid}} {{symbol}} (Rep +{{rep}})",
+    "wonCurioBuyout": "🎉 Bought out curio \"{{name}}\" for {{paid}} {{symbol}}; added to family assets",
+    "wonCurioHammer": "🎉 Sold! Won curio \"{{name}}\" for {{paid}} {{symbol}}; added to family assets",
+    "consignNeedAdmitted": "You must enter this auction before consigning an heirloom",
+    "consignNotOwned": "Your family does not currently own that heirloom",
+    "consignAncestral": "Ancestral Valentin heirlooms cannot be consigned for sale",
+    "consignSold": "🔨 \"{{name}}\" sold for {{hammer}} {{symbol}} (fee {{commission}} {{symbol}}); net +{{net}} {{symbol}}, Rep -{{rep}}",
+    "consignSoldNoRep": "🔨 \"{{name}}\" sold for {{hammer}} {{symbol}} (fee {{commission}} {{symbol}}); net +{{net}} {{symbol}}"
   },
   "cloudConflict": {
     "title": "☁️ Conflicting Saves Detected",

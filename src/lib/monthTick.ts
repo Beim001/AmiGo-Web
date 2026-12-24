@@ -22,6 +22,8 @@ import {
   checkCoup,
   getOrigin,
   getHeirlooms,
+  getCurios,
+  getConsignedHeirloomIds,
   promoteFamily,
   demoteFamily,
   INTIMACY_MULTIPLIER,
@@ -36,7 +38,7 @@ import { relationLabel } from './kinship';
 import { chronicleLocalized, guardianNameLabel } from './familyDisplay';
 import { familyNetWorth } from './familyRank';
 import { monthlyKinJobs, kinIncomeTotal } from './kinJobs';
-import { Auction, AUCTION_CHANCE, generateAuction, isInvited, heirloomsValue } from './heirlooms';
+import { Auction, AUCTION_CHANCE, generateAuction, isInvited, heirloomsValue, curiosValue } from './heirlooms';
 import { SimEventInstance, rollMonthlyEvent } from './simEvents';
 import { LifeLogI18n, LogCategory } from './lifeLog';
 import type { Appearance } from './appearance';
@@ -142,8 +144,8 @@ export interface MonthResult {
   /** 新出现的推演事件；没有时给出「本月无事发生」文案（未登记时两者都为 null） */
   simEvent: SimEventInstance | null;
   simQuiet: string | null;
-  /** open：开办（generateAuction 也可能返回 null）；close：上个月的拍卖会结束；none：不变 */
-  auction: { action: 'open'; next: Auction | null; invited: boolean } | { action: 'close' } | { action: 'none' };
+  /** open：开办拍卖会（传家宝不足时由普通古玩补足）；close：上个月的拍卖会结束；none：不变 */
+  auction: { action: 'open'; next: Auction; invited: boolean } | { action: 'close' } | { action: 'none' };
   /** 本月刚进入的历史大事件（利率上浮） */
   enteredEvent: RateEvent | null;
   died: boolean;
@@ -532,7 +534,7 @@ export const advanceMonth = (input: MonthInput, rng: () => number = Math.random)
       bankTotals.deposit,
       bankTotals.loan,
       guardianship?.held ?? 0,
-      heirloomsValue(getHeirlooms(fam)),
+      heirloomsValue(getHeirlooms(fam)) + curiosValue(getCurios(fam)),
       kinIncomeTotal(buildFamilyMembers(fam, { playerName, playerGender: gender, playerAge: currentAge, playerOccupation, gameYear, gameMonth })),
     );
     const promo = checkPromotion(getOrigin(fam).classId, netWorthNow, clampReputation(reputation + repDelta));
@@ -587,15 +589,20 @@ export const advanceMonth = (input: MonthInput, rng: () => number = Math.random)
     }
   }
 
-  // 8b. 拍卖会：每月随机开办（第 33 题）；上个月的拍卖会到期结束
+  // 8b. 拍卖会：每月随机开办；上个月的拍卖会到期结束
   let auction: MonthResult['auction'] = { action: 'none' };
   if (isRegistered && newHealth > 0 && rng() < AUCTION_CHANCE) {
     const invited = isInvited(getOrigin(fam).classId, reputation);
-    const next = generateAuction(nextY, nextM, getHeirlooms(fam).map((h) => h.id), invited, rng);
+    const next = generateAuction(
+      nextY,
+      nextM,
+      getHeirlooms(fam).map((h) => h.id),
+      invited,
+      rng,
+      getConsignedHeirloomIds(fam),
+    );
     auction = { action: 'open', next, invited };
-    if (next) {
-      notes.push(invited ? i18n.t('game:monthNotes.auctionInvited') : i18n.t('game:monthNotes.auctionTicket'));
-    }
+    notes.push(invited ? i18n.t('game:monthNotes.auctionInvited') : i18n.t('game:monthNotes.auctionTicket'));
   } else if (input.hasAuction) {
     auction = { action: 'close' };
   }

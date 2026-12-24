@@ -12,7 +12,7 @@ import { reputationLevelLabel } from '../lib/reputation';
 import { TRAITS, traitText } from '../lib/traits';
 import { APPEARANCE_PARTS, appearanceOptionLabel, appearancePartLabel } from '../lib/appearance';
 import { GIFTS, TASTES, giftQualityLabel, giftTasteLabel, giftText } from '../lib/gifts';
-import { HEIRLOOMS, heirloomQualityLabel, heirloomSourceLabel, heirloomText } from '../lib/heirlooms';
+import { CURIOS, HEIRLOOMS, curioText, heirloomQualityLabel, heirloomSourceLabel, heirloomText } from '../lib/heirlooms';
 import { SIM_EVENTS, resolveOption, simEventText, simOptionText, simResultText } from '../lib/simEvents';
 import { FUTURE_WELFARE, RELIEFS, futureWelfareText, reliefBlocked, reliefText } from '../lib/welfare';
 import { barredJobCategoryLabel, crimeLabel, prisonBlockText } from '../lib/prison';
@@ -216,6 +216,13 @@ describe('语言切换与页面元数据同步', () => {
       expect(heirloomText(h.id).desc).not.toMatch(cjk);
       expect(heirloomText(h.id).meaning).not.toMatch(cjk);
       expect(heirloomQualityLabel(h.quality)).not.toMatch(cjk);
+    }
+    for (const curio of CURIOS) {
+      expect(curioText(curio.id).name).not.toMatch(cjk);
+      expect(curioText(curio.id).desc).not.toMatch(cjk);
+    }
+    for (const src of ['拍卖会', '远亲遗赠', '老宅窖藏', '商队交易']) {
+      expect(heirloomSourceLabel(src)).not.toMatch(cjk);
     }
     expect(heirloomSourceLabel('拍卖会')).toBe('Auction');
     for (const ev of SIM_EVENTS) {

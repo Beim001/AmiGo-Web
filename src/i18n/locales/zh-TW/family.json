@@ -65,17 +65,23 @@
     "cohesionHint": "族人平均好感",
     "wealth": "財力",
     "influence": "影響力",
+    "influenceWithHeirlooms": "聲望 {{rep}} + 傳家寶 +{{bonus}}",
     "you": "（你）",
     "lazy": "偷懶",
     "rowStats": "{{classLabel}} · 凝聚 {{cohesion}} · 財力 {{wealth}} · 影響 {{influence}}",
     "branches": "分家出去的支系",
-    "formula": "綜合分 = 凝聚力 × 30% + 財力 × 40% + 影響力 × 30%"
+    "formula": "綜合分 = 凝聚力 × 30% + 財力 × 40% + 影響力 × 30%（影響力含聲望與傳家寶件數加成）"
   },
   "heirlooms": {
-    "auctionOpen": "本月北城拍賣會開幕，前往競拍",
-    "hint": "傳家寶可在拍賣會拍得，也可能在「機遇」推演事件中獲得（如參軍獲授勳章）。估價計入家族財力。",
+    "auctionOpen": "本月北城拍賣會開幕，前往競拍或委託出售",
+    "hint": "傳家寶可在拍賣會拍得或由「機遇」事件獲得，按品質提升聲望，並計入家族財力與排行影響力；非祖傳傳家寶可在拍賣會委託出售。",
     "empty": "{{surname}}家族尚無傳家之寶。",
-    "meta": "{{source}} · {{year}} 年 · 估價 {{value}} {{symbol}}"
+    "meta": "{{source}} · {{year}} 年 · 估價 {{value}} {{symbol}}",
+    "repBonus": "聲望 +{{rep}}",
+    "ancestralTag": "祖傳不可售",
+    "curiosTitle": "普通古玩資產（{{count}} 件）",
+    "curiosTotal": "總估價 {{total}} {{symbol}}",
+    "curiosHint": "在拍賣會拍得的普通古玩計入家族財力，不計入傳家寶收藏與聲望。"
   },
   "chronicleYear": "{{year}}年",
   "member": {
@@ -141,6 +147,9 @@
     "参军": "參軍",
     "见义勇为": "見義勇為",
     "旧货摊": "舊貨攤",
+    "远亲遗赠": "遠親遺贈",
+    "老宅窖藏": "老宅窖藏",
+    "商队交易": "商隊交易",
     "机遇": "機遇"
   },
   "heirloomItems": {
@@ -150,6 +159,9 @@
     "army_medal": { "name": "帝國軍功勳章", "desc": "服役期間因作戰英勇而獲授的銀質勳章。", "meaning": "保家衛國的榮光" },
     "rescue_ring": { "name": "貴族謝恩戒指", "desc": "救下落水的貴族小姐後，對方家族贈予的家徽戒指。", "meaning": "一段義舉的見證" },
     "antique_watch": { "name": "古董航海懷錶", "desc": "舊貨攤上淘來的航海懷錶，錶蓋內刻著一艘帆船。", "meaning": "慧眼識珠" },
+    "kin_locket": { "name": "銀質家族懷墜", "desc": "遠房老親臨終託人送來的鎏銀懷墜，內嵌早年手繪的家族紋樣。", "meaning": "血脈相承的牽掛" },
+    "cellar_goblet": { "name": "古銅鎏金聖杯", "desc": "翻修老宅地窖夾牆時挖出的聖阿米諾斯舊制鎏金聖杯，工藝精湛。", "meaning": "歲月的饋贈" },
+    "caravan_astrolabe": { "name": "絲路黃銅星盤", "desc": "從過境商隊手中換來的波斯古制黃銅星盤，刻度仍清晰可辨。", "meaning": "遠方的視野" },
     "persian_vase": { "name": "波斯青金石花瓶", "desc": "據說出自第一次波阿戰爭後波斯宮廷流出的珍藏。", "meaning": "異域珍寶" },
     "khan_sword": { "name": "汗國鑲金彎刀", "desc": "達爾米萊克汗國舊物，刀柄鑲有紅寶石。", "meaning": "草原的記憶" },
     "old_map": { "name": "聖阿米諾斯帝國古地圖", "desc": "繪製於卡羅尼亞建國之前的羊皮古地圖。", "meaning": "故土的輪廓" },
@@ -157,7 +169,21 @@
     "amber_necklace": { "name": "裡海琥珀項鍊", "desc": "裡海沿岸出產的蜜蠟琥珀，色澤溫潤。", "meaning": "家人的祝福" },
     "imperial_edict": { "name": "納海王朝敕令卷軸", "desc": "蓋有帝皇玉璽的敕令原件，流落民間多年。", "meaning": "王朝興衰的見證" },
     "silver_tea_set": { "name": "俄式銀質茶炊", "desc": "圖拉工匠打造的銀質茶炊，配整套茶具。", "meaning": "待客之道" },
-    "royal_crown_jewel": { "name": "寶冠遺珠", "desc": "據傳是某位汗王寶冠上脫落的明珠。", "meaning": "無上的尊榮" }
+    "royal_crown_jewel": { "name": "寶冠遺珠", "desc": "據傳是某位汗王寶冠上脫落的明珠。", "meaning": "無上的尊榮" },
+    "bujin_porcelain": { "name": "布津藍釉瓷盤", "desc": "布津皇家官窯燒製的藍釉紋章大盤，釉色清亮。", "meaning": "煙火與雅趣" },
+    "strait_compass": { "name": "海峽航海六分儀", "desc": "卡羅尼亞海峽老船長遺留的黃銅六分儀，歷經百次遠航。", "meaning": "行穩致遠" },
+    "cavalry_saber": { "name": "御林騎兵禮劍", "desc": "卡羅尼亞近衛騎兵團儀仗禮劍，劍鞘雕有雙頭鷹浮紋。", "meaning": "榮光與守護" },
+    "royal_brooch": { "name": "皇后祖母綠胸針", "desc": "鑲嵌烏拉爾祖母綠的宮廷胸針，曾隨舊朝貴族流落民間。", "meaning": "華貴與風範" },
+    "chronicle_codex": { "name": "《卡羅尼亞編年志》孤本", "desc": "羊皮精裝的帝國早期編年史孤本，卷首繪有金箔徽記。", "meaning": "鑑往知來" },
+    "imperial_scepter": { "name": "聖阿米諾斯儀仗權杖", "desc": "舊帝國加冕典禮所用的鎏金權杖殘件，鑲滿紅藍寶石。", "meaning": "鼎盛的迴響" }
+  },
+  "curioItems": {
+    "curio_candlestick": { "name": "鍍銀三叉燭台", "desc": "造型典雅的舊式銀鍍燭台，常擺在貴族客廳長桌上。" },
+    "curio_snuffbox": { "name": "琺瑯鼻菸盒", "desc": "盒蓋飾有細膩彩釉花卉紋樣的收藏級鼻菸盒。" },
+    "curio_tapestry": { "name": "高加索羊毛掛毯", "desc": "手工編織的幾何紋樣羊毛掛毯，色澤厚重耐久。" },
+    "curio_clock": { "name": "黃銅壁爐座鐘", "desc": "雕花黃銅外殼的機械座鐘，走時沉穩準確。" },
+    "curio_painting": { "name": "布津港風景油畫", "desc": "描繪十九世紀布津港冬日帆影的畫廊原作。" },
+    "curio_chess": { "name": "象牙雕花西洋棋", "desc": "成套精雕細琢的古董西洋棋，配胡桃木棋盤匣。" }
   },
   "orphanage": "帝國育嬰堂",
   "generations": {

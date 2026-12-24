@@ -65,17 +65,23 @@
     "cohesionHint": "Avg. member affinity",
     "wealth": "Wealth",
     "influence": "Influence",
+    "influenceWithHeirlooms": "Rep {{rep}} + Heirlooms +{{bonus}}",
     "you": " (You)",
     "lazy": "Casual",
     "rowStats": "{{classLabel}} · Cohesion {{cohesion}} · Wealth {{wealth}} · Influence {{influence}}",
     "branches": "Cadet Branches Split Off",
-    "formula": "Composite Score = Cohesion × 30% + Wealth × 40% + Influence × 30%"
+    "formula": "Composite Score = Cohesion × 30% + Wealth × 40% + Influence × 30% (Influence includes Reputation + Heirloom count bonus)"
   },
   "heirlooms": {
-    "auctionOpen": "North City Auction House is open this month — enter to bid",
-    "hint": "Heirlooms can be won at auction or earned via Opportunity events (e.g., military medals). Their appraised value counts toward family wealth.",
+    "auctionOpen": "North City Auction House is open — bid or consign",
+    "hint": "Heirlooms can be won at auction or earned via Opportunity events. They grant quality Reputation bonuses and count toward family wealth and Influence; non-ancestral heirlooms may be consigned at auction.",
     "empty": "House {{surname}} owns no heirlooms yet.",
-    "meta": "{{source}} · Year {{year}} · Est. {{value}} {{symbol}}"
+    "meta": "{{source}} · Year {{year}} · Est. {{value}} {{symbol}}",
+    "repBonus": "Rep +{{rep}}",
+    "ancestralTag": "Ancestral",
+    "curiosTitle": "Ordinary Curio Assets ({{count}})",
+    "curiosTotal": "Total Est. {{total}} {{symbol}}",
+    "curiosHint": "Ordinary curios won at auction count toward family wealth, not heirloom collections or Reputation."
   },
   "chronicleYear": "Year {{year}}",
   "member": {
@@ -141,6 +147,9 @@
     "参军": "Military Service",
     "见义勇为": "Heroic Rescue",
     "旧货摊": "Junk Stall",
+    "远亲遗赠": "Kin Bequest",
+    "老宅窖藏": "Estate Cache",
+    "商队交易": "Caravan Trade",
     "机遇": "Opportunity"
   },
   "heirloomItems": {
@@ -150,6 +159,9 @@
     "army_medal": { "name": "Imperial War Medal", "desc": "A silver medal awarded for gallantry during military service.", "meaning": "Glory of defending the realm" },
     "rescue_ring": { "name": "Noble Gratitude Ring", "desc": "A signet ring gifted by a noble house after you rescued their drowning daughter.", "meaning": "Witness to a noble deed" },
     "antique_watch": { "name": "Antique Nautical Watch", "desc": "A maritime pocket watch found at a junk stall, engraved inside with a sailing ship.", "meaning": "A keen eye for treasure" },
+    "kin_locket": { "name": "Silver Family Locket", "desc": "A silver-gilt locket bequeathed by a distant elder relative, inlaid with an early hand-painted family crest.", "meaning": "Enduring bonds of kinship" },
+    "cellar_goblet": { "name": "Gilded Bronze Chalice", "desc": "An antique Holy Aminoac gilded chalice unearthed behind a false wall in the old family cellar.", "meaning": "Gift of bygone eras" },
+    "caravan_astrolabe": { "name": "Silk Road Brass Astrolabe", "desc": "An antique Persian brass astrolabe traded from a passing caravan, its engravings still sharp.", "meaning": "Vision beyond the horizon" },
     "persian_vase": { "name": "Persian Lapis Vase", "desc": "Said to have come from the Persian court after the First Perso-Aminoac War.", "meaning": "Exotic treasure" },
     "khan_sword": { "name": "Gilded Khanate Saber", "desc": "A relic of the Darmilek Khanate with a ruby-inlaid hilt.", "meaning": "Memory of the steppe" },
     "old_map": { "name": "Holy Aminoac Empire Parchment Map", "desc": "A parchment map drawn before the founding of Caronia.", "meaning": "Contours of the homeland" },
@@ -157,7 +169,21 @@
     "amber_necklace": { "name": "Caspian Amber Necklace", "desc": "Warm honey-amber beads gathered along the Caspian shore.", "meaning": "Blessing of kin" },
     "imperial_edict": { "name": "Nahai Imperial Edict Scroll", "desc": "An original imperial decree bearing the jade seal, long lost among commoners.", "meaning": "Witness to a dynasty's rise and fall" },
     "silver_tea_set": { "name": "Russian Silver Samovar", "desc": "A Tula-crafted silver samovar complete with matching tea set.", "meaning": "Art of hospitality" },
-    "royal_crown_jewel": { "name": "Lost Crown Pearl", "desc": "Reputedly a lustrous pearl fallen from a Khan's diadem.", "meaning": "Supreme distinction" }
+    "royal_crown_jewel": { "name": "Lost Crown Pearl", "desc": "Reputedly a lustrous pearl fallen from a Khan's diadem.", "meaning": "Supreme distinction" },
+    "bujin_porcelain": { "name": "Bujin Blue-Glaze Porcelain Plate", "desc": "A luminous imperial kiln porcelain platter fired in Bujin with heraldic motifs.", "meaning": "Everyday refinement" },
+    "strait_compass": { "name": "Strait Mariner's Sextant", "desc": "A weathered brass sextant left behind by a veteran Caronian Strait captain.", "meaning": "Steady navigation" },
+    "cavalry_saber": { "name": "Imperial Guard Ceremonial Saber", "desc": "A dress saber of the Caronian Guard Cavalry with a double-headed eagle scabbard.", "meaning": "Honor and vigilance" },
+    "royal_brooch": { "name": "Empress Emerald Brooch", "desc": "A court brooch set with a Ural emerald, dispersed from an old noble estate.", "meaning": "Splendor and poise" },
+    "chronicle_codex": { "name": "Rare Codex of the Caronian Chronicles", "desc": "A vellum-bound early imperial chronicle illuminated with gold-leaf crests.", "meaning": "Wisdom of history" },
+    "imperial_scepter": { "name": "Holy Aminoac Ceremonial Scepter", "desc": "A jeweled gilded coronation scepter fragment from the old empire.", "meaning": "Echo of imperial grandeur" }
+  },
+  "curioItems": {
+    "curio_candlestick": { "name": "Silver-Plated Candelabra", "desc": "An ornate vintage three-branch candelabra often displayed on aristocratic dining tables." },
+    "curio_snuffbox": { "name": "Enamel Snuffbox", "desc": "A collector's snuffbox decorated with delicate painted floral enamel." },
+    "curio_tapestry": { "name": "Caucasian Wool Tapestry", "desc": "A handwoven wool wall hanging featuring rich geometric motifs." },
+    "curio_clock": { "name": "Brass Mantel Clock", "desc": "A carved brass mechanical clock with a steady, resonant tick." },
+    "curio_painting": { "name": "Bujin Harbor Landscape Painting", "desc": "An original gallery oil painting depicting winter sails at Bujin Harbor." },
+    "curio_chess": { "name": "Carved Ivory Chess Set", "desc": "A finely carved antique chess set housed in a walnut board case." }
   },
   "orphanage": "Imperial Foundling Home",
   "generations": {

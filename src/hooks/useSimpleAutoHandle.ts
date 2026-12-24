@@ -9,6 +9,7 @@ import {
   applyInteraction,
   buildFamilyMembers,
   canInteract,
+  getHeirlooms,
   type FamilyMemberView,
 } from '../lib/family';
 import { affinityBonus, traitById, traitText } from '../lib/traits';
@@ -17,7 +18,8 @@ import { CURRENCY } from '../data/seasons';
 import { VACCINE_SUCCESS, diseaseLabel, vaccinesAvailable } from '../lib/disease';
 import { autoOptionIndex, runSimpleAutoMaintenance } from '../lib/simpleMode';
 import { giftAffinityGain, giftById, giftText, removeGift } from '../lib/gifts';
-import { heirloomById } from '../lib/heirlooms';
+import { heirloomById, heirloomReputationOf } from '../lib/heirlooms';
+import { clampReputation } from '../lib/reputation';
 import { eventDef, resolveOption, simEventText, simResultText } from '../lib/simEvents';
 import { addLifeLog } from '../lib/lifeLog';
 import { isMinor } from '../lib/monthly';
@@ -73,6 +75,7 @@ export const useSimpleAutoHandle = ({
     setSimScore,
     setGiftInventory,
     setAntibodies,
+    setReputation,
   } = game.setters;
 
   const runAutoHandle = (): string[] => {
@@ -167,12 +170,34 @@ export const useSimpleAutoHandle = ({
       }
       if (result.heirloom) {
         const h = heirloomById(result.heirloom);
-        fam = addHeirloom(fam, { id: result.heirloom, source: def.title, year: gameYear, month: gameMonth, keeper: '当家人' });
-        if (h) {
-          addLifeLog('大事', `获得传家宝：${h.name}`, h.desc, undefined, {
-            key: 'heirloomGained',
-            params: { heirloomId: h.id, name: h.name, desc: h.desc },
+        const alreadyOwned = getHeirlooms(fam).some((item) => item.id === result.heirloom);
+        if (!alreadyOwned) {
+          const SOURCE: Record<string, string> = {
+            army: '参军',
+            rescue: '见义勇为',
+            antique: '旧货摊',
+            kin_legacy: '远亲遗赠',
+            house_cache: '老宅窖藏',
+            caravan_trade: '商队交易',
+          };
+          fam = addHeirloom(fam, {
+            id: result.heirloom,
+            source: SOURCE[def.id] ?? def.title,
+            year: gameYear,
+            month: gameMonth,
+            keeper: '当家人',
+            repGranted: true,
           });
+          const repGain = heirloomReputationOf(result.heirloom);
+          if (repGain > 0) {
+            setReputation((r) => clampReputation(r + repGain));
+          }
+          if (h) {
+            addLifeLog('大事', `获得传家宝：${h.name}`, h.desc, undefined, {
+              key: 'heirloomGained',
+              params: { heirloomId: h.id, name: h.name, desc: h.desc },
+            });
+          }
         }
       }
     }

@@ -210,6 +210,30 @@
       "r1s": "Appraised as a genuine antique nautical pocket watch!",
       "r1f": "Turned out to be a counterfeit upon inspection."
     },
+    "kin_legacy": {
+      "headline": "Letter About a Distant Relative's Bequest",
+      "opt0": "Send condolences by post",
+      "opt1": "Travel to attend and claim keepsake",
+      "r0": "You sent a condolence letter and incense, letting the matter rest.",
+      "r1s": "The estate steward solemnly handed you the Silver Family Locket named in the will.",
+      "r1f": "The long journey cost 1,200 {{symbol}}, and distant kin had already divided everything."
+    },
+    "house_cache": {
+      "headline": "Hollow Wall Found During Cellar Repairs",
+      "opt0": "Patch it simply",
+      "opt1": "Spend 4,000 {{symbol}} to open the wall",
+      "r0": "You had the masons seal the crack and saved the expense.",
+      "r1s": "Behind the wall sat a centuries-old Gilded Bronze Chalice!",
+      "r1f": "Only rotted timber lay behind the masonry — a wasted outlay."
+    },
+    "caravan_trade": {
+      "headline": "Passing Caravan Offers an Old Astrolabe",
+      "opt0": "Browse without buying",
+      "opt1": "Pay 6,000 {{symbol}} for the astrolabe",
+      "r0": "You strolled through the caravan camp and headed home.",
+      "r1s": "An appraiser confirmed it as a genuine Silk Road Brass Astrolabe!",
+      "r1f": "A closer polish revealed a modern imitation — money lost."
+    },
     "grandkids": {
       "headline": "Grandchildren Come to Visit",
       "opt0": "Give gift money",
@@ -463,6 +487,18 @@
     "auctionWon": {
       "title": "Won Heirloom: {{name}}",
       "desc": "Won at North City Auction House for {{paid}} {{symbol}}."
+    },
+    "auctionCurioBuyout": {
+      "title": "Won Curio: {{name}}",
+      "desc": "Bought out at North City Auction House for {{paid}} {{symbol}}; added to family assets."
+    },
+    "auctionCurioWon": {
+      "title": "Won Curio: {{name}}",
+      "desc": "Won at North City Auction House for {{paid}} {{symbol}}; added to family assets."
+    },
+    "heirloomConsigned": {
+      "title": "Consigned Heirloom: {{name}}",
+      "desc": "Sold at North City Auction House for {{hammer}} {{symbol}} (fee {{commission}} {{symbol}}); net {{net}} {{symbol}}, Reputation -{{rep}}."
     },
     "heirloomGained": {
       "title": "Obtained Heirloom: {{name}}",

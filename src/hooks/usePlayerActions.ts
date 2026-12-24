@@ -1,9 +1,9 @@
 import { useTranslation } from 'react-i18next';
 import type { Game } from './useGameState';
-import { addHeirloom } from '../lib/family';
+import { addHeirloom, getHeirlooms } from '../lib/family';
 import { clampReputation, CHARITY_UNIT, charityRemaining } from '../lib/reputation';
 import { eventDef, resolveOption, optionBlocked } from '../lib/simEvents';
-import { heirloomById } from '../lib/heirlooms';
+import { heirloomById, heirloomReputationOf } from '../lib/heirlooms';
 import { addCase, appealCase, loadCases, saveCases, suitCase } from '../lib/court';
 import { JAIL_REPUTATION, crimeLabel, savePrison, sentenceTo, isInPrison } from '../lib/prison';
 import { CHILD_JOB_KEY } from '../lib/lineage';
@@ -28,7 +28,7 @@ export const usePlayerActions = ({
   setShowSuccession: (show: boolean) => void;
 }) => {
   const { t } = useTranslation('app');
-  const { isRegistered, playerName, coins, health, gameYear, gameMonth, charity, simEvents, godMode } = game.state;
+  const { isRegistered, playerName, coins, health, gameYear, gameMonth, charity, simEvents, godMode, family } = game.state;
   const { setCoins, setHealth, setFamily, setReputation, setCharity, setSimEvents, setSimScore } = game.setters;
 
   // 特质（第 27 题）、声望（第 22 题）
@@ -40,7 +40,9 @@ export const usePlayerActions = ({
     try {
       localStorage.setItem(CURRENT_JOB_KEY, '');
       localStorage.removeItem(CHILD_JOB_KEY);
-    } catch (e) {}
+    } catch (err) {
+      console.warn('[角色] 入狱清理职业存档失败', err);
+    }
     changeReputation(JAIL_REPUTATION);
     // 服刑期间可以到法院上诉（第 67.6 题）
     saveCases(addCase(loadCases(), appealCase(crime, gameYear, gameMonth)));
@@ -77,8 +79,9 @@ export const usePlayerActions = ({
     const inst = simEvents.find((e) => e.uid === uid);
     const def = inst ? eventDef(inst) : undefined;
     const option = def?.options[optionIndex];
-    if (!inst || !def || !option || optionBlocked(option, coins)) return null;
-    // 狱中不能处理推演事件（第 67.7 题）
+    if (!inst || !def || !option || optionBlocked(option, coins)) {
+      return null;
+    }
     if (isInPrison()) {
       showToast(t('toast.inPrison'));
       return null;
@@ -92,18 +95,44 @@ export const usePlayerActions = ({
     addLifeLog('大事', def.headline, `${option.label}：${result.text}`, undefined, {
       simEvent: { id: def.id, optionIndex, succeeded: result.succeeded, jailed: Boolean(result.jail), symbol: CURRENCY.symbol },
     });
-    if (result.jail) showToast(jailPlayer(result.jail.crime, result.jail.months));
-    // 受害或挨打后可到法院起诉（第 67.6 题）
-    if (result.lawsuit) saveCases(addCase(loadCases(), suitCase(result.lawsuit, gameYear, gameMonth, inst.uid)));
+    if (result.jail) {
+      showToast(jailPlayer(result.jail.crime, result.jail.months));
+    }
+    if (result.lawsuit) {
+      saveCases(addCase(loadCases(), suitCase(result.lawsuit, gameYear, gameMonth, inst.uid)));
+    }
     if (result.heirloom) {
       const h = heirloomById(result.heirloom);
-      const SOURCE: Record<string, string> = { army: '参军', rescue: '见义勇为', antique: '旧货摊' };
-      setFamily((prev) => addHeirloom(prev, { id: result.heirloom!, source: SOURCE[def.id] ?? def.title, year: gameYear, month: gameMonth, keeper: '当家人' }));
-      if (h) {
-        addLifeLog('大事', `获得传家宝：${h.name}`, h.desc, undefined, {
-          key: 'heirloomGained',
-          params: { heirloomId: h.id, name: h.name, desc: h.desc },
-        });
+      const alreadyOwned = getHeirlooms(family).some((item) => item.id === result.heirloom);
+      const SOURCE: Record<string, string> = {
+        army: '参军',
+        rescue: '见义勇为',
+        antique: '旧货摊',
+        kin_legacy: '远亲遗赠',
+        house_cache: '老宅窖藏',
+        caravan_trade: '商队交易',
+      };
+      if (!alreadyOwned) {
+        setFamily((prev) =>
+          addHeirloom(prev, {
+            id: result.heirloom!,
+            source: SOURCE[def.id] ?? def.title,
+            year: gameYear,
+            month: gameMonth,
+            keeper: '当家人',
+            repGranted: true,
+          }),
+        );
+        const repGain = heirloomReputationOf(result.heirloom);
+        if (repGain > 0) {
+          changeReputation(repGain);
+        }
+        if (h) {
+          addLifeLog('大事', `获得传家宝：${h.name}`, h.desc, undefined, {
+            key: 'heirloomGained',
+            params: { heirloomId: h.id, name: h.name, desc: h.desc },
+          });
+        }
       }
     }
     if (isRegistered && newHealth <= 0) {

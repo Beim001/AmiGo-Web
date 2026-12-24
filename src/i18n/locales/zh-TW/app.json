@@ -34,13 +34,21 @@
     "ticketBought": "🎟️ 已購買門票（-{{price}} {{symbol}}），歡迎入場",
     "lotMissing": "拍品不存在",
     "lotFallbackName": "拍品",
+    "alreadyOwned": "家族已收藏「{{name}}」，無需重複競拍",
     "passed": "你放棄了「{{name}}」",
     "bidRequired": "請輸入出價",
     "bidNoMoney": "現金不足（需要 {{want}} {{symbol}}，現金 {{coins}} {{symbol}}）",
     "bidInvalid": "出價無效",
     "outbid": "其他競買人跟價到 {{price}} {{symbol}}，要繼續加價嗎？",
-    "wonBuyout": "🎉 一口價以 {{paid}} {{symbol}} 拍得「{{name}}」",
-    "wonHammer": "🎉 落槌！以 {{paid}} {{symbol}} 拍得「{{name}}」"
+    "wonBuyout": "🎉 一口價以 {{paid}} {{symbol}} 拍得「{{name}}」（聲望 +{{rep}}）",
+    "wonHammer": "🎉 落槌！以 {{paid}} {{symbol}} 拍得「{{name}}」（聲望 +{{rep}}）",
+    "wonCurioBuyout": "🎉 一口價以 {{paid}} {{symbol}} 拍得古玩「{{name}}」，已計入家族資產",
+    "wonCurioHammer": "🎉 落槌！以 {{paid}} {{symbol}} 拍得古玩「{{name}}」，已計入家族資產",
+    "consignNeedAdmitted": "需先進入本場拍賣會才可委託拍賣",
+    "consignNotOwned": "家族目前未持有該傳家寶",
+    "consignAncestral": "瓦倫丁祖傳之寶不可委託出售",
+    "consignSold": "🔨 「{{name}}」以 {{hammer}} {{symbol}} 成交（佣金 {{commission}} {{symbol}}），實得 +{{net}} {{symbol}}，聲望 -{{rep}}",
+    "consignSoldNoRep": "🔨 「{{name}}」以 {{hammer}} {{symbol}} 成交（佣金 {{commission}} {{symbol}}），實得 +{{net}} {{symbol}}"
   },
   "cloudConflict": {
     "title": "☁️ 發現兩份不同的存檔",

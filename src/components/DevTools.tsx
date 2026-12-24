@@ -1,7 +1,7 @@
 import React from 'react';
 import { useGameApp } from '../contexts/GameAppContext';
 import { DevToolsPanel } from './DevToolsPanel';
-import { addChildForTesting, buildFamilyMembers, getHeirlooms } from '../lib/family';
+import { addChildForTesting, addHeirloom, buildFamilyMembers, getConsignedHeirloomIds, getHeirlooms } from '../lib/family';
 import {
   ACHIEVEMENTS,
   clearAchievementsForTesting,
@@ -14,7 +14,8 @@ import {
 import { BEAUTY_TRAIT, applyBeauty, randomAppearance } from '../lib/appearance';
 import { DISEASES, antibodyNames } from '../lib/disease';
 import { addGifts, giftCount } from '../lib/gifts';
-import { generateAuction, isInvited } from '../lib/heirlooms';
+import { HEIRLOOMS, generateAuction, heirloomReputationOf, isInvited } from '../lib/heirlooms';
+import { clampReputation } from '../lib/reputation';
 import { layoffAllForTesting } from '../lib/kinJobs';
 import { familyAllowance } from '../lib/allowance';
 import { submitSeasonScore } from '../lib/authClient';
@@ -30,7 +31,7 @@ export const DevTools: React.FC = () => {
   const { game, derived, overlays, cloud, seasonMine, simpleMode, setSimpleMode, showToast, actions, dev } = useGameApp();
   const { isRegistered, gender, playerName, coins, gameYear, gameMonth, family, playerTraits, reputation, giftInventory, antibodies } =
     game.state;
-  const { setCoins, setBirthRegisteredYear, setFamily, setPlayerTraits, setAppearance, setAntibodies, setAuction, setGiftInventory } =
+  const { setCoins, setBirthRegisteredYear, setFamily, setPlayerTraits, setAppearance, setAntibodies, setAuction, setGiftInventory, setReputation } =
     game.setters;
   const { currentAge, playerOccupation, familyClass } = derived;
   const membersParams = { playerName, playerGender: gender, playerAge: currentAge, playerOccupation, gameYear, gameMonth };
@@ -51,8 +52,8 @@ export const DevTools: React.FC = () => {
         setBirthRegisteredYear(regYear);
         try {
           localStorage.setItem('amigo_birth_registered_year', String(regYear));
-        } catch {
-          // 存储不可用时忽略
+        } catch (err) {
+          console.warn('[开发工具] 保存出生登记年份失败', err);
         }
         showToast(`🛠️ 年龄已设为 ${age} 岁`);
       }}
@@ -111,13 +112,36 @@ export const DevTools: React.FC = () => {
           gameMonth,
           getHeirlooms(family).map((h) => h.id),
           isInvited(familyClass.id, reputation),
+          Math.random,
+          getConsignedHeirloomIds(family),
         );
-        if (!next) {
-          showToast('🛠️ 已拥有全部可拍卖的传家宝');
-          return;
-        }
         setAuction(next);
         overlays.open('auction');
+      }}
+      onFillAuctionHeirlooms={() => {
+        const ownedIds = new Set(getHeirlooms(family).map((h) => h.id));
+        const toAdd = HEIRLOOMS.filter((h) => h.auctionable && !ownedIds.has(h.id));
+        if (toAdd.length === 0) {
+          showToast('🛠️ 已集齐全部可拍卖传家宝，可立即开办拍卖会测试古玩拍品与委托出售');
+          return;
+        }
+        const repAdded = toAdd.reduce((sum, h) => sum + heirloomReputationOf(h.id), 0);
+        setFamily((prev) => {
+          let nextFam = prev;
+          for (const h of toAdd) {
+            nextFam = addHeirloom(nextFam, {
+              id: h.id,
+              source: '拍卖会',
+              year: gameYear,
+              month: gameMonth,
+              keeper: '当家人',
+              repGranted: true,
+            });
+          }
+          return nextFam;
+        });
+        setReputation((r) => clampReputation(r + repAdded));
+        showToast(`🛠️ 已补齐 ${toAdd.length} 件可拍卖传家宝（声望 +${repAdded}）`);
       }}
       giftTotal={giftCount(giftInventory)}
       giftsGiven={readGiftsGiven()}

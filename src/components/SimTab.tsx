@@ -11,14 +11,11 @@ import {
   simResultText,
 } from '../lib/simEvents';
 import {
-  Briefcase,
-  BookOpen,
   ChevronLeft,
   CheckCircle,
   Sparkles,
   RotateCcw,
   Clock,
-  Skull,
   Scroll,
   Wallet,
   Snowflake,
@@ -40,6 +37,8 @@ import {
   Gem,
   Watch,
   Gavel,
+  Amphora,
+  Compass,
 } from 'lucide-react';
 import { CURRENCY } from '../data/seasons';
 
@@ -63,6 +62,9 @@ const EVENT_ICONS: Record<SimEventDef['icon'], React.ElementType> = {
   medal: Medal,
   ring: Gem,
   watch: Watch,
+  gem: Gem,
+  vase: Amphora,
+  map: Compass,
 };
 
 export interface SimTabProps {

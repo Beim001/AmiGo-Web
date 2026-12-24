@@ -17,8 +17,27 @@
   "customBid": "自訂出價，至少 {{min}}",
   "bid": "出價",
   "pass": "放棄",
+  "tabs": {
+    "buy": "競拍拍品",
+    "consign": "委託拍賣 ({{count}})"
+  },
+  "curioBadge": "普通古玩",
+  "curioNote": "普通古玩計入家族資產，不計入傳家寶收藏圖鑑與聲望。",
+  "repBonus": "聲望 +{{rep}}",
   "won": "🎉 以 {{paid}} {{symbol}} 拍得，已收入家族傳家寶",
+  "wonCurio": "🎉 以 {{paid}} {{symbol}} 拍得，已計入家族普通古玩資產",
   "lost": "已結束：被其他競買人以 {{price}} {{symbol}} 拍走",
+  "consign": {
+    "rules": "可將家族已擁有的傳家寶交由拍賣行委託出售：按估價 {{minPct}}%–{{maxPct}}% 隨機成交，並扣除 {{feePct}}% 佣金。售出後將扣回該件傳家寶對應的品質聲望，拍品會回流拍賣池，日後仍可能再次拍回。瓦倫丁祖傳三件不可出售。",
+    "empty": "家族目前沒有可展示的傳家寶。",
+    "estimate": "估價 {{value}} {{symbol}} · 預計扣佣實得 {{minNet}}–{{maxNet}} {{symbol}}",
+    "sourceMeta": "{{source}} · {{year}} 年獲得",
+    "sellButton": "委託拍賣",
+    "confirmButton": "確認出售（聲望 -{{rep}}）",
+    "confirmButtonNoRep": "確認出售",
+    "cancel": "取消",
+    "ancestralLocked": "祖傳 · 不可出售"
+  },
   "errors": {
     "closed": "這件拍品已經結束競拍",
     "alreadyLeading": "你已經是最高出價者",

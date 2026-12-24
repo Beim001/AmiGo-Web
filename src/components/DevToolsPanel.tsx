@@ -36,6 +36,8 @@ interface DevToolsPanelProps {
   onUnlockAllAchievements: () => void;
   /** 立即在本月开办一场拍卖会 */
   onOpenAuctionNow: () => void;
+  /** 补齐全部可拍卖传家宝（测试古玩拍品与委托拍卖出售） */
+  onFillAuctionHeirlooms: () => void;
   /** 简洁模式开关（第 49 题） */
   simpleMode: boolean;
   onToggleSimpleMode: () => void;
@@ -97,6 +99,7 @@ export const DevToolsPanel: React.FC<DevToolsPanelProps> = ({
   achievementProgress,
   onUnlockAllAchievements,
   onOpenAuctionNow,
+  onFillAuctionHeirlooms,
   simpleMode,
   onToggleSimpleMode,
   smartFastForward,
@@ -286,6 +289,9 @@ export const DevToolsPanel: React.FC<DevToolsPanelProps> = ({
               <div className="text-[9px] text-gray-500 font-bold mt-1.5">角色去世时会自动停止。</div>
               <button disabled={!isRegistered} onClick={onOpenAuctionNow} className={`${btn} w-full mt-2`}>
                 立即开办本月拍卖会
+              </button>
+              <button disabled={!isRegistered} onClick={onFillAuctionHeirlooms} className={`${btn} w-full mt-1.5`}>
+                集齐可拍卖传家宝（测试古玩与委托出售）
               </button>
               <button
                 onClick={() => {

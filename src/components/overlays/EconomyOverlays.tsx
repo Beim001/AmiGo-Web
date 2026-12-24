@@ -1,6 +1,7 @@
 import React from 'react';
 import { useGameApp } from '../../contexts/GameAppContext';
 import { useAuctionActions } from '../../hooks/useAuctionActions';
+import { getHeirlooms } from '../../lib/family';
 import { findFinanceBackground } from '../../lib/stockMarket';
 import { BankModal } from '../BankModal';
 import { StockModal } from '../StockModal';
@@ -28,7 +29,7 @@ export type EconomyOverlayId =
  */
 export const EconomyOverlay: React.FC<{ id: EconomyOverlayId }> = ({ id }) => {
   const { game, derived, overlays, actions } = useGameApp();
-  const { isRegistered, playerName, coins, health, gameYear, gameMonth, bankDeposit, bankLoan, auction } = game.state;
+  const { isRegistered, playerName, coins, health, gameYear, gameMonth, bankDeposit, bankLoan, auction, family } = game.state;
   const { setCoins, setHealth, setBankDeposit, setBankLoan } = game.setters;
   const { currentAge, familyClass, familyMembersView } = derived;
   const { open, close, swap } = overlays;
@@ -157,9 +158,11 @@ export const EconomyOverlay: React.FC<{ id: EconomyOverlayId }> = ({ id }) => {
         <AuctionModal
           auction={auction}
           coins={coins}
+          ownedHeirlooms={getHeirlooms(family)}
           onClose={() => close('auction')}
           onBuyTicket={auctionActions.buyTicket}
           onAction={auctionActions.handleLotAction}
+          onConsign={auctionActions.consignOwnedHeirloom}
         />
       );
   }

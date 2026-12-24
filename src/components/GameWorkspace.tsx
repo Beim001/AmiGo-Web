@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { useGameApp } from '../contexts/GameAppContext';
 import { childJobText, classLabel, readChildJob } from '../lib/lineage';
 import { diseaseLabel } from '../lib/disease';
-import { getHeirlooms } from '../lib/family';
+import { getCurios, getHeirlooms } from '../lib/family';
 import { readLifeLog, resolveLifeLogText } from '../lib/lifeLog';
 import { MAINTENANCE_COST } from '../lib/traits';
 import { JOB_POSITIONS, jobText, readCurrentJobId } from './JobModal';
@@ -61,7 +61,7 @@ export const GameWorkspace: React.FC = () => {
     antibodies,
   } = game.state;
   const { setCoins, setHealth, setFamily, setGiftInventory } = game.setters;
-  const { currentAge, playerOccupation, familyClass, familyOrigin, currentDisease, familyRanking, familyCohesion, familyWealth } =
+  const { currentAge, playerOccupation, familyClass, familyOrigin, currentDisease, familyRanking, familyCohesion, familyWealth, familyInfluence } =
     derived;
   const { open } = overlays;
   const auctionOpen = !!auction && auction.year === gameYear && auction.month === gameMonth;
@@ -218,11 +218,13 @@ export const GameWorkspace: React.FC = () => {
           onGoToBirthRegistration={() => open('birth')}
           playerTraits={playerTraits}
           reputation={reputation}
+          familyInfluence={familyInfluence}
           ranking={familyRanking}
           cohesion={familyCohesion}
           wealth={familyWealth}
           guardianship={guardianship}
           heirlooms={getHeirlooms(family)}
+          curios={getCurios(family)}
           giftInventory={giftInventory}
           lazy={simple.usedSimpleMode}
           playerAntibodies={antibodies}

@@ -1,11 +1,11 @@
 import { useEffect, useMemo } from 'react';
 import type { Game } from './useGameState';
-import { buildFamilyMembers, getHeirlooms, getOrigin, type FamilyMemberView, type FamilyOrigin } from '../lib/family';
+import { buildFamilyMembers, getCurios, getHeirlooms, getOrigin, type FamilyMemberView, type FamilyOrigin } from '../lib/family';
 import { randomAppearance, applyBeauty, BEAUTY_TRAIT } from '../lib/appearance';
 import { classById, idleOccupationLabel, rollPlayerLifespan, type SocialClass } from '../lib/lineage';
 import { diseaseInfo, type DiseaseInfo } from '../lib/disease';
-import { familyCohesion as familyCohesionOf, familyNetWorth, rankFamilies } from '../lib/familyRank';
-import { heirloomsValue } from '../lib/heirlooms';
+import { effectiveFamilyInfluence, familyCohesion as familyCohesionOf, familyNetWorth, rankFamilies } from '../lib/familyRank';
+import { curiosValue, heirloomById, heirloomsValue } from '../lib/heirlooms';
 import { kinIncomeTotal } from '../lib/kinJobs';
 import { JOB_POSITIONS, jobText, readCurrentJobId } from '../components/JobModal';
 
@@ -19,6 +19,7 @@ export interface GameDerived {
   familyMembersView: FamilyMemberView[];
   familyCohesion: number;
   familyWealth: number;
+  familyInfluence: number;
   familyRanking: ReturnType<typeof rankFamilies>;
 }
 
@@ -59,8 +60,8 @@ export const useGameDerived = (game: Game): GameDerived => {
     }
     try {
       localStorage.setItem('amigo_player_name', playerName);
-    } catch {
-      // 存储不可用时忽略
+    } catch (err) {
+      console.warn('[角色] 保存角色名失败', err);
     }
   }, [isRegistered, playerName]);
 
@@ -112,10 +113,20 @@ export const useGameDerived = (game: Game): GameDerived => {
         bankDeposit,
         bankLoan,
         guardianship?.held ?? 0,
-        heirloomsValue(getHeirlooms(family)),
+        heirloomsValue(getHeirlooms(family)) + curiosValue(getCurios(family)),
         kinIncomeTotal(familyMembersView),
       ),
     [coins, bankDeposit, bankLoan, guardianship, family, familyMembersView],
+  );
+
+  const validHeirloomCount = useMemo(
+    () => getHeirlooms(family).filter((item) => Boolean(heirloomById(item.id))).length,
+    [family],
+  );
+
+  const familyInfluence = useMemo(
+    () => effectiveFamilyInfluence(reputation, validHeirloomCount),
+    [reputation, validHeirloomCount],
   );
 
   const familyRanking = useMemo(
@@ -126,11 +137,11 @@ export const useGameDerived = (game: Game): GameDerived => {
           classLabel: familyOrigin.classLabel,
           cohesion: familyCohesion,
           wealth: familyWealth,
-          influence: reputation,
+          influence: familyInfluence,
         },
         gameYear,
       ),
-    [familyOrigin.surname, familyOrigin.classLabel, familyCohesion, familyWealth, reputation, gameYear],
+    [familyOrigin.surname, familyOrigin.classLabel, familyCohesion, familyWealth, familyInfluence, gameYear],
   );
 
   return {
@@ -142,6 +153,7 @@ export const useGameDerived = (game: Game): GameDerived => {
     familyMembersView,
     familyCohesion,
     familyWealth,
+    familyInfluence,
     familyRanking,
   };
 };

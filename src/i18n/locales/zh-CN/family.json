@@ -65,17 +65,23 @@
     "cohesionHint": "族人平均好感",
     "wealth": "财力",
     "influence": "影响力",
+    "influenceWithHeirlooms": "声望 {{rep}} + 传家宝 +{{bonus}}",
     "you": "（你）",
     "lazy": "偷懒",
     "rowStats": "{{classLabel}} · 凝聚 {{cohesion}} · 财力 {{wealth}} · 影响 {{influence}}",
     "branches": "分家出去的支系",
-    "formula": "综合分 = 凝聚力 × 30% + 财力 × 40% + 影响力 × 30%"
+    "formula": "综合分 = 凝聚力 × 30% + 财力 × 40% + 影响力 × 30%（影响力含声望与传家宝件数加成）"
   },
   "heirlooms": {
-    "auctionOpen": "本月北城拍卖会开幕，前往竞拍",
-    "hint": "传家宝可在拍卖会拍得，也可能在「机遇」推演事件中获得（如参军获授勋章）。估价计入家族财力。",
+    "auctionOpen": "本月北城拍卖会开幕，前往竞拍或委托出售",
+    "hint": "传家宝可在拍卖会拍得或由「机遇」事件获得，按品质提升声望，并计入家族财力与排行影响力；非祖传传家宝可在拍卖会委托出售。",
     "empty": "{{surname}}家族尚无传家之宝。",
-    "meta": "{{source}} · {{year}} 年 · 估价 {{value}} {{symbol}}"
+    "meta": "{{source}} · {{year}} 年 · 估价 {{value}} {{symbol}}",
+    "repBonus": "声望 +{{rep}}",
+    "ancestralTag": "祖传不可售",
+    "curiosTitle": "普通古玩资产（{{count}} 件）",
+    "curiosTotal": "总估价 {{total}} {{symbol}}",
+    "curiosHint": "在拍卖会拍得的普通古玩计入家族财力，不计入传家宝收藏与声望。"
   },
   "chronicleYear": "{{year}}年",
   "member": {
@@ -141,6 +147,9 @@
     "参军": "参军",
     "见义勇为": "见义勇为",
     "旧货摊": "旧货摊",
+    "远亲遗赠": "远亲遗赠",
+    "老宅窖藏": "老宅窖藏",
+    "商队交易": "商队交易",
     "机遇": "机遇"
   },
   "heirloomItems": {
@@ -150,6 +159,9 @@
     "army_medal": { "name": "帝国军功勋章", "desc": "服役期间因作战英勇而获授的银质勋章。", "meaning": "保家卫国的荣光" },
     "rescue_ring": { "name": "贵族谢恩戒指", "desc": "救下落水的贵族小姐后，对方家族赠予的家徽戒指。", "meaning": "一段义举的见证" },
     "antique_watch": { "name": "古董航海怀表", "desc": "旧货摊上淘来的航海怀表，表盖内刻着一艘帆船。", "meaning": "慧眼识珠" },
+    "kin_locket": { "name": "银质家族怀坠", "desc": "远房老亲临终托人送来的鎏银怀坠，内嵌早年手绘的家族纹样。", "meaning": "血脉相承的牵挂" },
+    "cellar_goblet": { "name": "古铜鎏金圣杯", "desc": "翻修老宅地窖夹墙时挖出的圣阿米诺斯旧制鎏金圣杯，工艺精湛。", "meaning": "岁月的馈赠" },
+    "caravan_astrolabe": { "name": "丝路黄铜星盘", "desc": "从过境商队手中换来的波斯古制黄铜星盘，刻度仍清晰可辨。", "meaning": "远方的视野" },
     "persian_vase": { "name": "波斯青金石花瓶", "desc": "据说出自第一次波阿战争后波斯宫廷流出的珍藏。", "meaning": "异域珍宝" },
     "khan_sword": { "name": "汗国镶金弯刀", "desc": "达尔米莱克汗国旧物，刀柄镶有红宝石。", "meaning": "草原的记忆" },
     "old_map": { "name": "圣阿米诺斯帝国古地图", "desc": "绘制于卡罗尼亚建国之前的羊皮古地图。", "meaning": "故土的轮廓" },
@@ -157,7 +169,21 @@
     "amber_necklace": { "name": "里海琥珀项链", "desc": "里海沿岸出产的蜜蜡琥珀，色泽温润。", "meaning": "家人的祝福" },
     "imperial_edict": { "name": "纳海王朝敕令卷轴", "desc": "盖有帝皇玉玺的敕令原件，流落民间多年。", "meaning": "王朝兴衰的见证" },
     "silver_tea_set": { "name": "俄式银质茶炊", "desc": "图拉工匠打造的银质茶炊，配整套茶具。", "meaning": "待客之道" },
-    "royal_crown_jewel": { "name": "宝冠遗珠", "desc": "据传是某位汗王宝冠上脱落的明珠。", "meaning": "无上的尊荣" }
+    "royal_crown_jewel": { "name": "宝冠遗珠", "desc": "据传是某位汗王宝冠上脱落的明珠。", "meaning": "无上的尊荣" },
+    "bujin_porcelain": { "name": "布津蓝釉瓷盘", "desc": "布津皇家官窑烧制的蓝釉纹章大盘，釉色清亮。", "meaning": "烟火与雅趣" },
+    "strait_compass": { "name": "海峡航海六分仪", "desc": "卡罗尼亚海峡老船长遗留的黄铜六分仪，历经百次远航。", "meaning": "行稳致远" },
+    "cavalry_saber": { "name": "御林骑兵礼剑", "desc": "卡罗尼亚近卫骑兵团仪仗礼剑，剑鞘雕有双头鹰浮纹。", "meaning": "荣光与守护" },
+    "royal_brooch": { "name": "皇后祖母绿胸针", "desc": "镶嵌乌拉尔祖母绿的宫廷胸针，曾随旧朝贵族流落民间。", "meaning": "华贵与风范" },
+    "chronicle_codex": { "name": "《卡罗尼亚编年志》孤本", "desc": "羊皮精装的帝国早期编年史孤本，卷首绘有金箔徽记。", "meaning": "鉴往知来" },
+    "imperial_scepter": { "name": "圣阿米诺斯仪仗权杖", "desc": "旧帝国加冕典礼所用的鎏金权杖残件，镶满红蓝宝石。", "meaning": "鼎盛的回响" }
+  },
+  "curioItems": {
+    "curio_candlestick": { "name": "镀银三叉烛台", "desc": "造型典雅的旧式银镀烛台，常摆在贵族客厅长桌上。" },
+    "curio_snuffbox": { "name": "珐琅鼻烟盒", "desc": "盒盖饰有细腻彩釉花卉纹样的收藏级鼻烟盒。" },
+    "curio_tapestry": { "name": "高加索羊毛挂毯", "desc": "手工编织的几何纹样羊毛挂毯，色泽厚重耐久。" },
+    "curio_clock": { "name": "黄铜壁炉座钟", "desc": "雕花黄铜外壳的机械座钟，走时沉稳准确。" },
+    "curio_painting": { "name": "布津港风景油画", "desc": "描绘十九世纪布津港冬日帆影的画廊原作。" },
+    "curio_chess": { "name": "象牙雕花国际象棋", "desc": "成套精雕细琢的古董象棋，配胡桃木棋盘匣。" }
   },
   "orphanage": "帝国育婴堂",
   "generations": {

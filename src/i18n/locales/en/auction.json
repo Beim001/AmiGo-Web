@@ -17,8 +17,27 @@
   "customBid": "Custom bid (min {{min}})",
   "bid": "Bid",
   "pass": "Pass",
+  "tabs": {
+    "buy": "Auction Lots",
+    "consign": "Consign ({{count}})"
+  },
+  "curioBadge": "Curio",
+  "curioNote": "Ordinary curios count toward family wealth but not heirloom collections or reputation.",
+  "repBonus": "Rep +{{rep}}",
   "won": "🎉 Won for {{paid}} {{symbol}}; added to Family Heirlooms",
+  "wonCurio": "🎉 Won for {{paid}} {{symbol}}; added to Family Curio Assets",
   "lost": "Closed: Sold to another bidder for {{price}} {{symbol}}",
+  "consign": {
+    "rules": "Consign owned heirlooms through the auction house: they sell for {{minPct}}%–{{maxPct}}% of appraised value minus a {{feePct}}% commission. Selling deducts the heirloom's quality reputation bonus and returns the item to the auction pool. The three ancestral Valentin heirlooms cannot be sold.",
+    "empty": "Your family currently owns no heirlooms.",
+    "estimate": "Est. {{value}} {{symbol}} · Net after fee {{minNet}}–{{maxNet}} {{symbol}}",
+    "sourceMeta": "{{source}} · Year {{year}}",
+    "sellButton": "Consign",
+    "confirmButton": "Confirm Sale (Rep -{{rep}})",
+    "confirmButtonNoRep": "Confirm Sale",
+    "cancel": "Cancel",
+    "ancestralLocked": "Ancestral · Cannot Sell"
+  },
   "errors": {
     "closed": "Bidding on this lot has already ended",
     "alreadyLeading": "You are already the highest bidder",

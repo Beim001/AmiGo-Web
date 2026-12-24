@@ -67,7 +67,29 @@ export interface SimEventDef {
   title: string;
   headline: string;
   desc: string;
-  icon: 'medal' | 'ring' | 'watch' | 'wallet' | 'snow' | 'herb' | 'alert' | 'water' | 'box' | 'bowl' | 'hand' | 'dice' | 'clock' | 'factory' | 'users' | 'bandage' | 'store' | 'pill' | 'baby';
+  icon:
+    | 'medal'
+    | 'ring'
+    | 'watch'
+    | 'gem'
+    | 'vase'
+    | 'map'
+    | 'wallet'
+    | 'snow'
+    | 'herb'
+    | 'alert'
+    | 'water'
+    | 'box'
+    | 'bowl'
+    | 'hand'
+    | 'dice'
+    | 'clock'
+    | 'factory'
+    | 'users'
+    | 'bandage'
+    | 'store'
+    | 'pill'
+    | 'baby';
   when: (ctx: SimContext) => boolean;
   options: [SimOption, SimOption];
 }
@@ -237,6 +259,33 @@ export const SIM_EVENTS: SimEventDef[] = [
     ],
   },
   {
+    id: 'kin_legacy', title: '机遇', headline: '远方老亲来信托付遗物', icon: 'gem',
+    desc: '一位早年迁往南方的远房老亲辞世，遗嘱中提及留有家族旧物待你亲自前往奔丧清点。',
+    when: (c) => c.age >= 18 && !c.ownedHeirlooms?.includes('kin_locket'),
+    options: [
+      { label: '寄信代为致意', hint: '稳妥', kind: 'safe', result: { text: '你寄去一份慰问信与香烛，此事就此作罢。' } },
+      { label: '亲自奔丧清点遗物', hint: '有风险 · 可能继承旧物', kind: 'risky', chance: 0.65, success: { heirloom: 'kin_locket', text: '老亲的管家把遗嘱中留给你的银质家族怀坠郑重交到你手中。' }, failure: { coins: -1200, text: `长途奔波花去 1,200 ${CURRENCY.symbol} 路费，遗物早已被旁支瓜分一空。` } },
+    ],
+  },
+  {
+    id: 'house_cache', title: '机遇', headline: '修缮老宅时发现中空夹墙', icon: 'vase',
+    desc: `泥瓦匠修补老宅地窖时敲出空响，怀疑墙后藏有旧朝窖藏，拆墙复原需工费 4,000 ${CURRENCY.symbol}。`,
+    when: (c) => c.age >= 20 && c.coins >= 4000 && !c.ownedHeirlooms?.includes('cellar_goblet'),
+    options: [
+      { label: '只做简单修补', hint: '稳妥', kind: 'safe', result: { text: '你让泥瓦匠糊好裂缝，省去一笔开销。' } },
+      { label: `花 4,000 ${CURRENCY.symbol} 拆墙深挖`, hint: '有风险 · 可能发现窖藏', kind: 'risky', requires: 4000, chance: 0.45, success: { coins: -4000, heirloom: 'cellar_goblet', text: '夹墙后藏着一只封存百年的古铜鎏金圣杯！' }, failure: { coins: -4000, text: '拆开后只有几块腐朽的旧木板，白花了一笔工钱。' } },
+    ],
+  },
+  {
+    id: 'caravan_trade', title: '机遇', headline: '过境商队暗中出售古星盘', icon: 'map',
+    desc: `一支来自里海南岸的商队在城郊歇脚，领队愿以 6,000 ${CURRENCY.symbol} 换出随行的一件波斯古星盘，真伪难辨。`,
+    when: (c) => c.age >= 18 && c.coins >= 6000 && !c.ownedHeirlooms?.includes('caravan_astrolabe'),
+    options: [
+      { label: '只看热闹不买', hint: '稳妥', kind: 'safe', result: { text: '你在商队营地逛了一圈便回去了。' } },
+      { label: `出价 6,000 ${CURRENCY.symbol} 换下星盘`, hint: '有风险 · 可能是稀世珍品', kind: 'risky', requires: 6000, chance: 0.5, success: { coins: -6000, heirloom: 'caravan_astrolabe', text: '行家验明这是真品丝路黄铜星盘，堪称稀世珍品！' }, failure: { coins: -6000, text: '仔细擦洗后发现只是近代仿铸的摆件，亏了一笔。' } },
+    ],
+  },
+  {
     id: 'grandkids', title: '天伦', headline: '孙辈们来看望你了', icon: 'baby',
     desc: '孩子们带着小孙子小孙女回家，一屋子热热闹闹。',
     when: (c) => c.age >= 60 && c.hasChildren,
@@ -348,7 +397,8 @@ export const readSimRecent = (): Record<string, number> => {
   try {
     const v = JSON.parse(localStorage.getItem(SIM_RECENT_KEY) || '{}');
     return v && typeof v === 'object' ? v : {};
-  } catch {
+  } catch (err) {
+    console.warn('[推演] 读取事件冷却记录失败', err);
     return {};
   }
 };
@@ -356,7 +406,9 @@ export const readSimRecent = (): Record<string, number> => {
 export const recordSimRecent = (defId: string, year: number, month: number) => {
   try {
     localStorage.setItem(SIM_RECENT_KEY, JSON.stringify({ ...readSimRecent(), [defId]: year * 12 + month }));
-  } catch {}
+  } catch (err) {
+    console.warn('[推演] 保存事件冷却记录失败', err);
+  }
 };
 
 export const rollMonthlyEvent = (

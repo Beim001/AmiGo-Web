@@ -22,6 +22,21 @@ import {
   SPLIT_AFTER_MONTHS,
   heirStartHealth,
   FOUNDER_START_HEALTH,
+  marry,
+  divorce,
+  adoptionBlocked,
+  adoptChild,
+  ADOPTION_MARRIED_YEARS,
+  checkCoup,
+  COUP_MONTHS,
+  COUP_AMBITION,
+  COUP_AFFINITY,
+  canInteract,
+  canDoInteraction,
+  applyInteraction,
+  SPOUSE_MEMBER_ID,
+  KIN_LIFESPAN_MIN,
+  KIN_LIFESPAN_MAX,
 } from './family';
 
 const YEAR = 1950;
@@ -221,5 +236,98 @@ describe('当家人的起始健康', () => {
   it('跳过子辈由孙辈继承时按相差的代数叠加；兄弟姐妹继承不叠加', () => {
     expect(heirStartHealth(60, 2, false)).toBe(80);
     expect(heirStartHealth(60, 0, false)).toBe(60);
+  });
+});
+
+describe('婚姻、领养、逼宫与互动规则', () => {
+  it('结婚与离婚正确维护配偶档案、前任配偶列表与好感清理', () => {
+    const married = marry(
+      INITIAL_FAMILY_STATE,
+      { name: '安娜·杜邦', gender: '女', age: 22, occupation: '画师', traits: [] },
+      YEAR,
+      MONTH,
+      () => 0.999,
+    );
+    expect(married.spouse?.name).toBe('安娜·杜邦');
+    expect(married.spouse?.lifespan).toBeGreaterThanOrEqual(KIN_LIFESPAN_MIN);
+    expect(married.spouse?.lifespan).toBeLessThanOrEqual(KIN_LIFESPAN_MAX);
+
+    const elderMarried = marry(
+      INITIAL_FAMILY_STATE,
+      { name: '伊万·杜邦', gender: '男', age: 58, occupation: '画师', traits: [] },
+      YEAR,
+      MONTH,
+      () => 0.999,
+    );
+    expect(elderMarried.spouse?.lifespan).toBe(KIN_LIFESPAN_MAX);
+
+    const withAffinity: FamilyState = {
+      ...married,
+      affinity: { [SPOUSE_MEMBER_ID]: 95 },
+      lastInteraction: { [SPOUSE_MEMBER_ID]: `${YEAR}-06` },
+    };
+    const divorced = divorce(withAffinity, YEAR + 2, MONTH);
+    expect(divorced.spouse).toBeNull();
+    expect(divorced.formerSpouses?.map((s) => s.name)).toEqual(['安娜·杜邦']);
+    expect(divorced.affinity[SPOUSE_MEMBER_ID]).toBeUndefined();
+    expect(divorced.lastInteraction[SPOUSE_MEMBER_ID]).toBeUndefined();
+  });
+
+  it('婚后满 20 年且无亲生子嗣时解锁领养，领养后记录养子并写入大事记', () => {
+    const married: FamilyState = {
+      ...INITIAL_FAMILY_STATE,
+      spouse: {
+        name: '安娜·杜邦',
+        gender: '女',
+        birthYear: YEAR - 45,
+        occupation: '画师',
+        marriedYear: YEAR - ADOPTION_MARRIED_YEARS + 1,
+        marriedMonth: MONTH,
+      },
+    };
+    expect(adoptionBlocked(married, YEAR, MONTH)).not.toBeNull();
+
+    const eligible: FamilyState = {
+      ...married,
+      spouse: { ...married.spouse!, marriedYear: YEAR - ADOPTION_MARRIED_YEARS },
+    };
+    expect(adoptionBlocked(eligible, YEAR, MONTH)).toBeNull();
+
+    const adopted = adoptChild(eligible, YEAR, MONTH, ALWAYS);
+    expect(adopted.child.adopted).toBe(true);
+    expect(adopted.state.children).toHaveLength(1);
+    expect(adopted.state.events.at(-1)?.title).toBe('领养子嗣');
+  });
+
+  it('富商与贵族家族中成年高野心低好感子嗣持续不满将触发逼宫，平民家族不触发', () => {
+    let state: FamilyState = {
+      ...INITIAL_FAMILY_STATE,
+      origin: { ...LEGACY_ORIGIN, isValentine: false, members: [] },
+      children: [person('heir', '男', 25, { ambition: COUP_AMBITION })],
+      affinity: { heir: COUP_AFFINITY },
+    };
+    const commonerCheck = checkCoup(state, view(state, 55), 'commoner');
+    expect(commonerCheck.coupBy).toBeNull();
+
+    let triggered: string | null = null;
+    for (let i = 0; i < COUP_MONTHS; i++) {
+      const res = checkCoup(state, view(state, 55), 'noble');
+      state = res.state;
+      triggered = res.coupBy;
+    }
+    expect(triggered).toBe('heir');
+  });
+
+  it('家族互动校验当月去重与请教长辈限制，并正确增加好感度', () => {
+    const state = family();
+    const members = view(state, 70);
+    const son = byId(members, 'a');
+    expect(canInteract(state, son, YEAR, MONTH)).toBeNull();
+    expect(canDoInteraction(son, 'consult', 70)).not.toBeNull();
+    expect(canDoInteraction(son, 'gift', 70)).toBeNull();
+
+    const next = applyInteraction(state, son, 'gift', YEAR, MONTH, 0, 10);
+    expect(next.affinity.a).toBe(100);
+    expect(canInteract(next, son, YEAR, MONTH)).not.toBeNull();
   });
 });

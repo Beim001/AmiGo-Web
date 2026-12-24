@@ -1,15 +1,28 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { traitNames, affinityBonus, traitText } from '../lib/traits';
 import { antibodyNames } from '../lib/disease';
 import { CharacterAvatar } from './CharacterAvatar';
 import { outfitFor } from '../data/clothing';
 import type { Appearance } from '../lib/appearance';
 import type { RankedFamily } from '../lib/familyRank';
-import { wealthScore } from '../lib/familyRank';
+import { effectiveFamilyInfluence, wealthScore } from '../lib/familyRank';
 import type { Guardianship } from '../lib/guardianship';
 import { reputationLevelLabel } from '../lib/reputation';
-import { OwnedHeirloom, heirloomById, QUALITY_STYLE, HeirloomDef, heirloomQualityLabel, heirloomSourceLabel, heirloomText } from '../lib/heirlooms';
-import { Medal, Watch, Gem, BookOpen, Swords, ScrollText, Amphora, Map as MapIcon2, Gavel } from 'lucide-react';
+import {
+  HEIRLOOM_REPUTATION,
+  HeirloomDef,
+  OwnedCurio,
+  OwnedHeirloom,
+  QUALITY_STYLE,
+  curioText,
+  curiosValue,
+  heirloomById,
+  heirloomQualityLabel,
+  heirloomSourceLabel,
+  heirloomText,
+  isSellableHeirloom,
+} from '../lib/heirlooms';
+import { Medal, Watch, Gem, BookOpen, Swords, ScrollText, Amphora, Map as MapIcon2, Gavel, Lock } from 'lucide-react';
 import { nextPromotion, classLabel } from '../lib/lineage';
 import { applySurname } from '../lib/names';
 import { recordGiftsGiven } from '../lib/achievements';
@@ -73,11 +86,13 @@ export interface FamilyTabProps {
   /** 当家人（玩家）的特质：「亲和」互动好感额外 +1 */
   playerTraits?: string[];
   reputation?: number;
+  familyInfluence?: number;
   ranking?: RankedFamily[];
   cohesion?: number;
   wealth?: number;
   guardianship?: Guardianship | null;
   heirlooms?: OwnedHeirloom[];
+  curios?: OwnedCurio[];
   /** 本月有拍卖会 */
   auctionOpen?: boolean;
   /** 这一世用过简洁模式：排行榜上标「偷懒」 */
@@ -116,11 +131,13 @@ export const FamilyTab: React.FC<FamilyTabProps> = ({
   onGoToBirthRegistration,
   playerTraits = [],
   reputation = 0,
+  familyInfluence,
   ranking = [],
   cohesion = 0,
   wealth = 0,
   guardianship = null,
   heirlooms = [],
+  curios = [],
   auctionOpen = false,
   onOpenAuction,
   giftInventory = {},
@@ -136,10 +153,19 @@ export const FamilyTab: React.FC<FamilyTabProps> = ({
   const [subTab, setSubTab] = useState<'tree' | 'ranking' | 'heirlooms' | 'chronicles'>('tree');
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
+  const toastTimerRef = useRef<number | null>(null);
   const [nameDraft, setNameDraft] = useState('');
   const [confirmRetire, setConfirmRetire] = useState<string | null>(null);
   const [showElders, setShowElders] = useState(false);
   const [showYounger, setShowYounger] = useState(false);
+
+  useEffect(() => {
+    return () => {
+      if (toastTimerRef.current !== null) {
+        window.clearTimeout(toastTimerRef.current);
+      }
+    };
+  }, []);
 
   /** 家主权限（第 73 题）：为 30 岁以上仍未婚的子女、孙辈包办婚事 */
   const handleArrange = (member: FamilyMemberView) => {
@@ -167,9 +193,19 @@ export const FamilyTab: React.FC<FamilyTabProps> = ({
   };
 
   const showToast = (msg: string) => {
+    if (toastTimerRef.current !== null) {
+      window.clearTimeout(toastTimerRef.current);
+    }
     setToastMessage(msg);
-    setTimeout(() => setToastMessage((prev) => (prev === msg ? null : prev)), 3000);
+    toastTimerRef.current = window.setTimeout(() => {
+      setToastMessage(null);
+      toastTimerRef.current = null;
+    }, 3000);
   };
+
+  const validHeirlooms = heirlooms.filter((owned) => Boolean(heirloomById(owned.id)));
+  const effectiveInfluence = familyInfluence ?? effectiveFamilyInfluence(reputation, validHeirlooms.length);
+  const appliedHeirloomBonus = Math.max(0, effectiveInfluence - Math.min(100, Math.max(0, reputation)));
 
   const members = buildFamilyMembers(family, {
     playerName,
@@ -505,8 +541,12 @@ export const FamilyTab: React.FC<FamilyTabProps> = ({
               </div>
               <div className="bg-[#21232e] rounded-lg border border-black p-1.5">
                 <div className="text-[10px] text-gray-400 font-bold">{t('ranking.influence')}</div>
-                <div className="text-sky-300 font-black text-sm">{reputation}</div>
-                <div className="text-[9px] text-gray-500 font-bold">{reputationLevelLabel(reputation)}</div>
+                <div className="text-sky-300 font-black text-sm">{effectiveInfluence}</div>
+                <div className="text-[9px] text-gray-500 font-bold truncate">
+                  {appliedHeirloomBonus > 0
+                    ? t('ranking.influenceWithHeirlooms', { rep: reputation, bonus: appliedHeirloomBonus })
+                    : reputationLevelLabel(reputation)}
+                </div>
               </div>
             </div>
             <div className="bg-[#2d2f3d] border-2 border-black rounded-xl p-2 shadow-[0_4px_0_#000] space-y-1.5">
@@ -555,20 +595,24 @@ export const FamilyTab: React.FC<FamilyTabProps> = ({
               </button>
             )}
             <p className="text-[10px] text-gray-500 font-bold text-center">{t('heirlooms.hint')}</p>
-            {heirlooms.length === 0 && (
+            {validHeirlooms.length === 0 && (
               <div className="bg-[#2d2f3d] border-2 border-black rounded-xl p-4 shadow-[0_4px_0_#000] text-center text-gray-400 text-xs font-bold">
                 {t('heirlooms.empty', { surname: origin.surname })}
               </div>
             )}
-            {heirlooms.map((owned) => {
+            {validHeirlooms.map((owned) => {
               const item = heirloomById(owned.id);
-              if (!item) return null;
+              if (!item) {
+                return null;
+              }
               const ICONS: Record<HeirloomDef['icon'], React.ElementType> = {
                 crown: Crown, building: Building2, shield: Shield, medal: Medal, watch: Watch, ring: Gem, book: BookOpen,
                 sword: Swords, gem: Gem, scroll: ScrollText, vase: Amphora, map: MapIcon2,
               };
               const Icon = ICONS[item.icon] ?? Sparkles;
               const ht = heirloomText(item.id);
+              const repBonus = HEIRLOOM_REPUTATION[item.quality];
+              const sellable = isSellableHeirloom(item.id);
               return (
                 <div key={owned.id} className="bg-[#2d2f3d] border-2 border-black rounded-xl p-3 shadow-[0_4px_0_#000] flex items-start gap-3">
                   <div className="w-12 h-12 rounded-xl bg-[#3b3c4d] border-2 border-black flex items-center justify-center flex-shrink-0 shadow-[0_2px_0_#000]">
@@ -576,22 +620,68 @@ export const FamilyTab: React.FC<FamilyTabProps> = ({
                   </div>
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center justify-between gap-2">
-                      <h3 className="text-white font-black text-sm">{ht.name}</h3>
-                      <span className={`text-[10px] font-black px-2 py-0.5 rounded border ${QUALITY_STYLE[item.quality]}`}>{heirloomQualityLabel(item.quality)}</span>
+                      <h3 className="text-white font-black text-sm truncate">{ht.name}</h3>
+                      <div className="flex items-center gap-1 shrink-0">
+                        <span className="text-[10px] font-black px-1.5 py-0.5 rounded border bg-sky-950/80 text-sky-300 border-sky-500/50">
+                          {t('heirlooms.repBonus', { rep: repBonus })}
+                        </span>
+                        <span className={`text-[10px] font-black px-2 py-0.5 rounded border ${QUALITY_STYLE[item.quality]}`}>
+                          {heirloomQualityLabel(item.quality)}
+                        </span>
+                      </div>
                     </div>
                     <p className="text-gray-300 text-xs font-bold mt-1 leading-tight">{ht.desc}</p>
-                    <div className="mt-2 pt-2 border-t border-gray-700/70 flex items-center justify-between gap-2">
+                    <div className="mt-2 pt-2 border-t border-gray-700/70 flex items-center justify-between gap-2 flex-wrap">
                       <span className="text-emerald-400 text-xs font-black flex items-center gap-1">
                         <Sparkles size={12} /> {ht.meaning}
                       </span>
-                      <span className="text-[10px] text-gray-400 font-bold text-right">
-                        {t('heirlooms.meta', { source: heirloomSourceLabel(owned.source), year: owned.year, value: item.value.toLocaleString(), symbol: CURRENCY.symbol })}
-                      </span>
+                      <div className="flex items-center gap-1.5 text-right">
+                        {!sellable && (
+                          <span className="text-[9px] font-black px-1.5 py-0.5 rounded bg-amber-950/70 text-amber-300 border border-amber-600/50 inline-flex items-center gap-0.5">
+                            <Lock size={9} /> {t('heirlooms.ancestralTag')}
+                          </span>
+                        )}
+                        <span className="text-[10px] text-gray-400 font-bold">
+                          {t('heirlooms.meta', { source: heirloomSourceLabel(owned.source), year: owned.year, value: item.value.toLocaleString(), symbol: CURRENCY.symbol })}
+                        </span>
+                      </div>
                     </div>
                   </div>
                 </div>
               );
             })}
+            {curios.length > 0 && (
+              <div className="bg-[#2d2f3d] border-2 border-black rounded-xl p-3 shadow-[0_4px_0_#000] space-y-2">
+                <div className="flex items-center justify-between gap-2 border-b border-gray-700/70 pb-1.5">
+                  <span className="text-amber-300 font-black text-xs">{t('heirlooms.curiosTitle', { count: curios.length })}</span>
+                  <span className="text-[10px] text-gray-300 font-mono font-bold">
+                    {t('heirlooms.curiosTotal', { total: curiosValue(curios).toLocaleString(), symbol: CURRENCY.symbol })}
+                  </span>
+                </div>
+                <p className="text-[10px] text-gray-400 font-bold">{t('heirlooms.curiosHint')}</p>
+                <div className="space-y-1.5">
+                  {curios.map((c) => {
+                    const ct = curioText(c.id);
+                    return (
+                      <div key={c.uid} className="bg-[#21232e] border border-black rounded-lg px-2.5 py-1.5 flex items-center justify-between gap-2 text-xs">
+                        <div className="min-w-0">
+                          <div className="text-white font-black truncate">{ct.name}</div>
+                          <div className="text-[10px] text-gray-400 font-bold truncate">{ct.desc}</div>
+                        </div>
+                        <div className="text-right shrink-0">
+                          <div className="text-amber-300 font-mono font-black text-[11px]">
+                            {c.value.toLocaleString()} {CURRENCY.symbol}
+                          </div>
+                          <div className="text-[9px] text-gray-500 font-bold">
+                            {c.year}.{c.month < 10 ? `0${c.month}` : c.month}
+                          </div>
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
           </div>
         )}
 
