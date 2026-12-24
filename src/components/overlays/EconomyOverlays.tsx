@@ -29,7 +29,7 @@ export type EconomyOverlayId =
  */
 export const EconomyOverlay: React.FC<{ id: EconomyOverlayId }> = ({ id }) => {
   const { game, derived, overlays, actions } = useGameApp();
-  const { isRegistered, playerName, coins, health, gameYear, gameMonth, bankDeposit, bankLoan, auction, family } = game.state;
+  const { isRegistered, playerName, coins, health, gameYear, gameMonth, bankDeposit, bankLoan, auction, family, militaryService } = game.state;
   const { setCoins, setHealth, setBankDeposit, setBankLoan } = game.setters;
   const { currentAge, familyClass, familyMembersView } = derived;
   const { open, close, swap } = overlays;
@@ -48,6 +48,7 @@ export const EconomyOverlay: React.FC<{ id: EconomyOverlayId }> = ({ id }) => {
           setBankLoan={setBankLoan}
           onOpenWealthChart={() => open('wealthChart')}
           gameYear={gameYear}
+          gameMonth={gameMonth}
         />
       );
     case 'stock':
@@ -89,6 +90,7 @@ export const EconomyOverlay: React.FC<{ id: EconomyOverlayId }> = ({ id }) => {
           setCoins={setCoins}
           age={currentAge}
           childLaborAllowed={isRegistered && familyClass.childLabor}
+          inMilitaryService={Boolean(militaryService)}
           gameYear={gameYear}
           gameMonth={gameMonth}
         />

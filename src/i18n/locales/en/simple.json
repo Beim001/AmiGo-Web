@@ -1,5 +1,7 @@
 {
   "monthText": "{{year}}-{{month}}",
+  "sovietTag": "Soviet Era",
+  "militaryTag": "Serving · {{left}} mo left",
   "fullMode": "Full Mode",
   "notBorn": "You haven't been born yet",
   "beBorn": "Be Born!",

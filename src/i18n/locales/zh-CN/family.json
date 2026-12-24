@@ -164,6 +164,7 @@
     "修道院藏书": "修道院藏书",
     "教堂修缮": "教堂修缮",
     "深山访古": "深山访古",
+    "神鹰军大起义": "神鹰军大起义",
     "机遇": "机遇"
   },
   "heirloomFutureStories": {
@@ -247,6 +248,12 @@
       "desc": "天原教根本典籍，以阿米诺斯族信仰为母本并融汇卡拉库姆诸族土教。",
       "origin": "隐居深山的阿米诺斯人自称“神使”，周游列国，以阿米诺斯族的信仰为母本，整合了卡拉库姆诸族的土教，编写了天原教的宗教典籍。",
       "meaning": "信仰融汇的圣典"
+    },
+    "eagle_badge": {
+      "name": "神鹰军徽",
+      "desc": "1880 年神鹰军大起义中由伊巴什守义军铸造的铜镀金鹰翼军徽。",
+      "origin": "1880 年神鹰军在伊巴什守起事围困厅和港时，秘密结社阿米诺斯神鹰会以黄铜与金箔铸造此徽颁予赴险参战的骨干成员。起义遭俄军镇压后，存世军徽多被销毁或深藏民间，成为卡罗尼亚反抗史的珍稀证物。",
+      "meaning": "乱世风骨的见证"
     },
     "persian_vase": {
       "name": "波斯青金石花瓶",
@@ -621,6 +628,8 @@
     "promoteDesc": "{{surname}}家族由{{fromClass}}晋升为{{toClass}}。{{reason}}",
     "demoteTitle": "家道中落",
     "demoteDesc": "{{surname}}家族资产长期缩水，由{{fromClass}}跌回{{toClass}}。",
+    "abolishNobilityTitle": "贵族与皇室特权废除",
+    "abolishNobilityDesc": "阿米诺斯苏维埃人民共和国成立后废除旧爵位与特权，{{surname}}家族由{{fromClass}}降为平民。",
     "splitTitle": "分家",
     "splitDesc": "{{relation}} {{name}} 长期对当家人不满，携一支族人分家出走。",
     "arrangeTitle": "为{{name}}包办婚事",

@@ -2,6 +2,8 @@
   "title": "Character",
   "calendarHint": "Click to open the Caronia Empire Calendar",
   "empire": "Caronia Empire",
+  "sovietEra": "Aminoac Soviet Era",
+  "militaryBadge": "🎖️ Military Duty · {{left}} mo left",
   "noRecordTitle": "[Citizen Record Not Created]",
   "noRecordDesc": "Birth Registration not completed; no citizen record found.",
   "noRecordHint": "Go to [Services] to complete Birth Registration and claim citizenship.",

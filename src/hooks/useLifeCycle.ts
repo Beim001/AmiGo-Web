@@ -57,6 +57,9 @@ export const useLifeCycle = ({
     setSimEvents,
     setSimScore,
     setSimQuiet,
+    setHistoricalRecords,
+    setMilitaryService,
+    setSecretSocietyInvited,
     setAppearance,
     setPlayerLifespan,
     setAntibodies,
@@ -94,6 +97,9 @@ export const useLifeCycle = ({
     } catch (e) {}
     clearLifeLog();
     setSimEvents([]);
+    setHistoricalRecords([]);
+    setMilitaryService(null);
+    setSecretSocietyInvited(false);
     // 第 61 题：捏脸结果；天生「倾国倾城」时改用预设外貌
     const beauty = applyBeauty(withBirthPrivilege(cls.id, randomTraits()), rollBeauty(), chosenAppearance ?? randomAppearance(generatedGender as '男' | '女'), generatedGender as '男' | '女');
     const traits = beauty.traits;
@@ -149,6 +155,9 @@ export const useLifeCycle = ({
     setDisease(null);
     setSimEvents([]);
     setSimScore(0);
+    setHistoricalRecords([]);
+    setMilitaryService(null);
+    setSecretSocietyInvited(false);
     setPlayerTraits([]);
     setPlayerLifespan(null);
     setAntibodies([]);

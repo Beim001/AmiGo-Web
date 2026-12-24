@@ -21,9 +21,22 @@ import { giftAffinityGain, giftById, giftText, removeGift } from '../lib/gifts';
 import { heirloomById, heirloomReputationOf, heirloomSourceForEvent } from '../lib/heirlooms';
 import { clampReputation } from '../lib/reputation';
 import { eventDef, resolveOption, simEventText, simResultText } from '../lib/simEvents';
+import {
+  autoHistoricalOptionId,
+  createMilitaryService,
+  historicalEventById,
+  historicalEventText,
+  historicalOptionsFor,
+  historicalResultText,
+  resolveHistoricalOption,
+  saveMilitaryService,
+  upsertHistoricalRecord,
+} from '../lib/historicalEvents';
 import { addLifeLog } from '../lib/lifeLog';
 import { isMinor } from '../lib/monthly';
-import { isInPrison } from '../lib/prison';
+import { isInPrison, recordOnRelease, saveCriminalRecord } from '../lib/prison';
+import { CHILD_JOB_KEY } from '../lib/lineage';
+import { CURRENT_JOB_KEY } from '../components/JobModal';
 import { addCase, loadCases, saveCases, suitCase } from '../lib/court';
 import { relationLabel } from '../lib/kinship';
 import i18n from '../i18n';
@@ -61,6 +74,7 @@ export const useSimpleAutoHandle = ({
     family,
     playerTraits,
     simEvents,
+    militaryService,
     giftInventory,
     antibodies,
     godMode,
@@ -73,6 +87,9 @@ export const useSimpleAutoHandle = ({
     setPlayerTraits,
     setSimEvents,
     setSimScore,
+    setHistoricalRecords,
+    setMilitaryService,
+    setSecretSocietyInvited,
     setGiftInventory,
     setAntibodies,
     setReputation,
@@ -140,7 +157,107 @@ export const useSimpleAutoHandle = ({
     let score = 0;
     const resolved: string[] = [];
     // 狱中不能处理推演事件
+    let activeMilitary = militaryService;
     for (const inst of isInPrison() ? [] : simEvents) {
+      const histDef = historicalEventById(inst.defId);
+      if (histDef) {
+        const histCtx = {
+          age: currentAge,
+          gender,
+          classId: familyClass.id,
+          coins: cash,
+          inPrison: false,
+          inMilitaryService: Boolean(activeMilitary),
+        };
+        const optionId = autoHistoricalOptionId(histDef, histCtx);
+        if (!optionId) {
+          continue;
+        }
+        const option = historicalOptionsFor(histDef, histCtx).find((o) => o.id === optionId);
+        const res = resolveHistoricalOption(histDef, optionId, histCtx);
+        if (!option || !res) {
+          continue;
+        }
+        cash = Math.max(0, cash + res.coins);
+        hp = godMode ? 100 : Math.max(0, Math.min(100, hp + res.health));
+        if (res.reputation !== 0) {
+          setReputation((r) => clampReputation(r + res.reputation));
+        }
+        score += res.score;
+        resolved.push(inst.uid);
+        setHistoricalRecords((prev) =>
+          upsertHistoricalRecord(prev, {
+            eventId: histDef.id,
+            year: inst.year,
+            month: inst.month,
+            mode: 'resolved',
+            optionId: res.optionId,
+            outcomeVariant: res.outcomeVariant,
+            ...(res.extraAmount !== undefined ? { extraAmount: res.extraAmount } : {}),
+            summary: res.text,
+            playerName,
+            age: currentAge,
+          }),
+        );
+        addLifeLog('大事', histDef.headline, `${option.label}：${res.text}`, undefined, {
+          historicalEvent: {
+            id: histDef.id,
+            optionId: res.optionId,
+            outcomeVariant: res.outcomeVariant,
+            ...(res.extraAmount !== undefined ? { extraAmount: res.extraAmount } : {}),
+            symbol: CURRENCY.symbol,
+          },
+        });
+        out.push(
+          i18n.t('simple:auto.event', {
+            headline: historicalEventText(histDef).headline,
+            result: historicalResultText(histDef, res.optionId, res.outcomeVariant, res.text, res.extraAmount),
+          }),
+        );
+        if (res.criminalRecord) {
+          saveCriminalRecord(recordOnRelease(res.criminalRecord.crime, gameYear, gameMonth));
+        }
+        if (res.grantSecretSociety) {
+          setSecretSocietyInvited(true);
+        }
+        if (res.startMilitaryService) {
+          try {
+            localStorage.setItem(CURRENT_JOB_KEY, '');
+            localStorage.removeItem(CHILD_JOB_KEY);
+          } catch (err) {
+            console.warn('[简洁模式] 入伍清理职业存档失败', err);
+          }
+          activeMilitary = createMilitaryService(histDef.id, gameYear, gameMonth, res.startMilitaryService);
+          saveMilitaryService(activeMilitary);
+          setMilitaryService(activeMilitary);
+        }
+        if (res.heirloom) {
+          const h = heirloomById(res.heirloom);
+          const alreadyOwned = getHeirlooms(fam).some((item) => item.id === res.heirloom);
+          if (!alreadyOwned) {
+            fam = addHeirloom(fam, {
+              id: res.heirloom,
+              source: heirloomSourceForEvent(histDef.id, histDef.title),
+              year: gameYear,
+              month: gameMonth,
+              keeper: '当家人',
+              repGranted: true,
+            });
+            const repGain = heirloomReputationOf(res.heirloom);
+            if (repGain > 0) {
+              setReputation((r) => clampReputation(r + repGain));
+            }
+            if (h) {
+              addLifeLog('大事', `获得传家宝：${h.name}`, h.desc, undefined, {
+                key: 'heirloomGained',
+                params: { heirloomId: h.id, name: h.name, desc: h.desc },
+              });
+            }
+          }
+        }
+        continue;
+      }
+
       const def = eventDef(inst);
       if (!def) {
         continue;

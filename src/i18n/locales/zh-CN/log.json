@@ -755,6 +755,14 @@
     "crisisEntered": {
       "title": "时局：{{title}}",
       "desc": "{{desc}}"
+    },
+    "militaryDischarged": {
+      "title": "期满退伍归来",
+      "desc": "完成 {{months}} 个月卡罗尼亚仆从军服役，获犒赏 {{coins}} {{symbol}}、声望 +{{rep}}。"
+    },
+    "militaryDischargedMedal": {
+      "title": "期满退伍归来",
+      "desc": "完成 {{months}} 个月卡罗尼亚仆从军服役，获犒赏 {{coins}} {{symbol}}、声望 +{{rep}}，并获颁帝国军功勋章。"
     }
   }
 }

@@ -647,6 +647,7 @@ export interface JobApplicationContext {
   age: number;
   currentJobId: string | null;
   inPrison: boolean;
+  inMilitaryService?: boolean;
   hasCriminalRecord: boolean;
   ownedLicenses: LicenseId[];
 }
@@ -654,7 +655,7 @@ export interface JobApplicationContext {
 /** 应聘资格校验结果 */
 export type JobApplicationCheck =
   | { ok: true }
-  | { ok: false; reason: 'too_young' | 'already_in' | 'in_prison' | 'barred' }
+  | { ok: false; reason: 'too_young' | 'already_in' | 'in_prison' | 'in_military' | 'barred' }
   | { ok: false; reason: 'need_license'; licenseId: LicenseId };
 
 /** 校验玩家当前是否满足应聘指定岗位的全部条件 */
@@ -667,6 +668,9 @@ export const checkJobApplication = (job: JobPosition, ctx: JobApplicationContext
   }
   if (ctx.inPrison) {
     return { ok: false, reason: 'in_prison' };
+  }
+  if (ctx.inMilitaryService) {
+    return { ok: false, reason: 'in_military' };
   }
   if (barredByRecord(job, ctx.hasCriminalRecord)) {
     return { ok: false, reason: 'barred' };

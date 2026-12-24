@@ -4,11 +4,12 @@ import { useGameApp } from '../../contexts/GameAppContext';
 import { classLabel } from '../../lib/lineage';
 import { CourtModal } from '../CourtModal';
 import { PrisonModal } from '../PrisonModal';
+import { MovementModal } from '../MovementModal';
 import { ProfileModal } from '../ProfileModal';
 import { ShopModal } from '../ShopModal';
 import { AuthModal } from '../AuthModal';
 
-export type SystemOverlayId = 'court' | 'prison' | 'profile' | 'shop' | 'auth';
+export type SystemOverlayId = 'court' | 'prison' | 'movement' | 'profile' | 'shop' | 'auth';
 
 /**
  * 司法、商城、个人中心与账号相关全屏弹窗渲染器。
@@ -27,6 +28,7 @@ export const SystemOverlay: React.FC<{ id: SystemOverlayId }> = ({ id }) => {
     simple,
     simpleMode,
     setSimpleMode,
+    setActiveTab,
     showToast,
     actions,
   } = useGameApp();
@@ -42,7 +44,11 @@ export const SystemOverlay: React.FC<{ id: SystemOverlayId }> = ({ id }) => {
     freeDrawUsed,
     playerTraits,
     reputation,
+    simEvents,
     simScore,
+    historicalRecords,
+    militaryService,
+    secretSocietyInvited,
     appearance,
   } = game.state;
   const {
@@ -79,6 +85,23 @@ export const SystemOverlay: React.FC<{ id: SystemOverlayId }> = ({ id }) => {
           isRegistered={isRegistered}
           gameYear={gameYear}
           gameMonth={gameMonth}
+        />
+      );
+    case 'movement':
+      return (
+        <MovementModal
+          onClose={() => close('movement')}
+          isRegistered={isRegistered}
+          gameYear={gameYear}
+          gameMonth={gameMonth}
+          records={historicalRecords}
+          pendingEvents={simEvents}
+          militaryService={militaryService}
+          secretSocietyInvited={secretSocietyInvited}
+          onGoToSim={() => {
+            close('movement');
+            setActiveTab('combat');
+          }}
         />
       );
     case 'profile':

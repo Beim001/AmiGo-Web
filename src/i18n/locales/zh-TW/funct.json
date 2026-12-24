@@ -23,7 +23,7 @@
     "court": { "label": "法院訴訟", "sub": "法庭調解" },
     "prison": { "label": "監獄服刑", "sub": "前科記錄" },
     "org": { "label": "社團政黨", "sub": "組織管理" },
-    "movement": { "label": "公民運動", "sub": "示威遊行" },
+    "movement": { "label": "公民運動", "sub": "歷史大事件" },
     "map_srv": { "label": "社區地圖", "sub": "公共設施" },
     "entertainment": { "label": "文娛休閒", "sub": "劇院、賽馬、鬥雞與摔跤" }
   }

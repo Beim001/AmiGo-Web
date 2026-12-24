@@ -7,6 +7,7 @@ import { diseaseInfo, type DiseaseInfo } from '../lib/disease';
 import { effectiveFamilyInfluence, familyCohesion as familyCohesionOf, familyNetWorth, rankFamilies } from '../lib/familyRank';
 import { curiosValue, heirloomById, heirloomsValue } from '../lib/heirlooms';
 import { kinIncomeTotal } from '../lib/kinJobs';
+import { militaryOccupationLabel } from '../lib/historicalEvents';
 import { JOB_POSITIONS, jobText, readCurrentJobId } from '../components/JobModal';
 
 /** 由核心游戏状态计算出的派生只读视图 */
@@ -42,6 +43,7 @@ export const useGameDerived = (game: Game): GameDerived => {
     playerTraits,
     reputation,
     guardianship,
+    militaryService,
     appearance,
     playerLifespan,
   } = game.state;
@@ -86,10 +88,14 @@ export const useGameDerived = (game: Game): GameDerived => {
     setPlayerLifespan(rollPlayerLifespan(familyClass.id, playerTraits));
   }, [isRegistered, playerLifespan, familyClass.id, playerTraits, setPlayerLifespan]);
 
-  // 职业保存在 localStorage 中，每次渲染按最新值读取以即时反映入职或离职
+  // 职业保存在 localStorage 中，每次渲染按最新值读取以即时反映入职或离职；服役中优先显示兵役身份
   const currentJobId = readCurrentJobId();
   const currentJob = currentJobId ? JOB_POSITIONS.find((j) => j.id === currentJobId) : null;
-  const playerOccupation = currentJob ? jobText(currentJob).title : idleOccupationLabel(familyClass.id, currentAge);
+  const playerOccupation = militaryService
+    ? militaryOccupationLabel()
+    : currentJob
+      ? jobText(currentJob).title
+      : idleOccupationLabel(familyClass.id, currentAge);
 
   const familyMembersView = useMemo(
     () =>

@@ -61,7 +61,7 @@ export const useSimpleCards = ({
   handleSuccession,
   handleResetLife,
 }: SimpleCardsOptions) => {
-  const { isRegistered, gender, playerName, coins, health, gameYear, gameMonth, family } = game.state;
+  const { isRegistered, gender, playerName, coins, health, gameYear, gameMonth, family, militaryService } = game.state;
   const { setCoins, setFamily } = game.setters;
 
   // 卡片「以后再说」的截止月份索引（年 × 12 + 月）
@@ -115,13 +115,13 @@ export const useSimpleCards = ({
       };
     }
 
-    // 狱中不弹出求职、结婚、买房等人生节点
+    // 狱中不弹出求职、结婚、买房等人生节点；服役期间不弹出求职与童工卡片
     if (isInPrison()) {
       return null;
     }
     const hasJob = !!readCurrentJobId();
     const childJob = readChildJob();
-    if (currentAge >= 16 && !hasJob && !childJob && !snoozed('job')) {
+    if (!militaryService && currentAge >= 16 && !hasJob && !childJob && !snoozed('job')) {
       const availableJobs = JOB_POSITIONS.filter(
         (j) => meetsLicense(j, loadLicenses()) && !barredByRecord(j, hasActiveRecord(gameYear, gameMonth)),
       );
@@ -146,7 +146,7 @@ export const useSimpleCards = ({
       };
     }
 
-    if (currentAge >= 8 && currentAge <= CHILD_LABOR_MAX_AGE && familyClass.childLabor && !childJob && !snoozed('child')) {
+    if (!militaryService && currentAge >= 8 && currentAge <= CHILD_LABOR_MAX_AGE && familyClass.childLabor && !childJob && !snoozed('child')) {
       return {
         kind: 'job',
         emoji: '🧹',

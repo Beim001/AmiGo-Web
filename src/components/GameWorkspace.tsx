@@ -55,6 +55,7 @@ export const GameWorkspace: React.FC = () => {
     simEvents,
     simScore,
     simQuiet,
+    militaryService,
     auction,
     appearance,
     giftInventory,
@@ -81,7 +82,11 @@ export const GameWorkspace: React.FC = () => {
           isRegistered ? t('familyLabel', { surname: familyOrigin.surname, classLabel: classLabel(familyClass.id) }) : ''
         }
         diseaseName={currentDisease ? diseaseLabel(currentDisease.id) : null}
+        militaryMonthsLeft={militaryService?.monthsLeft}
         jobTitle={(() => {
+          if (militaryService) {
+            return playerOccupation;
+          }
           const id = readCurrentJobId();
           const job = id ? JOB_POSITIONS.find((x) => x.id === id) : null;
           if (job) {
@@ -157,6 +162,7 @@ export const GameWorkspace: React.FC = () => {
           appearance={appearance}
           childrenCount={family.children.length}
           diseaseName={currentDisease ? diseaseLabel(currentDisease.id) : undefined}
+          militaryService={militaryService}
           onOpenSuccession={actions.openSuccession}
         />
       )}
@@ -171,6 +177,7 @@ export const GameWorkspace: React.FC = () => {
           onOpenLeisure={() => open('leisure')}
           onOpenPrison={() => open('prison')}
           onOpenCourt={() => open('court')}
+          onOpenMovement={() => open('movement')}
           onOpenBirth={() => open('birth')}
           onOpenGender={() => open('gender')}
           onOpenHousing={() => open('housing')}
@@ -184,9 +191,12 @@ export const GameWorkspace: React.FC = () => {
           isRegistered={isRegistered}
           health={health}
           age={currentAge}
+          gender={gender}
+          classId={familyClass.id}
           playerName={playerName}
           gameYear={gameYear}
           gameMonth={gameMonth}
+          militaryService={militaryService}
           onGoToBirthRegistration={() => open('birth')}
           onResetLife={actions.handleResetLife}
           onOpenSuccession={actions.openSuccession}
@@ -197,6 +207,7 @@ export const GameWorkspace: React.FC = () => {
           onResolve={actions.handleSimResolve}
           auctionOpen={auctionOpen}
           onOpenAuction={() => open('auction')}
+          onOpenMovement={() => open('movement')}
         />
       )}
       {activeTab === 'log' && <LogTab isRegistered={isRegistered} authUser={authUser} />}

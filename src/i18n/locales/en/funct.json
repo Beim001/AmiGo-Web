@@ -23,7 +23,7 @@
     "court": { "label": "Court", "sub": "Trials & Appeals" },
     "prison": { "label": "Prison", "sub": "Sentences" },
     "org": { "label": "Societies", "sub": "Parties & Clubs" },
-    "movement": { "label": "Movements", "sub": "Rallies & Petitions" },
+    "movement": { "label": "Movements", "sub": "Historical Events" },
     "map_srv": { "label": "City Map", "sub": "Public Facilities" },
     "entertainment": { "label": "Leisure", "sub": "Theater, Racing & Arena" }
   }

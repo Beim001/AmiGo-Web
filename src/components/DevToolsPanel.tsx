@@ -8,6 +8,7 @@ import { CLOTHING_COUPON_CODE, saveCouponLeft } from '../lib/clothingCoupon';
 import { saveLicenses, saveVehicles, saveCoachman } from '../lib/vehicles';
 import { saveLeisureRecord } from '../lib/leisure';
 import { savePrison, saveCriminalRecord, sentenceTo } from '../lib/prison';
+import { HISTORICAL_EVENTS } from '../lib/historicalEvents';
 import { addCase, appealCase, loadCases, saveCases, suitCase, NOBLE_CLASH_CRIME } from '../lib/court';
 
 // 开发测试工具：仅在 `npm run dev` 下由 App 渲染（import.meta.env.DEV），生产构建中不存在。
@@ -40,6 +41,10 @@ interface DevToolsPanelProps {
   onFillAuctionHeirlooms: () => void;
   /** 发放 4 部典籍传家宝（测试传家宝详情弹窗由来与剧情预告） */
   onGrantScriptureHeirlooms: () => void;
+  /** 跳转至指定历史大事件前一个月（保持当前年龄），便于下个月直接触发测试 */
+  onJumpBeforeHistoricalEvent: (eventId: string) => void;
+  /** 清空历史大事件档案、服役与结社资格 */
+  onResetHistoricalState: () => void;
   /** 简洁模式开关（第 49 题） */
   simpleMode: boolean;
   onToggleSimpleMode: () => void;
@@ -103,6 +108,8 @@ export const DevToolsPanel: React.FC<DevToolsPanelProps> = ({
   onOpenAuctionNow,
   onFillAuctionHeirlooms,
   onGrantScriptureHeirlooms,
+  onJumpBeforeHistoricalEvent,
+  onResetHistoricalState,
   simpleMode,
   onToggleSimpleMode,
   smartFastForward,
@@ -298,6 +305,23 @@ export const DevToolsPanel: React.FC<DevToolsPanelProps> = ({
               </button>
               <button disabled={!isRegistered} onClick={onGrantScriptureHeirlooms} className={`${btn} w-full mt-1.5`}>
                 获得 4 部典籍传家宝（测试详情与由来）
+              </button>
+              <div className={`${label} mt-2`}>历史大事件跳转（跳至前 1 月，保持当前年龄）</div>
+              <div className="grid grid-cols-4 gap-1">
+                {HISTORICAL_EVENTS.map((ev) => (
+                  <button
+                    key={ev.id}
+                    disabled={!isRegistered}
+                    onClick={() => onJumpBeforeHistoricalEvent(ev.id)}
+                    title={`${ev.year}.${ev.month} ${ev.title}`}
+                    className={btn}
+                  >
+                    {ev.year}
+                  </button>
+                ))}
+              </div>
+              <button disabled={!isRegistered} onClick={onResetHistoricalState} className={`${btn} w-full mt-1.5`}>
+                清空历史大事件档案与服役
               </button>
               <button
                 onClick={() => {

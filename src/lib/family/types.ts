@@ -600,6 +600,40 @@ export const demoteFamily = (
   };
 };
 
+/** 1920 年政权更迭废除贵族与皇室特权：贵族与皇族降为平民并清除贵族专属状态 */
+export const abolishNobility = (
+  state: FamilyState,
+  year: number,
+  month: number,
+): { state: FamilyState; changed: boolean; previousClassId: string; previousClassLabel: string } => {
+  const origin = getOrigin(state);
+  if (origin.classId !== 'noble' && origin.classId !== 'royal') {
+    return { state, changed: false, previousClassId: origin.classId, previousClassLabel: origin.classLabel };
+  }
+  return {
+    changed: true,
+    previousClassId: origin.classId,
+    previousClassLabel: origin.classLabel,
+    state: {
+      ...state,
+      baseClassId: 'commoner',
+      demotionStreak: 0,
+      lover: null,
+      coupStreak: {},
+      origin: { ...origin, classId: 'commoner', classLabel: '平民' },
+      events: [
+        ...state.events,
+        {
+          year,
+          month,
+          title: '贵族与皇室特权废除',
+          desc: `阿米诺斯苏维埃人民共和国成立后废除旧爵位与特权，${origin.surname}家族由${origin.classLabel}降为平民。`,
+        },
+      ],
+    },
+  };
+};
+
 /** 按游戏年月汇总并排序截止当月的家族大事记 */
 export const buildChronicles = (state: FamilyState, gameYear: number, gameMonth: number): FamilyEvent[] =>
   [...(getOrigin(state).isValentine ? ANCESTRAL_CHRONICLES : []), ...state.events]

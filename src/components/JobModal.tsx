@@ -7,6 +7,7 @@ import { MIN_WORK_AGE } from '../lib/monthly';
 import { CHILD_JOBS, CHILD_JOB_KEY, childJobText, readChildJob } from '../lib/lineage';
 import { loadLicenses, licenseById, licenseName } from '../lib/vehicles';
 import { isInPrison, prisonBlockText, hasActiveRecord, barredJobCategoryLabel } from '../lib/prison';
+import { isInMilitaryService, militaryBlockText } from '../lib/historicalEvents';
 import {
   CURRENT_JOB_KEY,
   CompanyInfo,
@@ -51,6 +52,7 @@ export interface JobModalProps {
   setCoins: React.Dispatch<React.SetStateAction<number>>;
   age: number;
   childLaborAllowed?: boolean;
+  inMilitaryService?: boolean;
   gameYear: number;
   gameMonth: number;
 }
@@ -61,9 +63,11 @@ export const JobModal: React.FC<JobModalProps> = ({
   coins,
   age,
   childLaborAllowed = false,
+  inMilitaryService,
   gameYear,
   gameMonth,
 }) => {
+  const servingInArmy = inMilitaryService ?? isInMilitaryService();
   const { t } = useTranslation('job');
   const [childJobId, setChildJobId] = useState<string | null>(() => readChildJob()?.id ?? null);
   const [activeTab, setActiveTab] = useState<'hall' | 'resume'>('hall');
@@ -126,6 +130,10 @@ export const JobModal: React.FC<JobModalProps> = ({
   );
 
   const handleToggleChildJob = (jobId: string, active: boolean) => {
+    if (!active && servingInArmy) {
+      showToast(`🎖️ ${militaryBlockText()}`);
+      return;
+    }
     const nextId = active ? null : jobId;
     setChildJobId(nextId);
     try {
@@ -161,6 +169,7 @@ export const JobModal: React.FC<JobModalProps> = ({
       age,
       currentJobId,
       inPrison: isInPrison(),
+      inMilitaryService: servingInArmy,
       hasCriminalRecord: hasActiveRecord(gameYear, gameMonth),
       ownedLicenses: loadLicenses(),
     });
@@ -171,6 +180,8 @@ export const JobModal: React.FC<JobModalProps> = ({
         showToast(t('toast.alreadyIn', { job: jt.title }));
       } else if (check.reason === 'in_prison') {
         showToast(`⛓️ ${prisonBlockText()}`);
+      } else if (check.reason === 'in_military') {
+        showToast(`🎖️ ${militaryBlockText()}`);
       } else if (check.reason === 'barred') {
         showToast(t('toast.barred', { category: barredJobCategoryLabel() }));
       } else if (check.reason === 'need_license') {

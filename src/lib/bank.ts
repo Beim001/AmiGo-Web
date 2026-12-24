@@ -1,5 +1,6 @@
 import { CURRENCY } from '../data/seasons';
 import i18n from '../i18n';
+import { isSovietEra } from './historicalEvents';
 // 银行：银行列表、利率、历史大事件对贷款利率的影响，以及每月利息结算（纯函数，便于测试）
 //
 // 决定见 undefined.md 第 5 题：
@@ -9,6 +10,16 @@ import i18n from '../i18n';
 // 理财基金已归档（第 7 题），旧存档中申购过的金额在读取账户时一次性退回存款。
 
 export const BANK_ACCOUNTS_KEY = 'amigo_multi_bank_accounts_v1';
+
+/** 1920 年帝国覆亡后随之停业清算的俄资关联银行 */
+export const RUSSIAN_BANK_IDS = ['russia_invest', 'joint_bank'] as const;
+
+export const isRussianBankId = (bankId: string): boolean =>
+  (RUSSIAN_BANK_IDS as readonly string[]).includes(bankId);
+
+/** 判断指定银行在当前游戏年月是否已因政局剧变停业清算 */
+export const isBankLiquidated = (bankId: string, year: number, month = 1): boolean =>
+  isRussianBankId(bankId) && isSovietEra(year, month);
 
 export interface BankInfo {
   id: string;
@@ -185,6 +196,12 @@ export const migrateBankTransaction = (tx: BankTransaction, bankId: string): Ban
     tx.title === 'Archived fund principal refunded to deposits'
   ) {
     txKey = 'refund';
+  } else if (
+    tx.title === '俄资银行停业清算' ||
+    tx.title === '俄資銀行停業清算' ||
+    tx.title === 'Russian bank liquidated and closed'
+  ) {
+    txKey = 'liquidated';
   } else {
     const capMatch =
       tx.title.match(/^贷款利息（([^ ]+) ([^ ]+) 无力支付，计入本金）$/) ||
@@ -286,7 +303,8 @@ export type BankTxKey =
   | 'interest'
   | 'loanInterest'
   | 'loanInterestCap'
-  | 'refund';
+  | 'refund'
+  | 'liquidated';
 
 export type BankTxTimeKey = 'justNow' | 'open' | 'system';
 
@@ -312,6 +330,8 @@ export interface BankAccountData {
   deposit: number;
   loan: number;
   transactions: BankTransaction[];
+  /** 政局更迭后银行是否已停业清算 */
+  closed?: boolean;
 }
 
 export type BankAccounts = Record<string, BankAccountData>;
@@ -425,6 +445,55 @@ export interface InterestSettlement {
   event: RateEvent | null;
 }
 
+/** 清算俄资关联银行：存款归零、债务核销并标记停业，记录一笔清算流水 */
+export const liquidateRussianBanks = (
+  accounts: BankAccounts,
+  year: number,
+  month: number,
+): { accounts: BankAccounts; depositCleared: number; loanCleared: number; affectedBanks: string[] } => {
+  const time = `${year}.${month < 10 ? '0' + month : month}`;
+  let depositCleared = 0;
+  let loanCleared = 0;
+  const affectedBanks: string[] = [];
+  const next: BankAccounts = { ...accounts };
+
+  for (const bankId of RUSSIAN_BANK_IDS) {
+    const acc = next[bankId];
+    if (!acc) {
+      continue;
+    }
+    if (acc.closed && acc.deposit === 0 && acc.loan === 0) {
+      continue;
+    }
+    const hadDeposit = acc.opened ? acc.deposit : 0;
+    const hadLoan = acc.opened ? acc.loan : 0;
+    depositCleared += hadDeposit;
+    loanCleared += hadLoan;
+    if (acc.opened) {
+      affectedBanks.push(bankId);
+    }
+    const tx: BankTransaction | null = acc.opened
+      ? {
+          id: `liquidated_${bankId}_${time}`,
+          type: 'withdraw',
+          title: '俄资银行停业清算',
+          amount: hadDeposit > 0 ? -hadDeposit : 0,
+          time,
+          txKey: 'liquidated',
+        }
+      : null;
+    next[bankId] = {
+      ...acc,
+      deposit: 0,
+      loan: 0,
+      closed: true,
+      transactions: tx ? [tx, ...acc.transactions].slice(0, 200) : acc.transactions,
+    };
+  }
+
+  return { accounts: next, depositCleared, loanCleared, affectedBanks };
+};
+
 export const settleMonthlyInterest = (
   accounts: BankAccounts,
   cash: number,
@@ -444,8 +513,10 @@ export const settleMonthlyInterest = (
 
   for (const bank of BANK_LIST) {
     const acc = accounts[bank.id];
-    if (!acc) continue;
-    if (!acc.opened) {
+    if (!acc) {
+      continue;
+    }
+    if (!acc.opened || acc.closed || isBankLiquidated(bank.id, year, month)) {
       next[bank.id] = acc;
       continue;
     }

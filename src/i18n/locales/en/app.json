@@ -4,6 +4,7 @@
   "connecting": "Connecting to AmiGO Account Service...",
   "toast": {
     "deceasedCannotAdvance": "💀 Character is deceased and time cannot advance. Start a new life under Events or Profile.",
+    "mandatoryEventPending": "⚠️ Please resolve the mandatory historical event in the Events tab before advancing to the next month",
     "seasonEnded": "📜 Year {{year}}: {{event}}. This season's simulation ends here; continue when the next season opens.",
     "seasonEndedDefault": "Season Ended",
     "died": "💀 {{date}}: {{name}} passed away from failing health at age {{age}}",

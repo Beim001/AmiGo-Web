@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { ChevronLeft, Landmark, Wallet, Building, TrendingUp, ChevronRight, AlertTriangle } from 'lucide-react';
 import { addLifeLog } from '../lib/lifeLog';
-import { BANK_LIST, BankAccounts, loadAccounts, saveAccounts as persistBankAccounts, currentRateEvent, loanRateFor, formatRate, bankText, rateEventText, bankTxText } from '../lib/bank';
+import { BANK_LIST, BankAccounts, loadAccounts, saveAccounts as persistBankAccounts, currentRateEvent, loanRateFor, formatRate, bankText, rateEventText, bankTxText, isBankLiquidated } from '../lib/bank';
 import { CURRENCY } from '../data/seasons';
 import { useTranslation } from 'react-i18next';
 
@@ -19,6 +19,7 @@ export const BankModal = ({
   setBankLoan,
   onOpenWealthChart,
   gameYear,
+  gameMonth = 1,
 }: {
   onClose: () => void;
   coins: number;
@@ -30,6 +31,8 @@ export const BankModal = ({
   onOpenWealthChart?: () => void;
   /** 当前游戏年份：决定贷款利率是否受历史大事件影响 */
   gameYear: number;
+  /** 当前游戏月份：配合年份判断 1920.02 后俄资银行停业清算 */
+  gameMonth?: number;
 }) => {
   const { t } = useTranslation('bank');
   const [selectedBankId, setSelectedBankId] = useState<string | null>(null);
@@ -78,6 +81,10 @@ export const BankModal = ({
 
   // 开立新银行账户
   const handleOpenAccount = (bank: typeof BANK_LIST[0]) => {
+    if (isBankLiquidated(bank.id, gameYear, gameMonth) || accounts[bank.id]?.closed) {
+      showToast(t('toast.liquidated'));
+      return;
+    }
     if (coins < bank.openFee) {
       showToast(t('toast.openFeeShort', { fee: bank.openFee.toLocaleString(), symbol: CURRENCY.symbol }));
       return;
@@ -124,10 +131,17 @@ export const BankModal = ({
   const currentBank = BANK_LIST.find(b => b.id === selectedBankId);
   const currentBankText = currentBank ? bankText(currentBank) : null;
   const currentAccount = selectedBankId ? accounts[selectedBankId] : null;
+  const currentBankLiquidated = Boolean(
+    selectedBankId && (isBankLiquidated(selectedBankId, gameYear, gameMonth) || currentAccount?.closed),
+  );
 
   // 存款处理
   const handleDeposit = () => {
     if (!selectedBankId || !currentAccount) {
+      return;
+    }
+    if (currentBankLiquidated) {
+      showToast(t('toast.liquidated'));
       return;
     }
     const val = parseInt(amountInput, 10);
@@ -171,6 +185,10 @@ export const BankModal = ({
     if (!selectedBankId || !currentAccount) {
       return;
     }
+    if (currentBankLiquidated) {
+      showToast(t('toast.liquidated'));
+      return;
+    }
     const val = parseInt(amountInput, 10);
     if (isNaN(val) || val <= 0) {
       showToast(t('toast.withdrawInvalid'));
@@ -212,6 +230,10 @@ export const BankModal = ({
     if (!selectedBankId || !currentAccount || !currentBank) {
       return;
     }
+    if (currentBankLiquidated) {
+      showToast(t('toast.liquidated'));
+      return;
+    }
     if (currentAccount.loan + loanAmount > currentBank.maxLoan) {
       showToast(t('toast.overLimit', { limit: currentBank.maxLoan.toLocaleString(), symbol: CURRENCY.symbol }));
       return;
@@ -251,6 +273,10 @@ export const BankModal = ({
   // 归还贷款
   const handleRepayLoan = () => {
     if (!selectedBankId || !currentAccount || !currentBank) {
+      return;
+    }
+    if (currentBankLiquidated) {
+      showToast(t('toast.liquidated'));
       return;
     }
     const val = parseInt(amountInput, 10);
@@ -400,32 +426,41 @@ export const BankModal = ({
               {BANK_LIST.map((bank) => {
                 const acc = accounts[bank.id];
                 const isOpened = acc && acc.opened;
+                const isLiquidated = isBankLiquidated(bank.id, gameYear, gameMonth) || Boolean(acc?.closed);
                 const bt = bankText(bank);
 
                 return (
                   <div
                     key={bank.id}
-                    className="bg-[#2d2f3d] border-2 border-black rounded-2xl p-4 shadow-[0_4px_0_#000] relative overflow-hidden transition-all hover:bg-[#343747]"
+                    className={`bg-[#2d2f3d] border-2 border-black rounded-2xl p-4 shadow-[0_4px_0_#000] relative overflow-hidden transition-all ${
+                      isLiquidated ? 'opacity-75' : 'hover:bg-[#343747]'
+                    }`}
                   >
                     <div className="flex justify-between items-start gap-2">
                       <div className="space-y-1">
                         <div className="flex items-center gap-2">
                           <h3 className="text-white font-black text-sm">{bt.name}</h3>
                         </div>
-                        <p className="text-gray-300 text-[11px] leading-relaxed max-w-[90%]">{bt.desc}</p>
+                        <p className="text-gray-300 text-[11px] leading-relaxed max-w-[90%]">
+                          {isLiquidated ? t('liquidatedDesc') : bt.desc}
+                        </p>
                       </div>
 
-                      <span className="bg-yellow-400 text-black text-[9px] font-black px-2 py-0.5 rounded border border-black shrink-0">
-                        {bt.badge}
+                      <span
+                        className={`text-[9px] font-black px-2 py-0.5 rounded border border-black shrink-0 ${
+                          isLiquidated ? 'bg-red-600 text-white' : 'bg-yellow-400 text-black'
+                        }`}
+                      >
+                        {isLiquidated ? t('liquidatedBadge') : bt.badge}
                       </span>
                     </div>
 
                     <div className="mt-3 pt-2.5 border-t border-gray-700/80 flex items-center justify-between">
                       <div className="flex items-center gap-3 text-xs">
-                        <span className="text-emerald-400 font-black flex items-center gap-1">
+                        <span className={`font-black flex items-center gap-1 ${isLiquidated ? 'text-gray-400 line-through' : 'text-emerald-400'}`}>
                           <TrendingUp size={14} /> {bt.rate}
                         </span>
-                        <span className={`font-black text-[11px] ${rateEvent ? 'text-red-400' : 'text-gray-400'}`}>
+                        <span className={`font-black text-[11px] ${isLiquidated ? 'text-gray-500' : rateEvent ? 'text-red-400' : 'text-gray-400'}`}>
                           {t('loanRate', { rate: formatRate(loanRateFor(bank, gameYear)) })}
                         </span>
                         {isOpened && (
@@ -439,12 +474,21 @@ export const BankModal = ({
                         <button
                           onClick={() => {
                             setSelectedBankId(bank.id);
-                            setActiveTab('deposit');
+                            setActiveTab(isLiquidated ? 'history' : 'deposit');
                           }}
-                          className="bg-amber-400 hover:bg-yellow-300 text-black font-black text-xs px-3.5 py-1.5 rounded-xl border-2 border-black shadow-[0_2px_0_#000] cursor-pointer flex items-center gap-1 active:translate-y-0.5"
+                          className={`font-black text-xs px-3.5 py-1.5 rounded-xl border-2 border-black shadow-[0_2px_0_#000] cursor-pointer flex items-center gap-1 active:translate-y-0.5 ${
+                            isLiquidated ? 'bg-gray-600 hover:bg-gray-500 text-white' : 'bg-amber-400 hover:bg-yellow-300 text-black'
+                          }`}
                         >
-                          <span>{t('enter')}</span>
+                          <span>{isLiquidated ? t('viewHistory') : t('enter')}</span>
                           <ChevronRight size={14} />
+                        </button>
+                      ) : isLiquidated ? (
+                        <button
+                          disabled
+                          className="bg-gray-700 text-gray-400 font-black text-xs px-3.5 py-1.5 rounded-xl border-2 border-black cursor-not-allowed"
+                        >
+                          {t('liquidatedClosed')}
                         </button>
                       ) : (
                         <button
@@ -507,26 +551,38 @@ export const BankModal = ({
                   </span>
                 </div>
               </div>
+              {currentBankLiquidated && (
+                <div className="mt-3 bg-red-950/70 border border-red-500/60 rounded-xl p-2.5 text-[11px] font-bold text-red-200 flex items-center gap-1.5">
+                  <AlertTriangle size={14} className="text-red-400 shrink-0" />
+                  <span>{t('liquidatedDesc')}</span>
+                </div>
+              )}
             </div>
 
             {/* 标签栏 */}
             <div className="grid grid-cols-3 bg-[#21232e] p-1 rounded-xl border-2 border-black gap-1 shadow-[0_2px_0_#000]">
               <button
+                disabled={currentBankLiquidated}
                 onClick={() => setActiveTab('deposit')}
-                className={`py-2 text-[11px] font-black rounded-lg border transition-all cursor-pointer truncate ${
-                  activeTab === 'deposit'
-                    ? 'bg-amber-400 text-black border-black shadow-[0_1px_0_#000]'
-                    : 'text-gray-400 border-transparent hover:text-white'
+                className={`py-2 text-[11px] font-black rounded-lg border transition-all truncate ${
+                  currentBankLiquidated
+                    ? 'text-gray-600 border-transparent cursor-not-allowed'
+                    : activeTab === 'deposit'
+                      ? 'bg-amber-400 text-black border-black shadow-[0_1px_0_#000] cursor-pointer'
+                      : 'text-gray-400 border-transparent hover:text-white cursor-pointer'
                 }`}
               >
                 {t('tabs.deposit')}
               </button>
               <button
+                disabled={currentBankLiquidated}
                 onClick={() => setActiveTab('loan')}
-                className={`py-2 text-[11px] font-black rounded-lg border transition-all cursor-pointer truncate ${
-                  activeTab === 'loan'
-                    ? 'bg-amber-400 text-black border-black shadow-[0_1px_0_#000]'
-                    : 'text-gray-400 border-transparent hover:text-white'
+                className={`py-2 text-[11px] font-black rounded-lg border transition-all truncate ${
+                  currentBankLiquidated
+                    ? 'text-gray-600 border-transparent cursor-not-allowed'
+                    : activeTab === 'loan'
+                      ? 'bg-amber-400 text-black border-black shadow-[0_1px_0_#000] cursor-pointer'
+                      : 'text-gray-400 border-transparent hover:text-white cursor-pointer'
                 }`}
               >
                 {t('tabs.loan')}
@@ -688,8 +744,12 @@ export const BankModal = ({
                         <div className="text-white font-black text-xs">{displayTx.title}</div>
                         <div className="text-gray-400 text-[10px] font-mono mt-0.5">{displayTx.time}</div>
                       </div>
-                      <div className={`font-black font-mono text-xs ${tx.amount >= 0 ? 'text-emerald-400' : 'text-red-400'}`}>
-                        {tx.amount >= 0 ? `+${tx.amount.toLocaleString()}` : tx.amount.toLocaleString()} {CURRENCY.symbol}
+                      <div
+                        className={`font-black font-mono text-xs ${
+                          tx.amount > 0 ? 'text-emerald-400' : tx.amount < 0 ? 'text-red-400' : 'text-gray-400'
+                        }`}
+                      >
+                        {tx.amount > 0 ? `+${tx.amount.toLocaleString()}` : tx.amount.toLocaleString()} {CURRENCY.symbol}
                       </div>
                     </div>
                     );

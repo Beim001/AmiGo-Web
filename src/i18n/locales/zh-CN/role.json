@@ -2,6 +2,8 @@
   "title": "角色",
   "calendarHint": "点击进入卡罗尼亚帝国日历",
   "empire": "卡罗尼亚帝国",
+  "sovietEra": "阿米诺斯苏维埃时期",
+  "militaryBadge": "🎖️ 前线服役 · 余 {{left}} 月",
   "noRecordTitle": "【公民档案未建档】",
   "noRecordDesc": "尚未办理出生登记，暂无公民档案。",
   "noRecordHint": "请前往【功能】界面办理出生登记，申领公民身份。",

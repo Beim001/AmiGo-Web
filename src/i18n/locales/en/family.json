@@ -164,6 +164,7 @@
     "修道院藏书": "Monastery Library",
     "教堂修缮": "Church Restoration",
     "深山访古": "Mountain Pilgrim",
+    "神鹰军大起义": "Divine Eagle Uprising",
     "机遇": "Opportunity"
   },
   "heirloomFutureStories": {
@@ -247,6 +248,12 @@
       "desc": "Foundational scripture of the Tianyuan Faith, rooted in Aminoac beliefs and integrating the folk faiths of the Karakum peoples.",
       "origin": "A reclusive Aminoac hermit calling himself the Divine Envoy wandered across the realms, taking the faith of the Aminoac people as his core and synthesizing the indigenous beliefs of the Karakum tribes to compose this foundational canon of the Tianyuan Faith.",
       "meaning": "Sacred synthesis of faiths"
+    },
+    "eagle_badge": {
+      "name": "Divine Eagle Army Emblem",
+      "desc": "A gilded brass eagle-wing emblem struck by insurgents in Ibashshou during the 1880 Divine Eagle Uprising.",
+      "origin": "When the Divine Eagle Army rose in Ibashshou and besieged Tinghe Port in 1880, the underground Aminoac Divine Eagle Society cast this gilded brass badge for core fighters who risked the siege. Most were destroyed or hidden after the Russian crackdown, leaving surviving emblems rare relics of Caronian resistance.",
+      "meaning": "Witness to defiance in turbulent times"
     },
     "persian_vase": {
       "name": "Persian Lapis Vase",
@@ -621,6 +628,8 @@
     "promoteDesc": "House {{surname}} rose from {{fromClass}} to {{toClass}}. {{reason}}",
     "demoteTitle": "Decline of Fortune",
     "demoteDesc": "After prolonged decline, House {{surname}} fell from {{fromClass}} back to {{toClass}}.",
+    "abolishNobilityTitle": "Abolition of Noble Privileges",
+    "abolishNobilityDesc": "Following the founding of the Aminoac Soviet People's Republic, House {{surname}} was reduced from {{fromClass}} to commoner status.",
     "splitTitle": "House Split",
     "splitDesc": "{{relation}} {{name}} grew resentful of leadership and split off a cadet branch.",
     "arrangeTitle": "Arranged Marriage for {{name}}",

@@ -2,6 +2,8 @@
   "title": "角色",
   "calendarHint": "點擊進入卡羅尼亞帝國日曆",
   "empire": "卡羅尼亞帝國",
+  "sovietEra": "阿米諾斯蘇維埃時期",
+  "militaryBadge": "🎖️ 前線服役 · 餘 {{left}} 月",
   "noRecordTitle": "【公民檔案未建檔】",
   "noRecordDesc": "尚未辦理出生登記，暫無公民檔案。",
   "noRecordHint": "請前往【功能】介面辦理出生登記，申領公民身分。",

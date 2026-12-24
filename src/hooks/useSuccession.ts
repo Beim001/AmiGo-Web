@@ -10,6 +10,7 @@ import { addLifeLog, readLifeLog, clearLifeLog } from '../lib/lifeLog';
 import { LAST_WORK_MONTH_KEY } from '../lib/monthly';
 import { LICENSES_KEY } from '../lib/vehicles';
 import { PRISON_KEY, CRIMINAL_RECORD_KEY } from '../lib/prison';
+import { MILITARY_SERVICE_KEY } from '../lib/historicalEvents';
 import { COURT_CASES_KEY, COURT_HISTORY_KEY } from '../lib/court';
 import { loadAccounts, saveAccounts as persistBankAccounts, currentRateEvent } from '../lib/bank';
 import { CURRENT_JOB_KEY, JOB_HISTORY_KEY } from '../components/JobModal';
@@ -30,7 +31,7 @@ export const useSuccession = ({ game, currentAge, playerOccupation, setShowSucce
   showToast: (msg: string) => void;
 }) => {
   const { isRegistered, gender, playerName, coins, health, gameYear, gameMonth, bankDeposit, bankLoan, family, playerTraits, appearance, playerLifespan } = game.state;
-  const { setGender, setBirthRegisteredYear, setPlayerName, setCoins, setHealth, setBankDeposit, setBankLoan, setFamily, setDisease, setPlayerTraits, setReputation, setGuardianship, setSimEvents, setAppearance, setPlayerLifespan, setAntibodies } = game.setters;
+  const { setGender, setBirthRegisteredYear, setPlayerName, setCoins, setHealth, setBankDeposit, setBankLoan, setFamily, setDisease, setPlayerTraits, setReputation, setGuardianship, setSimEvents, setMilitaryService, setAppearance, setPlayerLifespan, setAntibodies } = game.setters;
   /** 由子嗣或兄弟姐妹继承：资产保留，身份、年龄、家族世系换成继承人（undefined.md 第 21 题） */
   /** 主动传位（第 58 题）：主角年满 RETIRE_MIN_AGE 岁，可把家业传给年满 18 岁的在世子女或孙辈（第 73 题） */
   const RETIRE_MIN_AGE = 50;
@@ -68,6 +69,7 @@ export const useSuccession = ({ game, currentAge, playerOccupation, setShowSucce
       : [];
     setFamily({ ...nextFamily, startHealth, events: [...nextFamily.events.slice(0, -1), ...records, ...nextFamily.events.slice(-1)] });
     setSimEvents([]);
+    setMilitaryService(null);
     setPlayerName(heir.name);
     setGender(heir.gender);
     setBirthRegisteredYear(newRegYear);
@@ -85,8 +87,9 @@ export const useSuccession = ({ game, currentAge, playerOccupation, setShowSucce
       localStorage.removeItem(LAST_WORK_MONTH_KEY);
       // 执照是个人证件，继承人要重新考；车辆属于家族，保留（第 67.4 题）
       localStorage.removeItem(LICENSES_KEY);
-      // 服刑与前科是个人的，继承人不受影响（第 67.7 题）
+      // 服刑、兵役与前科是个人的，继承人不受影响
       localStorage.removeItem(PRISON_KEY);
+      localStorage.removeItem(MILITARY_SERVICE_KEY);
       localStorage.removeItem(CRIMINAL_RECORD_KEY);
       localStorage.removeItem(COURT_CASES_KEY);
       localStorage.removeItem(COURT_HISTORY_KEY);

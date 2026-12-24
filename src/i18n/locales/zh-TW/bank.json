@@ -13,7 +13,8 @@
     "repayInvalid": "請輸入有效的還款金額",
     "repayNoCash": "現金不足，無法還款！",
     "noLoan": "本行目前沒有待還貸款！",
-    "repaid": "成功歸還貸款 {{amount}} {{symbol}}！"
+    "repaid": "成功歸還貸款 {{amount}} {{symbol}}！",
+    "liquidated": "1920 年帝國覆亡後該俄資銀行已停業清算，無法辦理存取或借貸業務"
   },
   "title": "銀行",
   "totalAssets": "全域銀行資產 (儲蓄總額 + 現金)",
@@ -28,6 +29,10 @@
   "loanRate": "貸款 {{rate}}",
   "cardNo": "卡號: {{card}}",
   "enter": "進入銀行",
+  "viewHistory": "查看明細",
+  "liquidatedBadge": "已停業清算",
+  "liquidatedClosed": "已停業",
+  "liquidatedDesc": "1920 年 2 月帝國覆亡後，俄資關聯銀行已停業清算，存款清零並停止一切新業務。",
   "openFree": "免費開立帳戶",
   "openFee": "開立帳戶 ({{fee}}k {{symbol}})",
   "depositBalance": "存款餘額: ",
@@ -129,6 +134,7 @@
     "interest": "存款利息結算",
     "loanInterest": "貸款利息扣款",
     "loanInterestCap": "貸款利息（{{amount}} {{symbol}} 無力支付，計入本金）",
-    "refund": "理財基金停辦，申購本金退回存款"
+    "refund": "理財基金停辦，申購本金退回存款",
+    "liquidated": "俄資銀行停業清算"
   }
 }

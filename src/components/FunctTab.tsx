@@ -136,6 +136,8 @@ export interface FunctTabProps {
   onOpenPrison?: () => void;
   /** 法院诉讼（第 67.6 题） */
   onOpenCourt?: () => void;
+  /** 公民运动与历史大事件时间线 */
+  onOpenMovement?: () => void;
   onOpenBirth?: () => void;
   onOpenGender?: () => void;
   onOpenHousing?: () => void;
@@ -154,6 +156,7 @@ export const FunctTab: React.FC<FunctTabProps> = ({
   onOpenLeisure,
   onOpenPrison,
   onOpenCourt,
+  onOpenMovement,
   onOpenBirth,
   onOpenGender,
   onOpenHousing,
@@ -181,6 +184,7 @@ export const FunctTab: React.FC<FunctTabProps> = ({
     entertainment: onOpenLeisure,
     prison: onOpenPrison,
     court: onOpenCourt,
+    movement: onOpenMovement,
   };
 
   const showToast = (msg: string) => {

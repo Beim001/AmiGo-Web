@@ -8,6 +8,15 @@ import { PLAYER_TRAITS_KEY } from '../lib/traits';
 import { REPUTATION_KEY, CHARITY_KEY } from '../lib/reputation';
 import { Guardianship, GUARDIANSHIP_KEY } from '../lib/guardianship';
 import { SimEventInstance, SIM_EVENTS_KEY, SIM_SCORE_KEY, SIM_QUIET_KEY } from '../lib/simEvents';
+import {
+  HISTORICAL_EVENTS_KEY,
+  HistoricalEventRecord,
+  MILITARY_SERVICE_KEY,
+  MilitaryServiceState,
+  SECRET_SOCIETY_KEY,
+  parseHistoricalRecords,
+  parseMilitaryService,
+} from '../lib/historicalEvents';
 import { Auction, AUCTION_KEY } from '../lib/heirlooms';
 import { Appearance, APPEARANCE_KEY } from '../lib/appearance';
 import { GiftInventory, GIFT_INVENTORY_KEY } from '../lib/gifts';
@@ -45,6 +54,9 @@ export interface GameState {
   simEvents: SimEventInstance[];
   simScore: number;
   simQuiet: string | null;
+  historicalRecords: HistoricalEventRecord[];
+  militaryService: MilitaryServiceState | null;
+  secretSocietyInvited: boolean;
   auction: Auction | null;
   appearance: Appearance | null;
   playerLifespan: number | null;
@@ -68,6 +80,9 @@ const PERSISTED: Partial<Record<keyof GameState, string>> = {
   simEvents: SIM_EVENTS_KEY,
   simScore: SIM_SCORE_KEY,
   simQuiet: SIM_QUIET_KEY,
+  historicalRecords: HISTORICAL_EVENTS_KEY,
+  militaryService: MILITARY_SERVICE_KEY,
+  secretSocietyInvited: SECRET_SOCIETY_KEY,
   auction: AUCTION_KEY,
   appearance: APPEARANCE_KEY,
   playerLifespan: PLAYER_LIFESPAN_KEY,
@@ -133,6 +148,9 @@ const createInitialState = (): GameState => {
     simEvents: loadStored<SimEventInstance[]>(SIM_EVENTS_KEY, []),
     simScore: loadStored(SIM_SCORE_KEY, 0),
     simQuiet: loadStored<string | null>(SIM_QUIET_KEY, null),
+    historicalRecords: parseHistoricalRecords(loadStored<unknown>(HISTORICAL_EVENTS_KEY, [])),
+    militaryService: parseMilitaryService(loadStored<unknown>(MILITARY_SERVICE_KEY, null)),
+    secretSocietyInvited: loadStored<boolean>(SECRET_SOCIETY_KEY, false),
     auction: loadStored<Auction | null>(AUCTION_KEY, null),
     appearance: loadStored<Appearance | null>(APPEARANCE_KEY, null),
     playerLifespan: loadStored<number | null>(PLAYER_LIFESPAN_KEY, null),

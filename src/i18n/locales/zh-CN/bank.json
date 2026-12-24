@@ -13,7 +13,8 @@
     "repayInvalid": "请输入有效的还款金额",
     "repayNoCash": "现金不足，无法还款！",
     "noLoan": "本行当前没有待还贷款！",
-    "repaid": "成功归还贷款 {{amount}} {{symbol}}！"
+    "repaid": "成功归还贷款 {{amount}} {{symbol}}！",
+    "liquidated": "1920 年帝国覆亡后该俄资银行已停业清算，无法办理存取或借贷业务"
   },
   "title": "银行",
   "totalAssets": "全域银行资产 (储蓄总额 + 现金)",
@@ -28,6 +29,10 @@
   "loanRate": "贷款 {{rate}}",
   "cardNo": "卡号: {{card}}",
   "enter": "进入银行",
+  "viewHistory": "查看流水",
+  "liquidatedBadge": "已停业清算",
+  "liquidatedClosed": "已停业",
+  "liquidatedDesc": "1920 年 2 月帝国覆亡后，俄资关联银行已停业清算，存款清零并停止一切新业务。",
   "openFree": "免费开立账户",
   "openFee": "开立账户 ({{fee}}k {{symbol}})",
   "depositBalance": "存款余额: ",
@@ -129,6 +134,7 @@
     "interest": "存款利息结算",
     "loanInterest": "贷款利息扣款",
     "loanInterestCap": "贷款利息（{{amount}} {{symbol}} 无力支付，计入本金）",
-    "refund": "理财基金停办，申购本金退回存款"
+    "refund": "理财基金停办，申购本金退回存款",
+    "liquidated": "俄资银行停业清算"
   }
 }

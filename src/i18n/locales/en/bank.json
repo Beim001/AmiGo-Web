@@ -13,7 +13,8 @@
     "repayInvalid": "Please enter a valid repayment amount",
     "repayNoCash": "Insufficient cash to repay!",
     "noLoan": "No outstanding loan at this bank!",
-    "repaid": "Repaid {{amount}} {{symbol}} of your loan!"
+    "repaid": "Repaid {{amount}} {{symbol}} of your loan!",
+    "liquidated": "This Russian-linked bank was liquidated after the 1920 fall of the Empire and no longer accepts transactions"
   },
   "title": "Banking",
   "totalAssets": "Total Banking Assets (Savings + Cash)",
@@ -28,6 +29,10 @@
   "loanRate": "Loan {{rate}}",
   "cardNo": "Card: {{card}}",
   "enter": "Enter Bank",
+  "viewHistory": "View Ledger",
+  "liquidatedBadge": "Liquidated",
+  "liquidatedClosed": "Closed",
+  "liquidatedDesc": "Following the fall of the Empire in Feb 1920, this Russian-linked bank was liquidated and permanently closed.",
   "openFree": "Open Free Account",
   "openFee": "Open Account ({{fee}}k {{symbol}})",
   "depositBalance": "Deposits: ",
@@ -129,6 +134,7 @@
     "interest": "Deposit interest credited",
     "loanInterest": "Loan interest deducted",
     "loanInterestCap": "Loan interest ({{amount}} {{symbol}} unpaid, capitalized)",
-    "refund": "Archived fund principal refunded to deposits"
+    "refund": "Archived fund principal refunded to deposits",
+    "liquidated": "Russian bank liquidated and closed"
   }
 }

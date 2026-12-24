@@ -18,6 +18,13 @@ import { stockNameByIdOrRaw } from './stockMarket';
 import { relationLabel } from './kinship';
 import { guardianNameLabel, kinOccupationLabel } from './familyDisplay';
 import { verdictDisplay } from './court';
+import {
+  historicalEventById,
+  historicalEventText,
+  historicalNewsText,
+  historicalOptionLabelById,
+  historicalResultText,
+} from './historicalEvents';
 import { enrichCourtLifeLogParams, inferLegacyLifeLogI18n, migrateLifeLogEntries } from './lifeLogMigration';
 
 export { inferLegacyLifeLogI18n, migrateLifeLogEntries } from './lifeLogMigration';
@@ -45,11 +52,21 @@ export interface SimEventLogRef {
   symbol?: string;
 }
 
+export interface HistoricalEventLogRef {
+  id: string;
+  optionId: string;
+  outcomeVariant: string;
+  extraAmount?: number;
+  symbol?: string;
+}
+
 export interface LifeLogI18n {
   /** 位于 `log:entries.<key>` 下的标题与正文模板键 */
   key?: string;
   /** 推演事件的结构化引用（位于 `log:simEvents.<id>`） */
   simEvent?: SimEventLogRef;
+  /** 历史大事件的结构化引用（位于 `movement:events.<id>`） */
+  historicalEvent?: HistoricalEventLogRef;
   /** 传入 i18next 的插值参数 */
   params?: Record<string, string | number>;
 }
@@ -138,6 +155,19 @@ export const resolveLifeLogText = (
   const meta = entry.i18n ?? inferLegacyLifeLogI18n(entry);
   if (!meta) {
     return { title: entry.title, desc: entry.desc };
+  }
+
+  if (meta.historicalEvent) {
+    const { id, optionId, outcomeVariant, extraAmount, symbol = '₽' } = meta.historicalEvent;
+    const def = historicalEventById(id);
+    if (!def) {
+      return { title: entry.title, desc: entry.desc };
+    }
+    const eventText = historicalEventText(def);
+    const optLabel = historicalOptionLabelById(def, optionId, outcomeVariant, symbol);
+    const outcomeText = historicalResultText(def, optionId, outcomeVariant, '', extraAmount);
+    const desc = optLabel && outcomeText ? translate('simFormat', { option: optLabel, result: outcomeText }) : entry.desc;
+    return { title: eventText.headline, desc };
   }
 
   if (meta.simEvent) {
@@ -299,6 +329,45 @@ export const resolveLifeLogText = (
     if (typeof params.propertyId === 'string' && params.propertyId) {
       params.title = String(i18nAny(`housing:properties.${params.propertyId}.title`, { defaultValue: params.title ?? '' }));
       params.district = String(i18nAny(`housing:properties.${params.propertyId}.district`, { defaultValue: params.district ?? '' }));
+    }
+    if (meta.key === 'historicalNews' && typeof params.eventId === 'string') {
+      const def = historicalEventById(params.eventId);
+      if (def) {
+        const reason = (params.reason as 'news' | 'underage' | 'in_prison' | 'not_conscripted' | 'already_serving' | 'regime_change') || 'news';
+        return {
+          title: historicalEventText(def).headline,
+          desc: historicalNewsText(def, reason),
+        };
+      }
+    }
+    if (meta.key === 'historicalEmpireFall') {
+      const def = historicalEventById('empire_fall_1920');
+      const title = def ? historicalEventText(def).headline : entry.title;
+      const parts: string[] = [def ? historicalEventText(def).summary : ''];
+      if (typeof params.demotedFromClassId === 'string' && params.demotedFromClassId) {
+        parts.push(
+          i18n.t('movement:reform.demoted', {
+            fromClass: classLabel(params.demotedFromClassId),
+          }),
+        );
+      }
+      if (Number(params.hasDepositLoss) > 0) {
+        parts.push(
+          i18n.t('movement:reform.depositLiquidated', {
+            amount: String(params.liquidatedDeposit ?? '0'),
+            symbol: String(params.symbol ?? '₽'),
+          }),
+        );
+      }
+      if (Number(params.hasLoanCleared) > 0 || (params.hasLoanCleared === undefined && params.liquidatedLoan && params.liquidatedLoan !== '0')) {
+        parts.push(
+          i18n.t('movement:reform.loanLiquidated', {
+            amount: String(params.liquidatedLoan),
+            symbol: String(params.symbol ?? '₽'),
+          }),
+        );
+      }
+      return { title, desc: parts.filter(Boolean).join(' ') };
     }
     if (typeof params.relation === 'string' && params.relation) {
       params.relation = relationLabel(params.relation);

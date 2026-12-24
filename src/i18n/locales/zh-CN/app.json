@@ -4,6 +4,7 @@
   "connecting": "正在连接 AmiGO 账号服务...",
   "toast": {
     "deceasedCannotAdvance": "💀 角色已故，无法继续推进时间。可在「推演」或个人中心「重置人生」",
+    "mandatoryEventPending": "⚠️ 请先前往「推演」页处理强制历史大事件，再推进下个月",
     "seasonEnded": "📜 {{year}} 年，{{event}}。本赛季推演到此为止，下一赛季开放后继续。",
     "seasonEndedDefault": "本赛季结束",
     "died": "💀 {{date}}：{{name}} 因健康耗尽离世，享年 {{age}} 岁",

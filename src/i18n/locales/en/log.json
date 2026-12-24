@@ -755,6 +755,14 @@
     "crisisEntered": {
       "title": "Crisis: {{title}}",
       "desc": "{{desc}}"
+    },
+    "militaryDischarged": {
+      "title": "Discharged from Frontline Service",
+      "desc": "Completed {{months}} months in the Caronian Auxiliary Army, receiving {{coins}} {{symbol}} in discharge pay and Reputation +{{rep}}."
+    },
+    "militaryDischargedMedal": {
+      "title": "Discharged from Frontline Service",
+      "desc": "Completed {{months}} months in the Caronian Auxiliary Army, receiving {{coins}} {{symbol}} in discharge pay, Reputation +{{rep}}, and the Imperial War Medal."
     }
   }
 }

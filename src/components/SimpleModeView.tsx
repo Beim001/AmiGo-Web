@@ -2,6 +2,7 @@ import React from 'react';
 import { Heart, LogOut, TrendingUp, TrendingDown } from 'lucide-react';
 import { CurrencyIcon } from './CurrencyIcon';
 import { CURRENCY } from '../data/seasons';
+import { isSovietEra } from '../lib/historicalEvents';
 import { useTranslation } from 'react-i18next';
 
 // 简洁模式：把用户当成 7 岁儿童来设计的一屏界面。
@@ -35,6 +36,7 @@ export interface SimpleModeViewProps {
   month: number;
   familyLabel: string;
   diseaseName: string | null;
+  militaryMonthsLeft?: number;
   jobTitle: string | null;
   spouseName: string | null;
   childrenCount: number;
@@ -67,13 +69,21 @@ const bar = (value: number) => (value >= 60 ? 'bg-emerald-400' : value >= 30 ? '
 export const SimpleModeView: React.FC<SimpleModeViewProps> = (p) => {
   const { t } = useTranslation('simple');
   const dead = p.isRegistered && p.health <= 0;
+  const soviet = isSovietEra(p.year, p.month);
   const monthText = t('monthText', { year: p.year, month: p.month });
 
   return (
     <div className="flex-1 overflow-y-auto bg-[#fff7e6] text-[#3b2a1a] flex flex-col">
       {/* 顶部：返回完整模式 */}
-      <div className="flex items-center justify-between px-4 pt-3">
-        <span className="text-sm font-black text-[#a16207]">{monthText}</span>
+      <div className="flex items-center justify-between px-4 pt-3 gap-2">
+        <div className="flex items-center gap-1.5 min-w-0">
+          <span className="text-sm font-black text-[#a16207]">{monthText}</span>
+          {soviet && (
+            <span className="text-[10px] font-black bg-red-600 text-white px-2 py-0.5 rounded-full border border-[#3b2a1a] truncate">
+              {t('sovietTag')}
+            </span>
+          )}
+        </div>
         <button
           onClick={p.onExit}
           className="flex items-center gap-1 text-xs font-black bg-white border-2 border-[#3b2a1a] rounded-full px-3 py-1.5 cursor-pointer active:scale-95"
@@ -126,6 +136,11 @@ export const SimpleModeView: React.FC<SimpleModeViewProps> = (p) => {
             </div>
             <div className="mt-3 flex flex-wrap gap-2 text-sm font-black">
               {p.diseaseName && <span className="bg-rose-100 border-2 border-rose-400 rounded-full px-2 py-0.5">🤒 {p.diseaseName}</span>}
+              {p.militaryMonthsLeft && p.militaryMonthsLeft > 0 ? (
+                <span className="bg-amber-100 border-2 border-amber-500 rounded-full px-2 py-0.5">
+                  🎖️ {t('militaryTag', { left: p.militaryMonthsLeft })}
+                </span>
+              ) : null}
               <span className="bg-sky-100 border-2 border-sky-400 rounded-full px-2 py-0.5">💼 {p.jobTitle ?? t('noJob')}</span>
               <span className="bg-pink-100 border-2 border-pink-400 rounded-full px-2 py-0.5">💍 {p.spouseName ?? t('single')}</span>
               <span className="bg-lime-100 border-2 border-lime-500 rounded-full px-2 py-0.5">👶 {t('children', { count: p.childrenCount })}</span>

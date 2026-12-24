@@ -6,10 +6,16 @@ import { currentSeason } from '../data/seasons';
 import { advanceMonth, OwnedProperty } from '../lib/monthTick';
 import { loadStored, saveStored } from '../lib/storage';
 import { readSimRecent, recordSimRecent } from '../lib/simEvents';
+import {
+  hasBlockingHistoricalEvent,
+  isHistoricalEventId,
+  saveMilitaryService,
+  upsertHistoricalRecord,
+} from '../lib/historicalEvents';
 import { loadAccounts, saveAccounts as persistBankAccounts, formatRate, rateEventText } from '../lib/bank';
 import { loadMarket, saveMarket } from '../lib/stockMarket';
 import { loadLicenses, loadVehicles, loadCoachman, saveCoachman } from '../lib/vehicles';
-import { loadPrison, savePrison, saveCriminalRecord } from '../lib/prison';
+import { loadPrison, savePrison, saveCriminalRecord, isInPrison } from '../lib/prison';
 import { readChildJob, CHILD_JOB_KEY } from '../lib/lineage';
 import { LAST_WORK_MONTH_KEY } from '../lib/monthly';
 import { addLifeLog } from '../lib/lifeLog';
@@ -51,13 +57,20 @@ export const useMonthAdvance = ({
   smartFastForward: boolean;
 }) => {
   const { t } = useTranslation('app');
-  const { isRegistered, gender, birthRegisteredYear, playerName, coins, health, gameYear, gameMonth, bankDeposit, bankLoan, family, disease, playerTraits, reputation, guardianship, simEvents, auction, appearance, playerLifespan, antibodies, godMode } = game.state;
-  const { setCoins, setHealth, setGameYear, setGameMonth, setBankDeposit, setBankLoan, setFamily, setDisease, setGuardianship, setSimEvents, setSimQuiet, setAuction, setAntibodies } = game.setters;
+  const { isRegistered, gender, birthRegisteredYear, playerName, coins, health, gameYear, gameMonth, bankDeposit, bankLoan, family, disease, playerTraits, reputation, guardianship, simEvents, historicalRecords, militaryService, auction, appearance, playerLifespan, antibodies, godMode } = game.state;
+  const { setCoins, setHealth, setGameYear, setGameMonth, setBankDeposit, setBankLoan, setFamily, setDisease, setGuardianship, setSimEvents, setSimQuiet, setHistoricalRecords, setMilitaryService, setAuction, setAntibodies } = game.setters;
 
   const handleNextMonth = () => {
     // 角色已故：不能继续推进时间（undefined.md 第 1 题）
     if (isRegistered && health <= 0) {
       showToast(t('toast.deceasedCannotAdvance'));
+      return;
+    }
+
+    // 存在强制历史大事件（如一战征兵）未处理且当前不在狱中时，禁止继续推进月份（狱中放行以避免与服刑禁止推演死锁）
+    if (isRegistered && !isInPrison() && hasBlockingHistoricalEvent(simEvents)) {
+      setFastForwardRemaining(0);
+      showToast(t('toast.mandatoryEventPending'));
       return;
     }
 
@@ -117,6 +130,8 @@ export const useMonthAdvance = ({
       licenses: loadLicenses(),
       coachman: loadCoachman(),
       prison: loadPrison(),
+      historicalRecords,
+      militaryService,
       job: (currentJobId ? JOB_POSITIONS.find((j) => j.id === currentJobId) : null) ?? null,
       childJob: readChildJob(),
     });
@@ -130,6 +145,14 @@ export const useMonthAdvance = ({
     if (r.coachman !== undefined) saveCoachman(r.coachman);
     if (r.prison !== undefined) savePrison(r.prison);
     if (r.criminalRecord) saveCriminalRecord(r.criminalRecord);
+    if (r.militaryService !== undefined) {
+      saveMilitaryService(r.militaryService);
+      setMilitaryService(r.militaryService);
+    }
+    const historicalRecord = r.historicalRecord;
+    if (historicalRecord) {
+      setHistoricalRecords((prev) => upsertHistoricalRecord(prev, historicalRecord));
+    }
     if (r.childJobEnded) {
       try {
         localStorage.removeItem(CHILD_JOB_KEY);
@@ -161,7 +184,9 @@ export const useMonthAdvance = ({
     r.achievements.forEach((id) => unlockAchievement(id));
     const simEvent = r.simEvent;
     if (simEvent) {
-      recordSimRecent(simEvent.defId, nextY, nextM);
+      if (!isHistoricalEventId(simEvent.defId)) {
+        recordSimRecent(simEvent.defId, nextY, nextM);
+      }
       setSimEvents((prev) => [...prev, simEvent]);
       setSimQuiet(null);
     } else if (r.simQuiet) {

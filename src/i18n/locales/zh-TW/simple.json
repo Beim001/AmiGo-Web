@@ -1,5 +1,7 @@
 {
   "monthText": "{{year}} 年 {{month}} 月",
+  "sovietTag": "阿蘇時期",
+  "militaryTag": "服役中 · 餘 {{left}} 月",
   "fullMode": "完整模式",
   "notBorn": "你還沒有出生喔",
   "beBorn": "出生！",

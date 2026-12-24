@@ -21,6 +21,7 @@ import { familyAllowance } from '../lib/allowance';
 import { submitSeasonScore } from '../lib/authClient';
 import { saveStored } from '../lib/storage';
 import { GACHA_PITY_KEY, PITY_LIMITED } from '../lib/gacha';
+import { HISTORICAL_EVENTS, isHistoricalEventId, saveMilitaryService } from '../lib/historicalEvents';
 import { CURRENCY, currentSeason } from '../data/seasons';
 
 const SCRIPTURE_HEIRLOOM_GRANTS: ReadonlyArray<{ id: string; eventId: string }> = [
@@ -38,7 +39,7 @@ export const DevTools: React.FC = () => {
   const { game, derived, overlays, cloud, seasonMine, simpleMode, setSimpleMode, showToast, actions, dev } = useGameApp();
   const { isRegistered, gender, playerName, coins, gameYear, gameMonth, family, playerTraits, reputation, giftInventory, antibodies } =
     game.state;
-  const { setCoins, setBirthRegisteredYear, setFamily, setPlayerTraits, setAppearance, setAntibodies, setAuction, setGiftInventory, setReputation } =
+  const { setCoins, setBirthRegisteredYear, setGameYear, setGameMonth, setFamily, setPlayerTraits, setAppearance, setAntibodies, setAuction, setGiftInventory, setReputation, setSimEvents, setHistoricalRecords, setMilitaryService, setSecretSocietyInvited } =
     game.setters;
   const { currentAge, playerOccupation, familyClass } = derived;
   const membersParams = { playerName, playerGender: gender, playerAge: currentAge, playerOccupation, gameYear, gameMonth };
@@ -174,6 +175,37 @@ export const DevTools: React.FC = () => {
         });
         setReputation((r) => clampReputation(r + repAdded));
         showToast(`🛠️ 已获得 ${toAdd.length} 部典籍传家宝（声望 +${repAdded}）`);
+      }}
+      onJumpBeforeHistoricalEvent={(eventId) => {
+        const ev = HISTORICAL_EVENTS.find((item) => item.id === eventId);
+        if (!ev) {
+          return;
+        }
+        const prevMonth = ev.month === 1 ? 12 : ev.month - 1;
+        const prevYear = ev.month === 1 ? ev.year - 1 : ev.year;
+        const preservedAge = Math.max(8, currentAge);
+        const nextRegYear = prevYear - (preservedAge - 8);
+        setGameYear(prevYear);
+        setGameMonth(prevMonth);
+        setBirthRegisteredYear(nextRegYear);
+        setHistoricalRecords((prev) => prev.filter((r) => r.eventId !== ev.id));
+        setSimEvents((prev) => prev.filter((e) => e.defId !== ev.id));
+        try {
+          localStorage.setItem('amigo_game_year', String(prevYear));
+          localStorage.setItem('amigo_game_month', String(prevMonth));
+          localStorage.setItem('amigo_birth_registered_year', String(nextRegYear));
+        } catch (err) {
+          console.warn('[开发工具] 写入大事件测试年月失败', err);
+        }
+        showToast(`🛠️ 已跳至 ${prevYear}.${prevMonth < 10 ? `0${prevMonth}` : prevMonth}（保持 ${preservedAge} 岁），推进下个月即触发「${ev.title}」`);
+      }}
+      onResetHistoricalState={() => {
+        setHistoricalRecords([]);
+        setMilitaryService(null);
+        saveMilitaryService(null);
+        setSecretSocietyInvited(false);
+        setSimEvents((prev) => prev.filter((e) => !isHistoricalEventId(e.defId)));
+        showToast('🛠️ 已清空历史大事件档案、服役状态与秘密结社资格');
       }}
       giftTotal={giftCount(giftInventory)}
       giftsGiven={readGiftsGiven()}

@@ -3,6 +3,7 @@
 import { FamilyMemberDef, FamilyOrigin, Gender, Kin, VALENTINE_MEMBERS, pick, relationFor } from './family';
 import { randomFullName } from './names';
 import { familiesActiveIn } from '../data/fixedFamilies';
+import { isSovietEra } from './historicalEvents';
 import i18n from '../i18n';
 
 export type ClassId = 'beggar' | 'commoner' | 'modest' | 'middle' | 'merchant' | 'noble' | 'royal';
@@ -112,10 +113,22 @@ export const PROMOTIONS: Promotion[] = [
 
 export const nextPromotion = (classId: string): Promotion | undefined => PROMOTIONS.find((p) => p.from === classId);
 
-/** 满足门槛时返回晋升信息，否则 undefined */
-export const checkPromotion = (classId: string, netWorth: number, reputation: number): Promotion | undefined => {
+/** 满足门槛时返回晋升信息，否则 undefined；进入阿苏时期后不再允许受封贵族爵位 */
+export const checkPromotion = (
+  classId: string,
+  netWorth: number,
+  reputation: number,
+  year?: number,
+  month = 1,
+): Promotion | undefined => {
   const p = nextPromotion(classId);
-  return p && netWorth >= p.minNetWorth && reputation >= p.minReputation ? p : undefined;
+  if (!p) {
+    return undefined;
+  }
+  if (p.to === 'noble' && year !== undefined && isSovietEra(year, month)) {
+    return undefined;
+  }
+  return netWorth >= p.minNetWorth && reputation >= p.minReputation ? p : undefined;
 };
 
 // ---------- 主角寿命（第 51 题，默认值） ----------

@@ -230,6 +230,17 @@ export const HEIRLOOMS: HeirloomDef[] = [
     origin: '隐居深山的阿米诺斯人自称“神使”，周游列国，以阿米诺斯族的信仰为母本，整合了卡拉库姆诸族的土教，编写了天原教的宗教典籍。',
     meaning: '信仰融汇的圣典',
   },
+  {
+    id: 'eagle_badge',
+    name: '神鹰军徽',
+    quality: '史诗',
+    icon: 'shield',
+    value: 950000,
+    auctionable: false,
+    desc: '1880 年神鹰军大起义中由伊巴什守义军铸造的铜镀金鹰翼军徽。',
+    origin: '1880 年神鹰军在伊巴什守起事围困厅和港时，秘密结社阿米诺斯神鹰会以黄铜与金箔铸造此徽颁予赴险参战的骨干成员。起义遭俄军镇压后，存世军徽多被销毁或深藏民间，成为卡罗尼亚反抗史的珍稀证物。',
+    meaning: '乱世风骨的见证',
+  },
 
   // 拍卖会（含古董航海怀表共 15 件可拍卖传家宝）
   {
@@ -499,6 +510,7 @@ export const SIM_EVENT_HEIRLOOM_SOURCES: Readonly<Record<string, string>> = {
   zhanguo_aminoac_find: '修道院藏书',
   dongtu_manual_find: '教堂修缮',
   yuantian_scripture_find: '深山访古',
+  eagle_uprising_1880: '神鹰军大起义',
 };
 
 /** 返回推演事件对应的传家宝来源标识 */

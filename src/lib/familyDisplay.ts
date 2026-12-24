@@ -232,6 +232,15 @@ export const chronicleLocalized = (ev: FamilyEvent): { title: string; desc: stri
       };
     }
   }
+  if (ev.title === '贵族与皇室特权废除') {
+    const m = ev.desc.match(/^阿米诺斯苏维埃人民共和国成立后废除旧爵位与特权，(.+?)家族由(.+?)降为平民。$/);
+    if (m) {
+      return {
+        title: tFamily('chronicles.abolishNobilityTitle'),
+        desc: tFamily('chronicles.abolishNobilityDesc', { surname: m[1], fromClass: classLabel(m[2]) }),
+      };
+    }
+  }
   if (ev.title === '分家') {
     const m = ev.desc.match(/^(.+?) (.+?) 长期对当家人不满，携一支族人分家出走。$/);
     if (m) {

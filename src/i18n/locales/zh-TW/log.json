@@ -755,6 +755,14 @@
     "crisisEntered": {
       "title": "時局：{{title}}",
       "desc": "{{desc}}"
+    },
+    "militaryDischarged": {
+      "title": "期滿退伍歸來",
+      "desc": "完成 {{months}} 個月卡羅尼亞僕從軍服役，獲犒賞 {{coins}} {{symbol}}、聲望 +{{rep}}。"
+    },
+    "militaryDischargedMedal": {
+      "title": "期滿退伍歸來",
+      "desc": "完成 {{months}} 個月卡羅尼亞僕從軍服役，獲犒賞 {{coins}} {{symbol}}、聲望 +{{rep}}，並獲頒帝國軍功勳章。"
     }
   }
 }

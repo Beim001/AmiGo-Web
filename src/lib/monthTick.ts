@@ -9,7 +9,7 @@ import i18n from '../i18n';
 import { classById, classLabel, childJobText, checkPromotion, checkDemotion, CHILD_LABOR_MAX_AGE, ChildJob } from './lineage';
 import { BASE_STIPEND, monthlySalary, nextHealth, effectiveComfort } from './monthly';
 import { familyAllowance } from './allowance';
-import { BankAccounts, settleMonthlyInterest, currentRateEvent, RateEvent, totalsOf } from './bank';
+import { BankAccounts, settleMonthlyInterest, currentRateEvent, RateEvent, totalsOf, liquidateRussianBanks } from './bank';
 import { advanceMarket, MarketState, TRADING_DAYS_PER_MONTH } from './stockMarket';
 import { ActiveDisease, progressDisease, diseaseInfo, diseaseById, diseaseLabel, immunityAfterRecovery } from './disease';
 import {
@@ -24,8 +24,10 @@ import {
   getHeirlooms,
   getCurios,
   getConsignedHeirloomIds,
+  addHeirloom,
   promoteFamily,
   demoteFamily,
+  abolishNobility,
   INTIMACY_MULTIPLIER,
   LOVER_UPKEEP,
   SPLIT_CASH_SHARE,
@@ -38,8 +40,19 @@ import { relationLabel } from './kinship';
 import { chronicleLocalized, guardianNameLabel } from './familyDisplay';
 import { familyNetWorth } from './familyRank';
 import { monthlyKinJobs, kinIncomeTotal } from './kinJobs';
-import { Auction, AUCTION_CHANCE, generateAuction, isInvited, heirloomsValue, curiosValue } from './heirlooms';
+import { Auction, AUCTION_CHANCE, generateAuction, isInvited, heirloomsValue, curiosValue, heirloomById, heirloomReputationOf } from './heirlooms';
 import { SimEventInstance, rollMonthlyEvent } from './simEvents';
+import {
+  HistoricalEventRecord,
+  MilitaryServiceState,
+  WW1_MEDAL_HEIRLOOM_ID,
+  WW1_SERVICE_HEALTH_LOSS,
+  evaluateHistoricalTrigger,
+  historicalEventAt,
+  historicalEventText,
+  historicalNewsText,
+  serveMilitaryMonth,
+} from './historicalEvents';
 import { LifeLogI18n, LogCategory } from './lifeLog';
 import type { Appearance } from './appearance';
 import { CURRENCY } from '../data/seasons';
@@ -103,6 +116,10 @@ export interface MonthInput {
   coachman: Coachman | null;
   /** 正在服刑（第 67.7 题） */
   prison: PrisonState | null;
+  /** 已历经的历史大事件记录 */
+  historicalRecords?: HistoricalEventRecord[];
+  /** 正在前线服役的兵役状态 */
+  militaryService?: MilitaryServiceState | null;
   job: { dailySalary?: number | null } | null;
   childJob: ChildJob | null;
 }
@@ -144,6 +161,12 @@ export interface MonthResult {
   /** 新出现的推演事件；没有时给出「本月无事发生」文案（未登记时两者都为 null） */
   simEvent: SimEventInstance | null;
   simQuiet: string | null;
+  /** 本月自动归档的历史大事件记录（仅新闻、未成年/狱中闻讯、或 1920 政权更迭） */
+  historicalRecord: HistoricalEventRecord | null;
+  /** 兵役月度进度：退伍为 null，未服役为 undefined */
+  militaryService: MilitaryServiceState | null | undefined;
+  /** 1920.02 阿苏建立初期变革摘要 */
+  sovietReform: { demotedFromClassId: string | null; liquidatedDeposit: number; liquidatedLoan: number } | null;
   /** open：开办拍卖会（传家宝不足时由普通古玩补足）；close：上个月的拍卖会结束；none：不变 */
   auction: { action: 'open'; next: Auction; invited: boolean } | { action: 'close' } | { action: 'none' };
   /** 本月刚进入的历史大事件（利率上浮） */
@@ -218,15 +241,16 @@ export const advanceMonth = (input: MonthInput, rng: () => number = Math.random)
   }
 
   // 3. 在职月薪（第 2、3 题：日薪 × 22，年满 16 岁才发）；「勤勉」特质月薪 +10%
-  // 狱中没有工作收入（入狱时已丢掉工作，这里再保险一次），也没有俸禄与零花（第 67.7 题）
+  // 狱中与服役期间均无法工作领薪；狱中也没有俸禄与零花
   const inPrison = isRegistered && !!input.prison;
-  const job = inPrison ? null : input.job;
-  let salary = isRegistered && !inPrison ? Math.round(monthlySalary(job?.dailySalary, ageNextMonth) * salaryMultiplier(playerTraits)) : 0;
+  const inMilitaryService = isRegistered && !inPrison && !!input.militaryService;
+  const job = inPrison || inMilitaryService ? null : input.job;
+  let salary = isRegistered && !inPrison && !inMilitaryService ? Math.round(monthlySalary(job?.dailySalary, ageNextMonth) * salaryMultiplier(playerTraits)) : 0;
 
   // 3b. 童工（第 19 题：乞丐、平民家庭 8–15 岁）；年满 16 岁自动结束
   let childLaborDamage = 0;
   let childJobEnded = false;
-  const childJob = isRegistered && !inPrison ? input.childJob : null;
+  const childJob = isRegistered && !inPrison && !inMilitaryService ? input.childJob : null;
   if (childJob) {
     if (ageNextMonth > CHILD_LABOR_MAX_AGE || !familyClass.childLabor) {
       childJobEnded = true;
@@ -299,9 +323,22 @@ export const advanceMonth = (input: MonthInput, rng: () => number = Math.random)
   vehicle.logs.forEach(([title, desc, i18n]) => addLifeLog('财富', title, desc, { year: nextY, month: nextM, age: ageNextMonth }, i18n));
   const garageNet = vehicle.ranchIncome - vehicle.paid;
 
-  // 4. 银行存贷款利息（第 5 题：贷款利率随历史大事件上浮）
+  // 4. 银行存贷款利息（1920.02 帝国覆亡时先清算俄资银行，再结算存余银行利息）
+  const existingHistoricalIds = new Set((input.historicalRecords ?? []).map((r) => r.eventId));
+  const scheduledHistorical = isRegistered ? historicalEventAt(nextY, nextM) : undefined;
+  const shouldFireHistorical = Boolean(
+    scheduledHistorical &&
+      !existingHistoricalIds.has(scheduledHistorical.id) &&
+      !input.pendingSimEventIds.includes(scheduledHistorical.id),
+  );
+  const bankLiquidation =
+    shouldFireHistorical && scheduledHistorical?.id === 'empire_fall_1920'
+      ? liquidateRussianBanks(input.bankAccounts, nextY, nextM)
+      : null;
+  const accountsForInterest = bankLiquidation ? bankLiquidation.accounts : input.bankAccounts;
+
   const cashBeforeInterest = Math.max(0, coins + baseIncome + propertyRentIncome - rentExpense + salary - upkeepPaid + garageNet);
-  const interest = settleMonthlyInterest(input.bankAccounts, cashBeforeInterest, nextY, nextM, rng, depositInterestMultiplier(playerTraits));
+  const interest = settleMonthlyInterest(accountsForInterest, cashBeforeInterest, nextY, nextM, rng, depositInterestMultiplier(playerTraits));
   if (interest.depositInterest > 0) {
     notes.push(i18n.t('game:monthNotes.depositInterest', { amount: interest.depositInterest.toLocaleString() }));
   }
@@ -313,7 +350,7 @@ export const advanceMonth = (input: MonthInput, rng: () => number = Math.random)
   }
   const bankTotals = totalsOf(interest.accounts);
 
-  const netChange = baseIncome + propertyRentIncome - rentExpense + salary - upkeepPaid + garageNet - interest.cashPaid;
+  let netChange = baseIncome + propertyRentIncome - rentExpense + salary - upkeepPaid + garageNet - interest.cashPaid;
 
   // 5. 股市推进（第 4 题：每月 20 个交易日）
   const market = advanceMarket(input.market, TRADING_DAYS_PER_MONTH, rng);
@@ -375,7 +412,17 @@ export const advanceMonth = (input: MonthInput, rng: () => number = Math.random)
       : reachedLifespan
         ? 0
         : isRegistered
-          ? nextHealth(health, comfort, ageNextMonth, diseaseDamage + childLaborDamage + (inPrison ? PRISON_HEALTH_LOSS : 0) - decayReduction(playerTraits, ageNextMonth) - vehicle.healthBonus)
+          ? nextHealth(
+              health,
+              comfort,
+              ageNextMonth,
+              diseaseDamage +
+                childLaborDamage +
+                (inPrison ? PRISON_HEALTH_LOSS : 0) +
+                (inMilitaryService ? WW1_SERVICE_HEALTH_LOSS : 0) -
+                decayReduction(playerTraits, ageNextMonth) -
+                vehicle.healthBonus,
+            )
           : Math.min(100, health + comfort);
   if (isRegistered) {
     const delta = newHealth - health;
@@ -527,8 +574,122 @@ export const advanceMonth = (input: MonthInput, rng: () => number = Math.random)
     fam = work.state;
     work.notes.forEach((n) => notes.push(`💼 ${n}`));
   }
-  // 阶层提升（第 32 题）：家族资产净值与声望达到门槛时晋升一级；家人的收入计入家族财力
-  if (isRegistered && newHealth > 0) {
+  // 7b. 1920.02 帝国覆亡与阿苏初期变革：无论当月是否辞世均同步执行废爵与归档，确保与俄资银行清算状态一致
+  let historicalRecord: HistoricalEventRecord | null = null;
+  let sovietReform: MonthResult['sovietReform'] = null;
+  if (isRegistered && shouldFireHistorical && scheduledHistorical?.id === 'empire_fall_1920') {
+    const abolition = abolishNobility(fam, nextY, nextM);
+    fam = abolition.state;
+    const liquidatedDeposit = bankLiquidation?.depositCleared ?? 0;
+    const liquidatedLoan = bankLiquidation?.loanCleared ?? 0;
+    sovietReform = {
+      demotedFromClassId: abolition.changed ? abolition.previousClassId : null,
+      liquidatedDeposit,
+      liquidatedLoan,
+    };
+    achievements.push('witness');
+    const summaryParts: string[] = [scheduledHistorical.summary];
+    if (abolition.changed) {
+      summaryParts.push(`原${abolition.previousClassLabel}特权被废除，家族降为平民。`);
+    }
+    if (liquidatedDeposit > 0) {
+      summaryParts.push(`俄资银行停业清算，存款 ${liquidatedDeposit.toLocaleString()} ${CURRENCY.symbol} 归零。`);
+    }
+    if (liquidatedLoan > 0) {
+      summaryParts.push(`俄资银行停业清算，原有贷款 ${liquidatedLoan.toLocaleString()} ${CURRENCY.symbol} 一并核销。`);
+    }
+    historicalRecord = {
+      eventId: scheduledHistorical.id,
+      year: nextY,
+      month: nextM,
+      mode: 'regime_change',
+      outcomeVariant: 'regime_change',
+      ...(abolition.changed ? { demotedFromClassId: abolition.previousClassId } : {}),
+      liquidatedDeposit,
+      liquidatedLoan,
+      summary: summaryParts.join(''),
+      playerName,
+      age: ageNextMonth,
+    };
+    notes.push(i18n.t('game:monthNotes.empireFall'));
+    addLifeLog(
+      '大事',
+      scheduledHistorical.headline,
+      summaryParts.join(''),
+      logWhenFamily,
+      {
+        key: 'historicalEmpireFall',
+        params: {
+          demotedFromClassId: abolition.changed ? abolition.previousClassId : '',
+          liquidatedDeposit: liquidatedDeposit.toLocaleString(),
+          liquidatedLoan: liquidatedLoan.toLocaleString(),
+          hasDepositLoss: liquidatedDeposit > 0 ? 1 : 0,
+          hasLoanCleared: liquidatedLoan > 0 ? 1 : 0,
+          symbol: CURRENCY.symbol,
+        },
+      },
+    );
+  }
+
+  // 7c. 兵役月度推进：满 12 个月后退伍发犒赏、声望并按概率授勋
+  let militaryService: MilitaryServiceState | null | undefined;
+  if (inMilitaryService && input.militaryService && newHealth > 0) {
+    const served = serveMilitaryMonth(input.militaryService, rng);
+    militaryService = served.service;
+    if (served.discharged) {
+      netChange += served.rewardCoins;
+      repDelta += served.rewardRep;
+      let medalGranted = false;
+      if (served.medalAwarded && !getHeirlooms(fam).some((h) => h.id === WW1_MEDAL_HEIRLOOM_ID)) {
+        medalGranted = true;
+        fam = addHeirloom(fam, {
+          id: WW1_MEDAL_HEIRLOOM_ID,
+          source: '参军',
+          year: nextY,
+          month: nextM,
+          keeper: '当家人',
+          repGranted: true,
+        });
+        repDelta += heirloomReputationOf(WW1_MEDAL_HEIRLOOM_ID);
+        const medalDef = heirloomById(WW1_MEDAL_HEIRLOOM_ID);
+        if (medalDef) {
+          addLifeLog('大事', `获得传家宝：${medalDef.name}`, medalDef.desc, logWhenFamily, {
+            key: 'heirloomGained',
+            params: { heirloomId: medalDef.id, name: medalDef.name, desc: medalDef.desc },
+          });
+        }
+      }
+      notes.push(
+        i18n.t(medalGranted ? 'game:monthNotes.militaryDischargedMedal' : 'game:monthNotes.militaryDischarged', {
+          coins: served.rewardCoins.toLocaleString(),
+          rep: served.rewardRep,
+          symbol: CURRENCY.symbol,
+        }),
+      );
+      addLifeLog(
+        '大事',
+        '期满退伍归来',
+        medalGranted
+          ? `完成 ${input.militaryService.totalMonths} 个月卡罗尼亚仆从军服役，获犒赏 ${served.rewardCoins.toLocaleString()} ${CURRENCY.symbol}、声望 +${served.rewardRep}，并获颁帝国军功勋章。`
+          : `完成 ${input.militaryService.totalMonths} 个月卡罗尼亚仆从军服役，获犒赏 ${served.rewardCoins.toLocaleString()} ${CURRENCY.symbol}、声望 +${served.rewardRep}。`,
+        logWhenFamily,
+        {
+          key: medalGranted ? 'militaryDischargedMedal' : 'militaryDischarged',
+          params: {
+            months: input.militaryService.totalMonths,
+            coins: served.rewardCoins.toLocaleString(),
+            rep: served.rewardRep,
+            symbol: CURRENCY.symbol,
+          },
+        },
+      );
+    } else {
+      notes.push(i18n.t('game:monthNotes.militaryLeft', { months: served.service!.monthsLeft }));
+    }
+  }
+
+  // 阶层提升（第 32 题）：家族资产净值与声望达到门槛时晋升一级；1920.02 当月刚废除爵位时不立即反升
+  if (isRegistered && newHealth > 0 && !sovietReform?.demotedFromClassId) {
     const netWorthNow = familyNetWorth(
       Math.max(0, coins + netChange + familyCash),
       bankTotals.deposit,
@@ -537,7 +698,7 @@ export const advanceMonth = (input: MonthInput, rng: () => number = Math.random)
       heirloomsValue(getHeirlooms(fam)) + curiosValue(getCurios(fam)),
       kinIncomeTotal(buildFamilyMembers(fam, { playerName, playerGender: gender, playerAge: currentAge, playerOccupation, gameYear, gameMonth })),
     );
-    const promo = checkPromotion(getOrigin(fam).classId, netWorthNow, clampReputation(reputation + repDelta));
+    const promo = checkPromotion(getOrigin(fam).classId, netWorthNow, clampReputation(reputation + repDelta), nextY, nextM);
     if (promo) {
       const toCls = classById(promo.to);
       fam = promoteFamily(fam, toCls.id, toCls.label, nextY, nextM, promo.reason);
@@ -569,12 +730,49 @@ export const advanceMonth = (input: MonthInput, rng: () => number = Math.random)
   const enteredEvent = interest.event && interest.event !== currentRateEvent(gameYear) ? interest.event : null;
   const logWhen = { year: nextY, month: nextM, age: ageNextMonth };
 
-  // 8. 推演事件：每月 50% 概率出现一张（第 8 题 A）
+  // 8. 推演事件：到达历史大事件年月时必触发历史事件，其余月份按 50% 概率抽取日常推演
   let simEvent: SimEventInstance | null = null;
   let simQuiet: string | null = null;
-  if (isRegistered && newHealth > 0 && !inPrison) {
+  const activeMilitaryAfterTick = militaryService === undefined ? input.militaryService ?? null : militaryService;
+  if (isRegistered && newHealth > 0 && shouldFireHistorical && scheduledHistorical && scheduledHistorical.id !== 'empire_fall_1920') {
+    achievements.push('witness');
+    const trigger = evaluateHistoricalTrigger(scheduledHistorical, {
+      age: ageNextMonth,
+      gender,
+      classId: getOrigin(fam).classId,
+      coins: Math.max(0, coins + netChange + familyCash),
+      inPrison,
+      inMilitaryService: Boolean(activeMilitaryAfterTick),
+    });
+    if (trigger.interactive) {
+      simEvent = {
+        uid: `hist_${scheduledHistorical.id}_${nextY}_${nextM}`,
+        defId: scheduledHistorical.id,
+        year: nextY,
+        month: nextM,
+      };
+      notes.push(i18n.t('game:monthNotes.historicalEvent', { title: historicalEventText(scheduledHistorical).title }));
+    } else {
+      const summary = historicalNewsText(scheduledHistorical, trigger.reason);
+      historicalRecord = {
+        eventId: scheduledHistorical.id,
+        year: nextY,
+        month: nextM,
+        mode: 'news',
+        outcomeVariant: trigger.reason,
+        summary,
+        playerName,
+        age: ageNextMonth,
+      };
+      notes.push(i18n.t('game:monthNotes.historicalNews', { title: historicalEventText(scheduledHistorical).title }));
+      addLifeLog('大事', scheduledHistorical.headline, summary, logWhen, {
+        key: 'historicalNews',
+        params: { eventId: scheduledHistorical.id, reason: trigger.reason },
+      });
+    }
+  } else if (isRegistered && newHealth > 0 && !inPrison && !historicalRecord) {
     simEvent = rollMonthlyEvent(
-      { age: ageNextMonth, classId: familyClass.id, employed: !!job, coins, hasChildren: fam.children.length > 0, ownedHeirlooms: getHeirlooms(fam).map((h) => h.id) },
+      { age: ageNextMonth, classId: getOrigin(fam).classId, employed: !!job, coins, hasChildren: fam.children.length > 0, ownedHeirlooms: getHeirlooms(fam).map((h) => h.id) },
       nextY,
       nextM,
       rng,
@@ -670,6 +868,9 @@ export const advanceMonth = (input: MonthInput, rng: () => number = Math.random)
     market,
     simEvent,
     simQuiet,
+    historicalRecord,
+    militaryService,
+    sovietReform,
     auction,
     enteredEvent,
     died: isRegistered && newHealth <= 0,

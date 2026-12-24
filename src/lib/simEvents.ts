@@ -474,11 +474,23 @@ export interface Resolution {
   text: string;
   /** 冒险选项是否成功（稳妥选项为 null） */
   succeeded: boolean | null;
+  /** 声望变动（历史大事件使用） */
+  reputation?: number;
   heirloom?: string;
   /** 入狱（已按概率判定） */
   jail?: { crime: string; months: number };
+  /** 仅记录前科不入狱（如逃避兵役） */
+  criminalRecord?: { crime: string };
   /** 可到法院起诉 */
   lawsuit?: LawsuitOutcome;
+  /** 1878 资助结社获得的秘密结社引荐资格 */
+  grantSecretSociety?: boolean;
+  /** 1914 一战征兵开始服役的月数 */
+  startMilitaryService?: number;
+  /** 历史大事件结构化结算信息 */
+  optionId?: string;
+  outcomeVariant?: string;
+  extraAmount?: number;
 }
 
 /** 按概率判定结果是否入狱，入狱时把说明接在结果文字后 */

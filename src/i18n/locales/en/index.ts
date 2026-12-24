@@ -33,5 +33,6 @@ import marriage from './marriage.json';
 import birth from './birth.json';
 import hospital from './hospital.json';
 import feed from './feed.json';
+import movement from './movement.json';
 
-export const en = { common, auth, nav, log, funct, role, simple, sim, family, app, game, profile, season, auction, shop, bank, wealth, stock, housing, license, immigration, job, visa, succession, welfare, court, prison, leisure, gender, calendar, marriage, birth, hospital, feed } satisfies typeof zhCN;
+export const en = { common, auth, nav, log, funct, role, simple, sim, family, app, game, profile, season, auction, shop, bank, wealth, stock, housing, license, immigration, job, visa, succession, welfare, court, prison, leisure, gender, calendar, marriage, birth, hospital, feed, movement } satisfies typeof zhCN;

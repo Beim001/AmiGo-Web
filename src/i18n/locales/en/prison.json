@@ -30,6 +30,10 @@
     "伪造票据": "Document Forgery",
     "冲撞贵族": "Affronting a Noble",
     "侵占财物": "Unlawful Retention",
-    "聚众赌博": "Illegal Gambling"
+    "聚众赌博": "Illegal Gambling",
+    "参加格纳提斯游行": "Gnatis Protest",
+    "参加神鹰军起义": "Divine Eagle Uprising",
+    "参加再革命起义": "1905 Uprising",
+    "逃避兵役": "Draft Evasion"
   }
 }
