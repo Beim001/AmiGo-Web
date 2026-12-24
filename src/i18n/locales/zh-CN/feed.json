@@ -1,0 +1,83 @@
+{
+  "tabs": {
+    "lifeLog": "人生日志",
+    "feed": "玩家动态"
+  },
+  "refresh": "刷新",
+  "loading": "正在加载动态...",
+  "loadMore": "加载更多",
+  "loadingMore": "正在加载...",
+  "noMore": "没有更多动态了",
+  "empty": "动态墙还空着，来发布第一条吧。",
+  "loadFailed": "暂时无法连接动态服务器，请稍后重试。",
+  "retry": "重新加载",
+  "meBadge": "我",
+  "devMockBadge": "本地测试模式（数据保存在本机浏览器）",
+  "shareButton": "分享",
+  "composer": {
+    "placeholder": "写下你的人生见闻或游戏感想...",
+    "sharedEventTitle": "附带人生事件",
+    "removeEvent": "移除事件",
+    "submit": "发布动态",
+    "submitting": "发布中...",
+    "posted": "动态已发布",
+    "charCount": "{{count}} / {{max}}",
+    "loginRequired": "登录并验证邮箱后即可发布公开动态；未验证账号仍可浏览动态墙。",
+    "privacyNotice": "公开发布提示：动态对所有玩家可见，仅公开你的账号昵称、填写的正文与所选事件摘要，不包含本地或云端存档数据；删除后立即移除。"
+  },
+  "actions": {
+    "delete": "删除",
+    "confirmDelete": "确认删除",
+    "cancel": "取消",
+    "deleted": "动态已删除",
+    "report": "举报",
+    "reported": "已举报",
+    "reportSuccess": "已收到举报，管理员会尽快核查。",
+    "reportPrompt": "选择举报原因：",
+    "submitReport": "提交举报"
+  },
+  "reasons": {
+    "spam": "广告刷屏",
+    "harassment": "辱骂骚扰",
+    "inappropriate": "不当内容",
+    "other": "其他问题"
+  },
+  "time": {
+    "justNow": "刚刚",
+    "minutesAgo": "{{count}} 分钟前",
+    "hoursAgo": "{{count}} 小时前",
+    "daysAgo": "{{count}} 天前"
+  },
+  "admin": {
+    "title": "动态审核",
+    "loading": "正在读取待审核动态...",
+    "empty": "当前没有待处理的举报或已隐藏动态。",
+    "hiddenTag": "已隐藏",
+    "reportsSummary": "待处理举报 {{count}} 次（{{reasons}}）",
+    "hide": "隐藏",
+    "unhide": "恢复",
+    "delete": "删除",
+    "dismiss": "驳回举报",
+    "hiddenNotice": "已隐藏该动态",
+    "unhiddenNotice": "已恢复公开显示",
+    "deletedNotice": "已删除该动态",
+    "dismissedNotice": "已驳回举报",
+    "loadFailed": "读取待审核动态失败",
+    "actionFailed": "审核操作失败，请稍后重试"
+  },
+  "errors": {
+    "emptyText": "请输入动态内容",
+    "textTooLong": "动态正文不能超过 {{max}} 字",
+    "sensitiveContent": "内容包含不合规词汇，请修改后再发布",
+    "invalidGameDate": "附带的游戏年月格式无效",
+    "invalidEvent": "附带事件摘要不合法或过长",
+    "tooManyRequests": "操作过于频繁，请稍后再试",
+    "unauthorized": "请先登录账号",
+    "emailNotVerified": "请先完成邮箱验证后再发布或举报",
+    "forbidden": "你没有权限执行此操作",
+    "notFound": "该动态不存在或已被删除",
+    "cannotReportOwnPost": "不能举报自己发布的动态",
+    "network": "网络连接失败，请稍后重试",
+    "unknown": "请求失败，请稍后重试"
+  }
+}

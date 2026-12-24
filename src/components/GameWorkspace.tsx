@@ -192,7 +192,7 @@ export const GameWorkspace: React.FC<GameWorkspaceProps> = (props) => {
           onOpenAuction={() => open('auction')}
         />
       )}
-      {props.activeTab === 'log' && <LogTab isRegistered={isRegistered} />}
+      {props.activeTab === 'log' && <LogTab isRegistered={isRegistered} authUser={props.authUser} />}
       {props.activeTab === 'map' && (
         <FamilyTab
           isRegistered={isRegistered}
