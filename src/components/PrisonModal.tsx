@@ -21,6 +21,7 @@ import {
   savePrison,
 } from '../lib/prison';
 import { addLifeLog } from '../lib/lifeLog';
+import { unlockAchievement } from '../lib/achievements';
 import { Trans, useTranslation } from 'react-i18next';
 
 // 监狱服刑（第 67.7 题）：查看刑期与前科，花钱打点减刑
@@ -60,6 +61,7 @@ export const PrisonModal: React.FC<PrisonModalProps> = ({ onClose, coins, setCoi
       saveCriminalRecord(r);
       setPrison(null);
       setRecord(r);
+      unlockAchievement('jail_survivor');
       addLifeLog('大事', '打点出狱', `花 ${money(cost)} 打点狱卒，提前出狱，留下前科（${CRIMINAL_RECORD_YEARS} 年）。`, undefined, {
         key: 'prisonReleasedEarly',
         params: { cost: money(cost), years: CRIMINAL_RECORD_YEARS },

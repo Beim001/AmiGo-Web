@@ -1,7 +1,38 @@
 import React from 'react';
-import { Gem, Crown, Plane, Globe, Baby, Hospital, TrendingUp, Home, Heart, Users, Award, Scroll, GitFork, Gift, Trophy, Star, Flower2, HandHeart, Frown, Shirt, Scissors, Soup, Sofa } from 'lucide-react';
+import {
+  Gem,
+  Crown,
+  Plane,
+  Globe,
+  Baby,
+  Hospital,
+  TrendingUp,
+  Home,
+  Heart,
+  Users,
+  Scroll,
+  GitFork,
+  Gift,
+  Trophy,
+  Star,
+  Flower2,
+  HandHeart,
+  Frown,
+  Shirt,
+  Scissors,
+  Soup,
+  Sofa,
+  Gavel,
+  Landmark,
+  BookOpen,
+  Library,
+  Car,
+  Medal,
+  Scale,
+  KeyRound,
+} from 'lucide-react';
 import { CurrencyIcon } from '../CurrencyIcon';
-import { readAchievements, ACHIEVEMENTS, achievementText, formatRealTime } from '../../lib/achievements';
+import { readAchievements, ACHIEVEMENTS, achievementText, formatRealTime, type AchievementDef } from '../../lib/achievements';
 import type { ProfileModalProps } from '../ProfileModal';
 import { useTranslation } from 'react-i18next';
 
@@ -10,10 +41,38 @@ import { useTranslation } from 'react-i18next';
 export const AchievementTab = ({ onPlayCredits }: Pick<ProfileModalProps, 'onPlayCredits'>) => {
   const { t } = useTranslation('profile');
   const record = readAchievements();
-  const icons: Record<string, React.ElementType> = {
-    baby: Baby, coins: CurrencyIcon, home: Home, heart: Heart, users: Users, gift: Gift, gem: Gem, crown: Crown,
-    chart: TrendingUp, plane: Plane, globe: Globe, hospital: Hospital, cake: Star, tree: GitFork, trophy: Trophy, scroll: Scroll,
-    handheart: HandHeart, flower: Flower2, frown: Frown, shirt: Shirt, scissors: Scissors, soup: Soup, sofa: Sofa,
+  const icons: Record<AchievementDef['icon'], React.ElementType> = {
+    baby: Baby,
+    coins: CurrencyIcon,
+    home: Home,
+    heart: Heart,
+    users: Users,
+    gift: Gift,
+    gem: Gem,
+    crown: Crown,
+    chart: TrendingUp,
+    plane: Plane,
+    globe: Globe,
+    hospital: Hospital,
+    cake: Star,
+    tree: GitFork,
+    trophy: Trophy,
+    scroll: Scroll,
+    handheart: HandHeart,
+    flower: Flower2,
+    frown: Frown,
+    shirt: Shirt,
+    scissors: Scissors,
+    soup: Soup,
+    sofa: Sofa,
+    gavel: Gavel,
+    landmark: Landmark,
+    bookopen: BookOpen,
+    library: Library,
+    car: Car,
+    medal: Medal,
+    scale: Scale,
+    key: KeyRound,
   };
   const done = ACHIEVEMENTS.filter((a) => record[a.id]).length;
   return (
@@ -33,7 +92,7 @@ export const AchievementTab = ({ onPlayCredits }: Pick<ProfileModalProps, 'onPla
       </div>
       {ACHIEVEMENTS.map((ach) => {
         const at = record[ach.id];
-        const Icon = icons[ach.icon] ?? Award;
+        const Icon = icons[ach.icon];
         const { title, desc } = achievementText(ach);
         return (
           <div

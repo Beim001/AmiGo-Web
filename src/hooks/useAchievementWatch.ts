@@ -1,11 +1,25 @@
 import React from 'react';
 import type { Game } from './useGameState';
-import { unlockAchievement, ACHIEVEMENTS, achievementText, earnsNeet, ACHIEVEMENT_EVENT } from '../lib/achievements';
+import {
+  unlockAchievement,
+  ACHIEVEMENTS,
+  achievementText,
+  earnsAncientCodex,
+  earnsHeirloomCollector,
+  earnsLicensedDriver,
+  earnsNeet,
+  earnsZhanguoBilingual,
+  ACHIEVEMENT_EVENT,
+} from '../lib/achievements';
 import i18n from '../i18n';
 import { LAST_WORK_MONTH_KEY } from '../lib/monthly';
 import { loadStored } from '../lib/storage';
 import { CLOTHING } from '../data/clothing';
 import { playSfx } from '../lib/audio';
+import { getHeirlooms } from '../lib/family';
+import { loadLicenses, loadVehicles } from '../lib/vehicles';
+import { loadHistory as loadCourtHistory } from '../lib/court';
+import { loadCriminalRecord } from '../lib/prison';
 
 /**
  * 成就的自动检查：解锁时弹出提示，集齐全部成就时自动播放一次致谢名单；
@@ -72,6 +86,35 @@ export const useAchievementWatch = ({
     if (lsArray('amigo_owned_properties').length > 0) unlockAchievement('home');
     if (lsArray('amigo_permanent_residencies').length > 0) unlockAchievement('resident');
     if (lsArray('aminoac_travel_history').length >= 3) unlockAchievement('traveler');
+    const ownedHeirlooms = getHeirlooms(family);
+    const ownedHeirloomIds = ownedHeirlooms.map((item) => item.id);
+    if (ownedHeirlooms.some((item) => item.source === '拍卖会')) {
+      unlockAchievement('auction_win');
+    }
+    if (earnsHeirloomCollector(ownedHeirloomIds)) {
+      unlockAchievement('heirloom_collector');
+    }
+    if (earnsZhanguoBilingual(ownedHeirloomIds)) {
+      unlockAchievement('zhanguo_bilingual');
+    }
+    if (earnsAncientCodex(ownedHeirloomIds)) {
+      unlockAchievement('ancient_codex');
+    }
+    if (earnsLicensedDriver(loadLicenses(), loadVehicles())) {
+      unlockAchievement('licensed_driver');
+    }
+    const courtHistory = loadCourtHistory();
+    if (courtHistory.some((verdict) => verdict.won)) {
+      unlockAchievement('court_victory');
+    }
+    const acquittedAppeal = courtHistory.some(
+      (verdict) =>
+        verdict.won &&
+        (verdict.kind === 'appeal' || verdict.verdictKey === 'appealWon' || verdict.verdictKey === 'appealWonComp'),
+    );
+    if (loadCriminalRecord() !== null || acquittedAppeal) {
+      unlockAchievement('jail_survivor');
+    }
     try {
       if (localStorage.getItem('amigo_stock_account_opened') === 'true') unlockAchievement('stock');
     } catch (e) {}

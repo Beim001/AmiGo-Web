@@ -29,6 +29,7 @@ import {
   COCKFIGHT_ENTRY_FEE,
 } from '../lib/leisure';
 import { loadVehicles } from '../lib/vehicles';
+import { unlockAchievement } from '../lib/achievements';
 import { addLifeLog, type LifeLogI18n } from '../lib/lifeLog';
 import { isInPrison, prisonBlockText, RAID_CHANCE } from '../lib/prison';
 import { useTranslation } from 'react-i18next';
@@ -191,6 +192,9 @@ export const LeisureModal: React.FC<LeisureModalProps> = ({ onClose, coins, setC
       return;
     }
     const r = compete(def.id, ctx);
+    if (r.won) {
+      unlockAchievement('leisure_champion');
+    }
     if (r.coins) {
       setCoins((prev) => prev + r.coins);
     }

@@ -1,5 +1,7 @@
 import { CURRENCY } from '../data/seasons';
 import i18n from '../i18n';
+import { SCRIPTURE_HEIRLOOM_IDS, ZHANGUO_HEIRLOOM_IDS, heirloomById } from './heirlooms';
+import { vehicleById, type LicenseId, type VehicleId } from './vehicles';
 // 成就（undefined.md 第 26 题）：完成时间记录现实时间；跨人生保留（重置人生不清除）
 
 export const ACHIEVEMENTS_KEY = 'amigo_achievements';
@@ -10,11 +12,45 @@ export interface AchievementDef {
   id: string;
   title: string;
   desc: string;
-  icon: 'baby' | 'coins' | 'home' | 'heart' | 'users' | 'gift' | 'gem' | 'crown' | 'chart' | 'plane' | 'globe' | 'hospital' | 'cake' | 'tree' | 'trophy' | 'scroll' | 'handheart' | 'flower' | 'frown' | 'shirt' | 'scissors' | 'soup' | 'sofa';
+  icon:
+    | 'baby'
+    | 'coins'
+    | 'home'
+    | 'heart'
+    | 'users'
+    | 'gift'
+    | 'gem'
+    | 'crown'
+    | 'chart'
+    | 'plane'
+    | 'globe'
+    | 'hospital'
+    | 'cake'
+    | 'tree'
+    | 'trophy'
+    | 'scroll'
+    | 'handheart'
+    | 'flower'
+    | 'frown'
+    | 'shirt'
+    | 'scissors'
+    | 'soup'
+    | 'sofa'
+    | 'gavel'
+    | 'landmark'
+    | 'bookopen'
+    | 'library'
+    | 'car'
+    | 'medal'
+    | 'scale'
+    | 'key';
 }
 
 /** 成就「啃老族」：去世时至少这个年龄 */
 export const NEET_MIN_AGE = 60;
+
+/** 成就「传世珍藏」：家族同时藏有的传家宝件数门槛 */
+export const HEIRLOOM_COLLECTOR_COUNT = 5;
 
 /**
  * 成就「啃老族」：去世时年满 NEET_MIN_AGE 岁，且这一世从没领过月薪或童工收入。
@@ -22,6 +58,35 @@ export const NEET_MIN_AGE = 60;
  */
 export const earnsNeet = (deathAge: number, lastWorkMonth: number | null, monthsWorked: number): boolean =>
   deathAge >= NEET_MIN_AGE && lastWorkMonth === null && monthsWorked === 0;
+
+/** 成就「传世珍藏」：家族同时藏有至少 HEIRLOOM_COLLECTOR_COUNT 件有效传家宝 */
+export const earnsHeirloomCollector = (ownedHeirloomIds: readonly string[]): boolean => {
+  const validIds = new Set(ownedHeirloomIds.filter((id) => Boolean(heirloomById(id))));
+  return validIds.size >= HEIRLOOM_COLLECTOR_COUNT;
+};
+
+/** 成就「双语互证」：同时藏有古术伊语与古阿米诺斯语两版《战国传》 */
+export const earnsZhanguoBilingual = (ownedHeirloomIds: readonly string[]): boolean => {
+  const ownedSet = new Set(ownedHeirloomIds);
+  return ZHANGUO_HEIRLOOM_IDS.every((id) => ownedSet.has(id));
+};
+
+/** 成就「百代藏书」：集齐全部 4 部古代典籍传家宝 */
+export const earnsAncientCodex = (ownedHeirloomIds: readonly string[]): boolean => {
+  const ownedSet = new Set(ownedHeirloomIds);
+  return SCRIPTURE_HEIRLOOM_IDS.every((id) => ownedSet.has(id));
+};
+
+/** 成就「御驾有道」：持有至少 1 项驾驶执照，且拥有至少 1 项非产业类车马座驾 */
+export const earnsLicensedDriver = (licenses: readonly LicenseId[], vehicles: readonly VehicleId[]): boolean => {
+  if (licenses.length === 0) {
+    return false;
+  }
+  return vehicles.some((id) => {
+    const def = vehicleById(id);
+    return Boolean(def && def.kind !== 'estate');
+  });
+};
 
 export const ACHIEVEMENTS: AchievementDef[] = [
   { id: 'born', title: '呱呱坠地', desc: '完成出生登记', icon: 'baby' },
@@ -47,12 +112,20 @@ export const ACHIEVEMENTS: AchievementDef[] = [
   { id: 'makeover', title: '变装', desc: '在理发店理一次发', icon: 'scissors' },
   { id: 'beggar_king', title: '丐帮帮主', desc: '连续 4 个季度领取教会救济，期间没有工作，只靠救济活过一年', icon: 'soup' },
   { id: 'neet', title: '啃老族', desc: `活到 ${NEET_MIN_AGE} 岁以上去世，一辈子没领过月薪或童工收入`, icon: 'sofa' },
+  { id: 'auction_win', title: '拍场折桂', desc: '在北城拍卖会成功拍得 1 件传家宝', icon: 'gavel' },
+  { id: 'heirloom_collector', title: '传世珍藏', desc: `家族同时藏有至少 ${HEIRLOOM_COLLECTOR_COUNT} 件传家宝`, icon: 'landmark' },
+  { id: 'zhanguo_bilingual', title: '双语互证', desc: '同时藏有《战国传》（古术伊语本）与《战国传》（古阿米诺斯语本）', icon: 'bookopen' },
+  { id: 'ancient_codex', title: '百代藏书', desc: '集齐《战国传》两版本、《东土圣僧亲传营造法录》与《原天神经》全部 4 部典籍', icon: 'library' },
+  { id: 'licensed_driver', title: '御驾有道', desc: '取得马车或汽车驾驶执照，并购置至少 1 项车马座驾', icon: 'car' },
+  { id: 'leisure_champion', title: '场间桂冠', desc: '在赛马、斗鸡、斗牛或摔跤中亲自上场夺冠一次', icon: 'medal' },
+  { id: 'court_victory', title: '胜诉公堂', desc: '在帝国法院打赢一次上诉或起诉官司', icon: 'scale' },
+  { id: 'jail_survivor', title: '铁窗重生', desc: '经历入狱服刑并重获自由（刑满、打点出狱或上诉无罪释放）', icon: 'key' },
 ];
 
 /** 返回当前语言下的成就标题与描述 */
 export const achievementText = (ach: AchievementDef): { title: string; desc: string } => {
   const translate = i18n.t.bind(i18n) as unknown as (key: string, opts?: Record<string, unknown>) => string;
-  const params = { symbol: CURRENCY.symbol, minAge: NEET_MIN_AGE };
+  const params = { symbol: CURRENCY.symbol, minAge: NEET_MIN_AGE, heirloomCount: HEIRLOOM_COLLECTOR_COUNT };
   return {
     title: translate(`profile:achievement.items.${ach.id}.title`, { ...params, defaultValue: ach.title }),
     desc: translate(`profile:achievement.items.${ach.id}.desc`, { ...params, defaultValue: ach.desc }),

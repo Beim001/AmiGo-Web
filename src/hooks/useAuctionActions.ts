@@ -15,6 +15,7 @@ import {
   raiseBid,
 } from '../lib/heirlooms';
 import { clampReputation } from '../lib/reputation';
+import { unlockAchievement } from '../lib/achievements';
 import { addLifeLog } from '../lib/lifeLog';
 import { CURRENCY } from '../data/seasons';
 
@@ -62,11 +63,10 @@ export const useAuctionActions = (game: Game) => {
       return t('auction.lotMissing');
     }
     const itemInfo = auctionLotItem(lot);
-    const localizedName = itemInfo
-      ? itemInfo.isCurio
-        ? curioText(itemInfo.id).name
-        : heirloomText(itemInfo.id).name
-      : t('auction.lotFallbackName');
+    if (!itemInfo) {
+      return t('auction.lotMissing');
+    }
+    const localizedName = itemInfo.isCurio ? curioText(itemInfo.id).name : heirloomText(itemInfo.id).name;
     const updateLot = (nextLot: typeof lot) => {
       setAuction({ ...auction, lots: auction.lots.map((item, idx) => (idx === lotIndex ? nextLot : item)) });
     };
@@ -76,7 +76,7 @@ export const useAuctionActions = (game: Game) => {
       return t('auction.passed', { name: localizedName });
     }
 
-    if (!itemInfo?.isCurio && getHeirlooms(family).some((item) => item.id === lot.heirloomId)) {
+    if (!itemInfo.isCurio && getHeirlooms(family).some((item) => item.id === lot.heirloomId)) {
       return t('auction.alreadyOwned', { name: localizedName });
     }
 
@@ -145,6 +145,7 @@ export const useAuctionActions = (game: Game) => {
     if (repGain > 0) {
       setReputation((r) => clampReputation(r + repGain));
     }
+    unlockAchievement('auction_win');
     addLifeLog(
       '财富',
       `拍得传家宝：${itemInfo?.rawName ?? ''}`,

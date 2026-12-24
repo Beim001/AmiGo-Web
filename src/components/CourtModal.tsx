@@ -23,6 +23,7 @@ import {
   winChance,
 } from '../lib/court';
 import { loadPrison, savePrison } from '../lib/prison';
+import { unlockAchievement } from '../lib/achievements';
 import { addLifeLog } from '../lib/lifeLog';
 import { useTranslation } from 'react-i18next';
 
@@ -79,10 +80,16 @@ export const CourtModal: React.FC<CourtModalProps> = ({ onClose, coins, setCoins
       return;
     }
     const won = tryCase(c, reputation, withLawyer);
+    if (won) {
+      unlockAchievement('court_victory');
+    }
     if (c.kind === 'appeal') {
       const prison = loadPrison();
       if (won) {
         savePrison(null);
+        if (prison) {
+          unlockAchievement('jail_survivor');
+        }
       } else if (prison) {
         savePrison({
           ...prison,

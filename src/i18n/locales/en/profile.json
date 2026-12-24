@@ -93,7 +93,15 @@
       "fashion_show": { "title": "Fashion Show", "desc": "Collect every outfit in the shop" },
       "makeover": { "title": "Fresh Look", "desc": "Get a haircut at the barbershop" },
       "beggar_king": { "title": "Beggar King", "desc": "Claim church relief for 4 consecutive quarters without working" },
-      "neet": { "title": "Lifelong Dependent", "desc": "Live past age {{minAge}} without ever earning formal wages or child-labor pay" }
+      "neet": { "title": "Lifelong Dependent", "desc": "Live past age {{minAge}} without ever earning formal wages or child-labor pay" },
+      "auction_win": { "title": "Auction Victor", "desc": "Win a family heirloom at the North City Auction House" },
+      "heirloom_collector": { "title": "Grand Collection", "desc": "Own at least {{heirloomCount}} family heirlooms at the same time" },
+      "zhanguo_bilingual": { "title": "Parallel Chronicles", "desc": "Own both the Old Shuyi and Old Aminoac editions of Chronicles of the Warring States" },
+      "ancient_codex": { "title": "Keeper of Ancient Tomes", "desc": "Collect all 4 ancient scripture heirlooms (both Chronicles editions, Treatise on Architecture, and Canon of Primordial Heaven)" },
+      "licensed_driver": { "title": "Licensed Carriage", "desc": "Obtain a carriage or motor license and own at least one mount or vehicle" },
+      "leisure_champion": { "title": "Arena Champion", "desc": "Compete in person and win once in horse racing, cockfighting, bullfighting, or wrestling" },
+      "court_victory": { "title": "Justice Prevailed", "desc": "Win an appeal or lawsuit at the Imperial Court" },
+      "jail_survivor": { "title": "Free Again", "desc": "Serve time in prison and regain your freedom (by completion, bribery, or winning an appeal)" }
     }
   },
   "cdkey": {

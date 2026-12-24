@@ -38,6 +38,7 @@ import {
   vehicleUpkeep,
 } from '../lib/vehicles';
 import { randomGivenName } from '../lib/names';
+import { earnsLicensedDriver, unlockAchievement } from '../lib/achievements';
 import { addLifeLog } from '../lib/lifeLog';
 import { useTranslation } from 'react-i18next';
 
@@ -87,6 +88,9 @@ export const LicenseModal: React.FC<LicenseModalProps> = ({ onClose, coins, setC
     const next = [...licenses, def.id];
     setLicenses(next);
     saveLicenses(next);
+    if (earnsLicensedDriver(next, vehicles)) {
+      unlockAchievement('licensed_driver');
+    }
     addLifeLog('事业', `考取${def.name}`, `交考试费 ${money(def.fee)}，取得${def.name}。`, undefined, {
       key: 'licensePassed',
       params: { licenseId: def.id, name: def.name, fee: money(def.fee) },
@@ -99,7 +103,11 @@ export const LicenseModal: React.FC<LicenseModalProps> = ({ onClose, coins, setC
     if (blocked) return showToast(blocked);
     setCoins((prev) => prev - def.price);
     if (def.reputation) changeReputation(def.reputation);
-    updateVehicles([...vehicles, def.id]);
+    const nextVehicles = [...vehicles, def.id];
+    updateVehicles(nextVehicles);
+    if (earnsLicensedDriver(licenses, nextVehicles)) {
+      unlockAchievement('licensed_driver');
+    }
     const vt = vehicleText(def);
     addLifeLog(
       '财富',

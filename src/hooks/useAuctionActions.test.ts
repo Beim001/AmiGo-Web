@@ -6,6 +6,7 @@ import { useGameState, type Game } from './useGameState';
 import { useAuctionActions } from './useAuctionActions';
 import { addHeirloom, getConsignedHeirloomIds, getCurios, getHeirlooms } from '../lib/family';
 import { CURIOS, HEIRLOOMS, HEIRLOOM_REPUTATION, TICKET_PRICE, type Auction } from '../lib/heirlooms';
+import { readAchievements } from '../lib/achievements';
 
 const AUCTION_HEIRLOOM = HEIRLOOMS.find((item) => item.auctionable)!;
 const SAMPLE_CURIO = CURIOS[0];
@@ -99,6 +100,7 @@ describe('useAuctionActions', () => {
     expect(latestGame!.state.auction?.lots[0].status).toBe('won');
     expect(getHeirlooms(latestGame!.state.family).some((item) => item.id === AUCTION_HEIRLOOM.id)).toBe(true);
     expect(latestGame!.state.reputation).toBe(20 + HEIRLOOM_REPUTATION[AUCTION_HEIRLOOM.quality]);
+    expect(readAchievements().auction_win).toBeTypeOf('number');
   });
 
   it('拍得普通古玩仅计入家族古玩资产，不加入传家宝收藏也不加声望', () => {
@@ -138,6 +140,7 @@ describe('useAuctionActions', () => {
     expect(getCurios(latestGame!.state.family)).toHaveLength(1);
     expect(getCurios(latestGame!.state.family)[0].id).toBe(SAMPLE_CURIO.id);
     expect(getHeirlooms(latestGame!.state.family).some((h) => h.id === SAMPLE_CURIO.id)).toBe(false);
+    expect(readAchievements().auction_win).toBeUndefined();
   });
 
   it('委托拍卖售出非祖传传家宝入账净得、扣回声望并回流拍卖池；旧存档传家宝不净扣声望；祖传三件禁止出售', () => {

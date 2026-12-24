@@ -626,14 +626,15 @@ export const advanceMonth = (input: MonthInput, rng: () => number = Math.random)
     }
   }
 
-  // 9. 服刑（第 67.7 题）：剩余刑期减一；刑满出狱，留下前科
+  // 9. 服刑（第 67.7 题）：剩余刑期减一；在世且刑满出狱时留下前科并解锁成就
   let prison: PrisonState | null | undefined;
   let criminalRecord: CriminalRecord | null = null;
-  if (inPrison && input.prison) {
+  if (inPrison && input.prison && newHealth > 0) {
     const served = serveMonth(input.prison);
     prison = served.prison;
     if (served.released) {
       criminalRecord = recordOnRelease(input.prison.crime, nextY, nextM);
+      achievements.push('jail_survivor');
       notes.push(i18n.t('game:monthNotes.prisonReleased'));
       addLifeLog(
         '大事',

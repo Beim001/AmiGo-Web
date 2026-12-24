@@ -93,7 +93,15 @@
       "fashion_show": { "title": "時裝秀", "desc": "集齊商城內的全部服飾" },
       "makeover": { "title": "變裝", "desc": "在理髮店理一次髮" },
       "beggar_king": { "title": "丐幫幫主", "desc": "連續 4 個季度領取教會救濟，期間沒有工作，只靠救濟活過一年" },
-      "neet": { "title": "啃老族", "desc": "活到 {{minAge}} 歲以上去世，一輩子沒領過月薪或童工收入" }
+      "neet": { "title": "啃老族", "desc": "活到 {{minAge}} 歲以上去世，一輩子沒領過月薪或童工收入" },
+      "auction_win": { "title": "拍場折桂", "desc": "在北城拍賣會成功拍得 1 件傳家寶" },
+      "heirloom_collector": { "title": "傳世珍藏", "desc": "家族同時藏有至少 {{heirloomCount}} 件傳家寶" },
+      "zhanguo_bilingual": { "title": "雙語互證", "desc": "同時藏有《戰國傳》（古術伊語本）與《戰國傳》（古阿米諾斯語本）" },
+      "ancient_codex": { "title": "百代藏書", "desc": "集齊《戰國傳》兩版本、《東土聖僧親傳營造法錄》與《原天神經》全部 4 部典籍" },
+      "licensed_driver": { "title": "御駕有道", "desc": "取得馬車或汽車駕駛執照，並購置至少 1 項車馬座駕" },
+      "leisure_champion": { "title": "場間桂冠", "desc": "在賽馬、鬥雞、鬥牛或摔跤中親自上場奪冠一次" },
+      "court_victory": { "title": "勝訴公堂", "desc": "在帝國法院打贏一次上訴或起訴官司" },
+      "jail_survivor": { "title": "鐵窗重生", "desc": "經歷入獄服刑並重獲自由（刑滿、打點出獄或上訴無罪釋放）" }
     }
   },
   "cdkey": {

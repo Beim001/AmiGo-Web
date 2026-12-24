@@ -93,7 +93,15 @@
       "fashion_show": { "title": "时装秀", "desc": "集齐商城内的全部服饰" },
       "makeover": { "title": "变装", "desc": "在理发店理一次发" },
       "beggar_king": { "title": "丐帮帮主", "desc": "连续 4 个季度领取教会救济，期间没有工作，只靠救济活过一年" },
-      "neet": { "title": "啃老族", "desc": "活到 {{minAge}} 岁以上去世，一辈子没领过月薪或童工收入" }
+      "neet": { "title": "啃老族", "desc": "活到 {{minAge}} 岁以上去世，一辈子没领过月薪或童工收入" },
+      "auction_win": { "title": "拍场折桂", "desc": "在北城拍卖会成功拍得 1 件传家宝" },
+      "heirloom_collector": { "title": "传世珍藏", "desc": "家族同时藏有至少 {{heirloomCount}} 件传家宝" },
+      "zhanguo_bilingual": { "title": "双语互证", "desc": "同时藏有《战国传》（古术伊语本）与《战国传》（古阿米诺斯语本）" },
+      "ancient_codex": { "title": "百代藏书", "desc": "集齐《战国传》两版本、《东土圣僧亲传营造法录》与《原天神经》全部 4 部典籍" },
+      "licensed_driver": { "title": "御驾有道", "desc": "取得马车或汽车驾驶执照，并购置至少 1 项车马座驾" },
+      "leisure_champion": { "title": "场间桂冠", "desc": "在赛马、斗鸡、斗牛或摔跤中亲自上场夺冠一次" },
+      "court_victory": { "title": "胜诉公堂", "desc": "在帝国法院打赢一次上诉或起诉官司" },
+      "jail_survivor": { "title": "铁窗重生", "desc": "经历入狱服刑并重获自由（刑满、打点出狱或上诉无罪释放）" }
     }
   },
   "cdkey": {
