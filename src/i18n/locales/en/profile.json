@@ -263,6 +263,8 @@
   "cdkeyToast": {
     "empty": "Please enter a gift code!",
     "betaOnly": "❌ This code is only valid in beta builds",
+    "testCodeLoginRequired": "❌ Sign in with a verified email account before redeeming the test code",
+    "testCodeOffline": "❌ Could not reach the server to record the test code — please connect and try again",
     "used": "This code has already been redeemed!",
     "coupon": "🎟️ Redeemed! Enjoy 30% off your next {{uses}} outfit purchases",
     "coins": "🎉 Redeemed! Received 50,000 {{currency}}!",

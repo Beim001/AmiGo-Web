@@ -263,6 +263,8 @@
   "cdkeyToast": {
     "empty": "請輸入有效的禮包兌換碼！",
     "betaOnly": "❌ 該兌換碼只能在測試版本中使用",
+    "testCodeLoginRequired": "❌ 兌換測試碼需要先登入已驗證的電子郵件帳號",
+    "testCodeOffline": "❌ 無法連線至伺服器記錄測試碼狀態，請連線後再試",
     "used": "該兌換碼已被使用過！",
     "coupon": "🎟️ 兌換成功！接下來 {{uses}} 次購買服飾享 7 折",
     "coins": "🎉 兌換成功！獲得 50,000 {{currency}}！",

@@ -69,7 +69,7 @@ export interface OverlayHostProps {
   changeReputation: (delta: number) => void;
   jailPlayer: (crime: string, months: number) => string;
   playCredits: () => void;
-  activateGodMode: () => string;
+  activateGodMode: () => string | Promise<string>;
   handleNextMonth: () => void;
   handleRegisterBirth: (name: string, preferredSurname?: string, appearance?: Appearance) => { gender: string; age: number; classLabel?: string; surname?: string; name?: string };
   handleResetLife: () => void;

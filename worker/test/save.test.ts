@@ -106,10 +106,19 @@ describe('云存档', () => {
     expect(JSON.stringify(exp.data)).not.toContain('password_hash');
     expect(JSON.stringify(exp.data)).not.toContain('password_salt');
 
-    const del = await a.req('DELETE', '/api/save');
-    expect(del.status).toBe(200);
+    expect((await a.req('DELETE', '/api/save')).status).toBe(200);
     expect((await a.req('GET', '/api/save')).data).toMatchObject({ data: null, version: 0, historyCount: 0 });
     expect((await a.req('GET', '/api/save/history')).data.history).toEqual([]);
+  });
+
+  it('上传含上帝模式或测试码标记的存档时，服务端自动标记本赛季作弊并排除排行', async () => {
+    const a = await verifiedAccount();
+    const put = await a.req('PUT', '/api/save', {
+      data: saveJson(1_000_000_000, { amigo_god_mode: 'true' }),
+      baseVersion: 0,
+    });
+    expect(put.status).toBe(200);
+    expect((await a.req('POST', '/api/achievements/complete')).status).toBe(403);
   });
 
   it('未验证邮箱的账号不能使用云存档、历史、导出与注销接口', async () => {

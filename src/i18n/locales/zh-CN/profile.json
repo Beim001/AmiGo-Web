@@ -263,6 +263,8 @@
   "cdkeyToast": {
     "empty": "请输入有效的礼包兑换码！",
     "betaOnly": "❌ 该兑换码只能在测试版本中使用",
+    "testCodeLoginRequired": "❌ 兑换测试码需要先登录已验证的邮箱账号",
+    "testCodeOffline": "❌ 无法连接服务器记录测试码状态，请联网后再试",
     "used": "该兑换码已被使用过！",
     "coupon": "🎟️ 兑换成功！接下来 {{uses}} 次购买服饰享 7 折",
     "coins": "🎉 兑换成功！获得 50,000 {{currency}}！",

@@ -94,6 +94,27 @@ describe('测试兑换码标记', () => {
     expect(denied.status).toBe(403);
     expect(typeof granted.data.rank).toBe('number');
   });
+
+  it('POST /api/season/cheat 拒绝未登录/未验证账号，已验证账号调用后永久排除排行与致谢名次', async () => {
+    const guest = client();
+    expect((await guest.req('POST', '/api/season/cheat')).status).toBe(401);
+
+    const unverified = client();
+    await unverified.req('POST', '/api/auth/register', { email: 'unverified-cheat@example.com', password: 'secret123' });
+    expect((await unverified.req('POST', '/api/season/cheat')).status).toBe(403);
+
+    const a = await verifiedAccount();
+    const res = await a.req('POST', '/api/season/cheat');
+    expect(res.status).toBe(200);
+    expect(res.data).toMatchObject({ ok: true, season: SEASON, cheat: true });
+
+    // 之后即便上报 cheat=false，仍被排行榜和致谢名单排除
+    await submit(a, { score: 800, cheat: false });
+    const r = await board(a, 'score');
+    expect(r.data.list.some((x: { uid: string }) => x.uid === a.uid)).toBe(false);
+    expect(r.data.me).toMatchObject({ excluded: 'cheat', rank: null });
+    expect((await a.req('POST', '/api/achievements/complete')).status).toBe(403);
+  });
 });
 
 describe('排行榜名次', () => {

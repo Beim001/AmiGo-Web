@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { ensureSeason, addSeasonSimPoints, markSeasonLazy, seasonScore, readSeasonSimPoints, completionMs, isSeasonLazy, isSeasonCheat, seasonAchievements } from '../lib/season';
+import { GOD_MODE_KEY } from '../lib/testCode';
 import { readAchievements, ACHIEVEMENTS } from '../lib/achievements';
 import { submitSeasonScore } from '../lib/authClient';
 import { currentSeason } from '../data/seasons';
@@ -29,7 +30,7 @@ export const useSeason = ({ simScore, simpleMode, isRegistered, cloud, familyCla
     score: seasonScore(seasonRecord, readSeasonSimPoints(), familyClass.id),
     completedMs: completionMs(seasonRecord, seasonJoinedAt),
     lazy: isSeasonLazy(),
-    cheat: isSeasonCheat(),
+    cheat: isSeasonCheat() || localStorage.getItem(GOD_MODE_KEY) === 'true',
     achieved: seasonAchievements(seasonRecord).length,
     total: ACHIEVEMENTS.length,
   };

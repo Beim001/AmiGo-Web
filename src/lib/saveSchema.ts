@@ -117,6 +117,10 @@ export const validateSaveSnapshot = (raw: unknown): SaveValidationResult => {
   return { ok: true, record, keyCount: entries.length };
 };
 
+/** 检测存档记录中是否带有测试兑换码或上帝模式标记 */
+export const hasSaveCheatFlag = (record: Record<string, string>): boolean =>
+  record.amigo_god_mode === 'true' || record.amigo_season_cheat === 'true';
+
 /** 将已校验的存档映射按固定键序序列化，确保内容相同产生相同字符串 */
 export const serializeSaveRecord = (record: Record<string, string>): string => {
   const ordered: Record<string, string> = {};

@@ -60,8 +60,8 @@ export interface ProfileModalProps {
   onToggleSimpleMode: () => void;
   /** 这一世用过简洁模式：排行榜上标「偷懒」 */
   lazy?: boolean;
-  /** 测试兑换码（第 57 题），返回提示文字 */
-  onRedeemTestCode?: () => string;
+  /** 测试兑换码，返回提示文字 */
+  onRedeemTestCode?: () => string | Promise<string>;
   /** 本赛季成绩（第 55 题） */
   seasonMine?: { score: number; completedMs: number | null; lazy: boolean; achieved: number; total: number };
   canRankSeason?: boolean;

@@ -181,7 +181,7 @@
 - **影响**：速通用时只保留第一次上报的值，伪造的 0 秒成绩会永久占据速通榜第一；也没有途径举报或隐藏作弊成绩。
 
 ### 24. 测试兑换码「不计入排行」只靠本地标记
-- **状态**：🟡 部分修复：登录已验证账号时兑换测试码，立即向服务器上报作弊标记，服务器永久排除这条成绩（`season_scores.cheat`），并拒绝发放致谢名单名次；之后每次上报也带上这个标记。剩余问题：未登录时兑换、删掉本地标记后再登录，服务器无从得知。
+- **状态**：✅ 已修复：新增 `POST /api/season/cheat` 接口，正式环境下兑换测试码前必须已登录已验证邮箱账号并先在服务器写入 `season_scores.cheat = 1`，请求成功后再激活上帝模式与解锁成就（未登录或离线均拒绝兑换；仅本地开发 `VITE_SKIP_AUTH=true` 模式允许离线兑换）；同时 `PUT /api/save` 与历史恢复检测到存档含 `amigo_god_mode` 或 `amigo_season_cheat` 时也会自动为当前赛季标记 `cheat = 1`。
 - **位置**：[src/lib/season.ts](src/lib/season.ts)（`amigo_season_cheat`）、[src/App.tsx](src/App.tsx)（赛季上报）、[worker/src/index.ts](worker/src/index.ts)（`POST /api/achievements/complete`）
 - **原因**：用过 ZWZ666 后是否上报只看本地 `amigo_season_cheat`，服务器并不知情。
 - **复现**：兑换 ZWZ666 解锁全部成就 → 在 DevTools 删除 `amigo_season_cheat` → 成绩照常上报，致谢名单也能领到名次。

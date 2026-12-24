@@ -4,10 +4,12 @@ import type { Context, Hono } from 'hono';
 import {
   SAVE_HISTORY_LIMIT,
   buildSaveExportPayload,
+  hasSaveCheatFlag,
   serializeSaveRecord,
   summarizeSaveSnapshot,
   validateSaveSnapshot,
 } from '../../src/lib/saveSchema';
+import { currentSeason } from '../../src/data/seasons';
 
 /** 存档路由所需的最小用户行字段 */
 export interface SaveUserRow {
@@ -68,15 +70,27 @@ const parseStrictBaseVersion = (raw: unknown, allowUndefined: boolean): number |
   return raw;
 };
 
-/** 原子执行：先按精确版本号归档旧快照，再更新当前存档，最后修剪历史快照保留最近 N 份 */
+const markSeasonCheatStmt = (db: D1Database, userId: string, now: number) =>
+  db
+    .prepare(
+      `INSERT INTO season_scores (user_id, season, score, completed_ms, lazy, cheat, updated_at)
+       VALUES (?, ?, 0, NULL, 0, 1, ?)
+       ON CONFLICT(user_id, season) DO UPDATE SET
+         cheat = 1,
+         updated_at = excluded.updated_at`,
+    )
+    .bind(userId, currentSeason().id, now);
+
+/** 原子执行：先按精确版本号归档旧快照，再更新当前存档，最后修剪历史快照保留最近 N 份；若含作弊标记则同步记录 */
 const atomicUpdateAndArchive = async (
   db: D1Database,
   userId: string,
   baseVersion: number,
   nextData: string,
   now: number,
+  markCheat: boolean,
 ): Promise<boolean> => {
-  const [, updated] = await db.batch([
+  const statements = [
     db
       .prepare(
         `INSERT OR IGNORE INTO save_history (user_id, version, data, saved_at)
@@ -95,7 +109,11 @@ const atomicUpdateAndArchive = async (
            )`,
       )
       .bind(userId, userId, SAVE_HISTORY_LIMIT),
-  ]);
+  ];
+  const [, updated] = await db.batch(statements);
+  if (updated.meta.changes > 0 && markCheat) {
+    await markSeasonCheatStmt(db, userId, now).run();
+  }
   return updated.meta.changes > 0;
 };
 
@@ -154,6 +172,7 @@ export const registerSaveRoutes = <E extends SaveEnv, U extends SaveUserRow>(
       return fail(c, 400, 'INVALID_SAVE_DATA');
     }
     const normalizedData = serializeSaveRecord(checked.record);
+    const markCheat = hasSaveCheatFlag(checked.record);
 
     const now = Date.now();
     if (baseVersion === 0) {
@@ -171,10 +190,13 @@ export const registerSaveRoutes = <E extends SaveEnv, U extends SaveUserRow>(
           updatedAt: current?.updated_at ?? null,
         });
       }
+      if (markCheat) {
+        await markSeasonCheatStmt(c.env.DB, user.id, now).run();
+      }
       return c.json({ ok: true, version: 1, updatedAt: now });
     }
 
-    const ok = await atomicUpdateAndArchive(c.env.DB, user.id, baseVersion, normalizedData, now);
+    const ok = await atomicUpdateAndArchive(c.env.DB, user.id, baseVersion, normalizedData, now, markCheat);
     if (!ok) {
       const current = await c.env.DB.prepare('SELECT version, updated_at FROM saves WHERE user_id = ?')
         .bind(user.id)
@@ -260,6 +282,7 @@ export const registerSaveRoutes = <E extends SaveEnv, U extends SaveUserRow>(
       return fail(c, 400, 'INVALID_SAVE_DATA');
     }
     const normalizedData = serializeSaveRecord(checked.record);
+    const markCheat = hasSaveCheatFlag(checked.record);
 
     const now = Date.now();
     if (baseVersion === 0) {
@@ -277,10 +300,13 @@ export const registerSaveRoutes = <E extends SaveEnv, U extends SaveUserRow>(
           updatedAt: current?.updated_at ?? null,
         });
       }
+      if (markCheat) {
+        await markSeasonCheatStmt(c.env.DB, user.id, now).run();
+      }
       return c.json({ ok: true, data: normalizedData, version: 1, updatedAt: now });
     }
 
-    const ok = await atomicUpdateAndArchive(c.env.DB, user.id, baseVersion, normalizedData, now);
+    const ok = await atomicUpdateAndArchive(c.env.DB, user.id, baseVersion, normalizedData, now, markCheat);
     if (!ok) {
       const current = await c.env.DB.prepare('SELECT version, updated_at FROM saves WHERE user_id = ?')
         .bind(user.id)

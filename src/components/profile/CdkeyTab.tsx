@@ -11,7 +11,7 @@ import { useTranslation } from 'react-i18next';
 
 export const CdkeyTab = ({ cdkey }: { cdkey: Cdkey }) => {
   const { t } = useTranslation('profile');
-  const { cdkeyInput, setCdkeyInput, handleRedeemCdkey } = cdkey;
+  const { cdkeyInput, setCdkeyInput, redeeming, handleRedeemCdkey } = cdkey;
   return (
     <div className="bg-[#2d2f3d] border-2 border-black rounded-2xl p-4 shadow-[0_4px_0_#000] space-y-4">
       <div className="flex items-center gap-3">
@@ -33,8 +33,9 @@ export const CdkeyTab = ({ cdkey }: { cdkey: Cdkey }) => {
           className="flex-1 bg-[#21232e] text-white font-black text-xs px-3 py-2.5 rounded-xl border-2 border-black focus:border-yellow-400 focus:outline-none placeholder:text-gray-500 uppercase"
         />
         <button
-          onClick={handleRedeemCdkey}
-          className="bg-yellow-400 hover:bg-yellow-300 text-black text-xs font-black px-5 py-2.5 rounded-xl border-2 border-black shadow-[0_3px_0_#000] cursor-pointer active:translate-y-0.5"
+          disabled={redeeming}
+          onClick={() => void handleRedeemCdkey()}
+          className="bg-yellow-400 hover:bg-yellow-300 disabled:opacity-50 text-black text-xs font-black px-5 py-2.5 rounded-xl border-2 border-black shadow-[0_3px_0_#000] cursor-pointer disabled:cursor-not-allowed active:translate-y-0.5"
         >
           {t('cdkey.redeem')}
         </button>

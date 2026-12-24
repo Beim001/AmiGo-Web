@@ -388,6 +388,29 @@ const requireAdmin = async (c: AppContext) => {
   return { user };
 };
 
+/** 兑换测试码前由客户端调用：立即在服务器为当前赛季永久标记作弊，避免离线或删本地标记绕过 */
+app.post('/api/season/cheat', async (c) => {
+  const { user, error } = await requireVerifiedUser(c);
+  if (error) {
+    return error;
+  }
+  if (!(await rateLimit(c.env.DB, `season:cheat:${user.id}`, 20, 60))) {
+    return fail(c, 429, 'TOO_MANY_REQUESTS');
+  }
+  const season = currentSeason().id;
+  const now = Date.now();
+  await c.env.DB.prepare(
+    `INSERT INTO season_scores (user_id, season, score, completed_ms, lazy, cheat, updated_at)
+     VALUES (?, ?, 0, NULL, 0, 1, ?)
+     ON CONFLICT(user_id, season) DO UPDATE SET
+       cheat = 1,
+       updated_at = excluded.updated_at`,
+  )
+    .bind(user.id, season, now)
+    .run();
+  return c.json({ ok: true, season, cheat: true });
+});
+
 /**
  * 上报本赛季成绩，只接受当前赛季。积分取最新值，但比上次最多多涨「SCORE_PER_HOUR × 间隔小时数」，首次最多 SCORE_PER_HOUR；
  * 全成就用时保留第一次有效的值；偷懒、作弊标记一旦为真就不再取消。返回服务器实际记录的积分与用时。

@@ -12,9 +12,10 @@ import { CLOTHING_COUPON_CODE, CLOTHING_COUPON_USES, loadCouponLeft, saveCouponL
 export const useCdkey = ({ setCoins, showToast, onRedeemTestCode }: {
   setCoins: React.Dispatch<React.SetStateAction<number>>;
   showToast: (msg: string) => void;
-  onRedeemTestCode?: () => string;
+  onRedeemTestCode?: () => string | Promise<string>;
 }) => {
   const [cdkeyInput, setCdkeyInput] = useState('');
+  const [redeeming, setRedeeming] = useState(false);
   const [redeemedCodes, setRedeemedCodes] = useState<string[]>(() => loadStored<string[]>('amigo_redeemed_codes', []));
   const [couponLeft, setCouponLeft] = useState(loadCouponLeft);
 
@@ -25,16 +26,28 @@ export const useCdkey = ({ setCoins, showToast, onRedeemTestCode }: {
     setCdkeyInput('');
   };
 
-  const handleRedeemCdkey = () => {
+  const handleRedeemCdkey = async () => {
+    if (redeeming) {
+      return;
+    }
     const code = cdkeyInput.trim().toUpperCase();
     if (!code) {
       showToast(i18n.t('profile:cdkeyToast.empty'));
       return;
     }
-    // 测试兑换码：只在测试版本可用，可无限次兑换（第 57 题）
+    // 测试兑换码：只在测试版本可用，正式环境下需先联网登记作弊标记
     if (code === TEST_CODE) {
       setCdkeyInput('');
-      showToast(isBetaVersion() && onRedeemTestCode ? onRedeemTestCode() : i18n.t('profile:cdkeyToast.betaOnly'));
+      if (!isBetaVersion() || !onRedeemTestCode) {
+        showToast(i18n.t('profile:cdkeyToast.betaOnly'));
+        return;
+      }
+      setRedeeming(true);
+      try {
+        showToast(await onRedeemTestCode());
+      } finally {
+        setRedeeming(false);
+      }
       return;
     }
     if (redeemedCodes.includes(code)) {
@@ -57,7 +70,7 @@ export const useCdkey = ({ setCoins, showToast, onRedeemTestCode }: {
     }
   };
 
-  return { cdkeyInput, setCdkeyInput, handleRedeemCdkey, couponLeft, couponRedeemed: redeemedCodes.includes(CLOTHING_COUPON_CODE) };
+  return { cdkeyInput, setCdkeyInput, redeeming, handleRedeemCdkey, couponLeft, couponRedeemed: redeemedCodes.includes(CLOTHING_COUPON_CODE) };
 };
 
 export type Cdkey = ReturnType<typeof useCdkey>;
