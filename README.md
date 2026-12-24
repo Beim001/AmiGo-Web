@@ -8,6 +8,7 @@
 
 - [bug.md](bug.md)：已知 Bug 与修复记录。
 - [undefined.md](undefined.md)：玩法与数值的待定问题及决定记录（文中「第 N 题」均指此文档）。
+- [worker/SAVE_DESIGN.md](worker/SAVE_DESIGN.md)：服务器存档数据分级、历史快照、多设备冲突与导出删除规范。
 - `wiki-contributors.md`、`list.md`：阿米诺斯维基编辑者统计与致谢名单草稿，只保存在本地，不提交到仓库。
 
 ---
@@ -40,13 +41,13 @@ npm test                         # 单元测试：前端规则库（happy-dom）
 
 每次部署前逐项核对。首次部署做全部项，之后的版本更新至少做第 2、6、7、8、9 项。
 
-当前仓库仍是开发测试环境：`wrangler.toml` 的 `database_id` 是全零占位值，`APP_URL`、`MAIL_FROM`、`ADMIN_EMAILS` 均为空，尚未部署过。本地 `.wrangler/` 中的 D1 数据（账号、存档、赛季成绩、举报）只存在于本机，部署时不会上传，线上 D1 从空库开始；本地造的测试账号（如 `admin@local.test`）在线上不存在，管理员必须在线上用真实邮箱重新注册并完成验证。
+当前 `wrangler.toml` 已填入生产环境的 `database_id`、`APP_URL`、`MAIL_FROM`、`RESEND_TEMPLATE_ID` 与 `ADMIN_EMAILS`（建议按第 5 项将 `ADMIN_EMAILS` 迁入 Wrangler Secret 并移除 `[vars]` 中的明文值）。本地 `.wrangler/` 中的 D1 数据（账号、存档、赛季成绩、举报、社交动态）只存在于本机，部署时不会上传，线上 D1 从空库开始；本地造的测试账号（如 `admin@local.test`）在线上不存在，管理员必须在线上用真实邮箱重新注册并完成验证。
 
-1. **Cloudflare 准备（仅首次）**：`npx wrangler login`；`npx wrangler d1 create amigo-web`，把输出的 `database_id` 填进 `wrangler.toml`，替换其中的全零占位 ID。
-2. **数据库迁移**：执行 `npm run db:migrate:remote`，把 `worker/migrations/` 中尚未应用的迁移写入线上 D1。本次新增了 `0004_season_moderation.sql`（赛季作弊标记、管理员隐藏与举报）；不迁移的话，赛季上报、排行与致谢名单接口都会因缺少字段报错。
+1. **Cloudflare 准备（仅首次）**：`npx wrangler login`；`npx wrangler d1 create amigo-web`，把输出的 `database_id` 填进 `wrangler.toml`。
+2. **数据库迁移**：执行 `npm run db:migrate:remote`，把 `worker/migrations/` 中尚未应用的迁移写入线上 D1，包含 `0004_season_moderation.sql`（赛季审核）、`0005_social_posts.sql` 与 `0006_social_feed_interactions.sql`（社交动态墙、表态、回复与好友关系）以及 `0007_save_history.sql`（云存档历史快照）。未应用最新迁移时，对应接口会因缺少表或字段报错。
 3. **域名（仅首次）**：在 Cloudflare 后台为 Worker 绑定自有域名（`*.workers.dev` 在中国大陆无法访问），并把 `wrangler.toml` 中的 `APP_URL` 填成该地址，邮件里的链接会用到它。
 4. **发信（仅首次）**：`npx wrangler secret put RESEND_API_KEY`（密钥不要写进仓库），并填写 `wrangler.toml` 中的 `MAIL_FROM`。两者缺一则不会真正发信，玩家无法验证邮箱，也就无法云存档、上赛季排行。发信域名需在 Resend 后台完成验证并按提示配置 SPF、DKIM 记录，否则邮件会被拒收或进垃圾箱；配置后实测 QQ、163 邮箱能否收到验证邮件。
-5. **赛季排行管理员**：设置管理员邮箱（逗号分隔）。建议用 `npx wrangler secret put ADMIN_EMAILS` 设为密钥，并删除 `wrangler.toml` 中 `[vars]` 的 `ADMIN_EMAILS = ""` 一行，避免管理员邮箱随仓库公开；Worker 读取密钥与普通变量的方式相同，代码无需改动。这些账号需在线上注册并通过邮件完成验证，登录后可在个人中心排行榜中处理举报、隐藏或恢复成绩。留空则没有人能处理举报。
+5. **赛季排行管理员**：设置管理员邮箱（逗号分隔）。建议用 `npx wrangler secret put ADMIN_EMAILS` 设为密钥，并删除 `wrangler.toml` 中 `[vars]` 的 `ADMIN_EMAILS` 明文配置行，避免管理员邮箱随仓库公开；Worker 读取密钥与普通变量的方式相同，代码无需改动。这些账号需在线上注册并通过邮件完成验证，登录后可在个人中心排行榜中处理举报、隐藏或恢复成绩。留空则没有人能处理举报。
 6. **关闭开发模式**：确认线上没有设置 `DEV_MODE`（它只应出现在本地 `.dev.vars` 中，`.dev.vars` 不会随 `wrangler deploy` 上传），否则接口响应会直接返回邮箱验证与重置密码链接，任何人都能冒用他人邮箱注册或重置密码。前端的开发测试工具、`VITE_SKIP_AUTH` 免登录与手机预览页 `phone.html` 只在 `npm run dev` 下生效，`vite build` 产物中不包含，无需手动处理。
 7. **版本号与测试兑换码**：核对 `src/version.ts` 的 `APP_VERSION`。以 `dev-beta` / `beta-dev` 开头时，测试兑换码 ZWZ666 在线上可用（成绩会被排行排除，但玩家能拿到无限现金与全部成就）；面向公众的正式版本需改为不带这两个前缀的版本号。大版本更新若要换赛季，同时在 `src/data/seasons.ts` 末尾新增赛季。
 8. **构建与发布**：`npm run lint` 与 `npm test` 通过后执行 `npm run deploy`（先 `vite build` 再 `wrangler deploy`）。
@@ -70,70 +71,90 @@ npm test                         # 单元测试：前端规则库（happy-dom）
 ├── .github/workflows/ci.yml          # GitHub Actions：类型检查、测试、构建
 ├── .env.example / .dev.vars.example  # 前端 / 后端环境变量模板
 ├── worker/                           # 后端
+│   ├── SAVE_DESIGN.md                # 服务器存档数据边界、历史快照与冲突策略文档
 │   ├── migrations/
 │   │   ├── 0001_init.sql             # 用户、会话、邮件令牌、存档、限流
 │   │   ├── 0002_completions.sql      # 全成就完成名次（致谢名单）
 │   │   ├── 0003_seasons.sql          # 赛季成绩
-│   │   └── 0004_season_moderation.sql # 赛季作弊标记、管理员隐藏与举报
-│   ├── test/                         # Worker 接口测试（赛季排行、云存档、账号）
+│   │   ├── 0004_season_moderation.sql # 赛季作弊标记、管理员隐藏与举报
+│   │   ├── 0005_social_posts.sql     # 社交动态墙与动态举报
+│   │   ├── 0006_social_feed_interactions.sql # 好友可见性、表态回应、异步回复与好友关系
+│   │   └── 0007_save_history.sql     # 云端存档历史快照（保留最近 5 份）
+│   ├── test/                         # Worker 接口测试（赛季排行、云存档与历史快照、社交动态墙与好友、账号）
 │   └── src/
-│       ├── index.ts                  # /api/* 路由，其余请求交给前端静态文件
+│       ├── index.ts                  # /api/* 路由入口（认证、赛季与全成就），其余请求交给前端静态文件
+│       ├── saveRoutes.ts             # 云存档读写、版本冲突、历史快照回退、导出、删除与注销账号路由
+│       ├── socialRoutes.ts           # 社交动态墙、表态回应、异步回复、好友与管理员审核路由
 │       └── crypto.ts                 # PBKDF2 密码哈希、随机令牌与 SHA-256
 └── src/
     ├── main.tsx / index.css          # 挂载入口与全局样式
     ├── version.ts                    # 游戏版本号
     ├── i18n/                         # 界面与内容多语言（i18next + react-i18next）：index.ts 初始化与语言切换，
-    │                                 #   locales/{zh-CN,zh-TW,en}/ 下按 33 个命名空间存放语言包，i18next.d.ts 参与类型检查，
+    │                                 #   locales/{zh-CN,zh-TW,en}/ 下按命名空间存放语言包，i18next.d.ts 参与类型检查，
     │                                 #   index.test.ts 校验三套语言包的键完整性与插值占位符一致性，README.md 记录覆盖范围与剩余项
-    ├── App.tsx                       # 主应用：调用各功能 hook，组合登录关卡、主界面、弹窗与开发工具
+    ├── App.tsx                       # 主应用：组合各功能 hook、GameAppProvider、登录关卡、主界面、弹窗与开发工具
     ├── App.test.ts                   # 应用外壳冒烟测试：已登录能进入主界面、未登录停在登录首屏
-    ├── hooks/                        # useGameState（统一游戏状态：useReducer、初始化与自动存档）；
-    │                                 #   从 App 拆出的功能 hook：useCredits（致谢名单）、useAntibodies（抗体与疫苗）、
-    │                                 #   useGodMode（测试兑换码）、useSeason（赛季进度与成绩上报）、
-    │                                 #   useSuccession（家族传承、传位与逼宫）、useSimpleMode（简洁模式与智能快进）、
-    │                                 #   useOverlays（全屏弹窗的开关，按打开顺序叠放）、useAuth（账号登录状态与退出登录）、
-    │                                 #   useMonthAdvance（推进月份与一键快进：读写存档，调用 monthTick 结算）、
-    │                                 #   useLifeCycle（出生登记与重置人生）、usePlayerActions（声望、入狱、捐款、处理推演事件）、
-    │                                 #   useAchievementWatch（成就自动检查与解锁提示）、useAvatar（头像来源与显示）、
-    │                                 #   useSettings（系统设置的读取，以及背景音乐、点击音效、减少动画的生效）
+    ├── contexts/
+    │   └── GameAppContext.tsx        # 顶层游戏上下文，集中提供游戏状态、派生值与操作回调
+    ├── hooks/                        # useGameState（统一游戏状态：useReducer、初始化与自动存档）、
+    │                                 #   useGameDerived（顶层派生状态）、useToast（顶部提示）、useMaintenance（医院保养记录）、
+    │                                 #   useAuctionActions（拍卖会出价与落槌）、useCredits（致谢名单）、useAntibodies（抗体与疫苗）、
+    │                                 #   useGodMode（测试兑换码与服务端作弊登记）、useSeason（赛季进度与成绩上报）、
+    │                                 #   useSuccession（家族传承、传位与逼宫）、useSimpleMode / useSimpleAutoHandle / useSimpleCards / useSimpleStocks
+    │                                 #   （简洁模式自动处理、节点卡片与一键炒股）、useOverlays（全屏弹窗栈）、useAuth（账号登录状态）、
+    │                                 #   useMonthAdvance（推进月份与一键快进）、useLifeCycle（出生登记与重置人生）、
+    │                                 #   usePlayerActions（声望、入狱、捐款、处理推演事件）、useAchievementWatch（成就检查与提示）、
+    │                                 #   useAvatar（头像来源与显示）、useSettings（音频与减少动画设置）
     ├── data/
     │   ├── currencies.ts             # 货币（帝国卢布、苏维埃卢布、诺镑），每个赛季指定一种
     │   ├── fixedFamilies.ts          # 固定家族列表（皇族、贵族与以后出现的家族）
     │   └── credits.ts                # 致谢名单内容
     ├── utils/
-    │   └── sensitiveWords.ts         # 敏感词库与昵称校验
+    │   └── sensitiveWords.ts         # 敏感词匹配与昵称校验（词库定义在 lib/sensitiveWordList.ts）
     ├── lib/
     │   ├── storage.ts                # localStorage 读写工具（loadStored / saveStored）
     │   ├── settings.ts               # 系统设置：音乐与音效的开关和音量、背景音乐曲目、减少动画（只存本机）
     │   ├── audio.ts                  # 背景音乐轮播与界面音效的播放（Howler.js）
-    │   ├── authClient.ts             # 账号接口客户端与错误文案
-    │   ├── cloudSave.ts              # 云存档同步
+    │   ├── authClient.ts             # 账号、赛季与成就名次接口客户端与错误文案
+    │   ├── cloudSave.ts              # 云存档同步、冲突对比、历史快照回退与导出导入
+    │   ├── saveSchema.ts             # 前后端共用的存档结构校验、大小限制、摘要与导出解析
+    │   ├── socialPost.ts             # 社交动态、回复、表态、好友与筛选校验规则
+    │   ├── feedClient.ts             # 社交动态墙与好友接口客户端
+    │   ├── devMockFeed.ts            # 开发模式免登录时的本地模拟动态墙数据
+    │   ├── sensitiveWordList.ts      # 分类敏感词词库
+    │   ├── testCode.ts               # 测试兑换码 ZWZ666 判定
     │   ├── bilibiliToy.ts            # Bilibili Toy SDK 封装
     │   ├── monthly.ts                # 月度结算规则（健康衰减、月薪、住房舒适度）
     │   ├── allowance.ts              # 零花与俸禄
     │   ├── bank.ts                   # 存贷利率与月度利息
-    │   ├── stockMarket.ts            # 股市行情推进
+    │   ├── stockMarket.ts            # 股市基础数据、行情推进与开户资格
+    │   ├── stockTrading.ts           # 股票买卖撮合、持仓盈亏统计、市场广度与榜单筛选
+    │   ├── jobs.ts                   # 正式岗位与招聘单位目录、筛选排序与应聘资格校验
+    │   ├── housing.ts                # 房源目录、租购/出售/翻新/欠费结清状态流转与组合汇总
+    │   ├── visa.ts                   # 签证目录、有效期与申办校验、出境游历收益结算与记录迁移
+    │   ├── hospital.ts               # 医院与药房目录、就诊记录结构化存储与旧存档回译迁移
     │   ├── disease.ts                # 疾病
     │   ├── lineage.ts                # 家族阶层、出身、童工、阶层提升
-    │   ├── family.ts                 # 家族成员、婚姻、子嗣、情人、分家、传承
+    │   ├── family.ts                 # 家族规则统一导出入口（拆分在 family/ 下：types、tree、marriage、monthly、succession）
     │   ├── familyDisplay.ts          # 家族成员状态、辈分、称谓与职业的展示层多语言映射
-    │   ├── familyRank.ts             # 家族资产净值与家族排行
+    │   ├── familyRank.ts             # 家族资产净值与家族排行（影响力含传家宝件数加成）
     │   ├── guardianship.ts           # 未成年继承人的监护与赡养
     │   ├── names.ts                  # 随机人名
     │   ├── traits.ts                 # 特质
     │   ├── reputation.ts             # 声望
-    │   ├── heirlooms.ts              # 传家宝与拍卖会
+    │   ├── heirlooms.ts              # 传家宝目录、品质声望、委托拍卖、普通古玩与拍卖会生成
     │   ├── simEvents.ts              # 推演事件池
-    │   ├── lifeLog.ts                # 人生日志
+    │   ├── lifeLog.ts                # 人生日志与多语言解析（旧存档回译迁移见 lifeLogMigration.ts）
     │   ├── achievements.ts           # 成就与致谢名单播放状态
     │   ├── gacha.ts                  # 抽卡概率与保底
     │   ├── gifts.ts                  # 家族礼物与礼物背包
-    │   └── simpleMode.ts             # 简洁模式规则（推荐工作与住房、自动推演、一键炒股）
+    │   └── simpleMode.ts             # 简洁模式规则（推荐工作与住房、自动推演、一键炒股、全世代保养）
     └── components/
-        ├── OverlayHost.tsx                 # 渲染当前打开的全屏弹窗（开关见 hooks/useOverlays.ts）
+        ├── OverlayHost.tsx                 # 顶层弹窗分发壳，具体渲染拆分在 overlays/（EconomyOverlays、LifeOverlays、SystemOverlays）
+        ├── ToastBanner.tsx                 # 全局顶部提示条
         ├── AuthGate.tsx                    # 进入游戏前的关卡：加载中、登录首屏、邮箱验证拦截
         ├── GameWorkspace.tsx               # 游戏主界面：完整模式的顶部栏、标签页与底部导航，或简洁模式一屏视图
-        ├── CloudConflictDialog.tsx         # 云端存档冲突时选择保留本机或云端进度
+        ├── CloudConflictDialog.tsx         # 云端存档冲突时展示本机与云端差异摘要并选择保留方案
         ├── DevTools.tsx                    # 开发测试工具的接线（DevToolsPanel 的各项测试操作）
         ├── AuthScreen.tsx / AuthModal.tsx  # 登录首屏 / 游戏内账号管理
         ├── LanguageSwitcher.tsx      # 登录首屏右上角的语言选择，选择保存在本机
@@ -142,7 +163,8 @@ npm test                         # 单元测试：前端规则库（happy-dom）
         ├── RoleTab.tsx                     # 「角色」标签页
         ├── FunctTab.tsx                    # 「功能」标签页（功能入口网格）
         ├── SimTab.tsx                      # 「推演」标签页
-        ├── LogTab.tsx                      # 「日志」标签页
+        ├── LogTab.tsx                      # 「日志」标签页（含分享人生里程碑到动态墙与切换动态墙视图）
+        ├── feed/                           # 社交动态墙组件：SocialFeedPanel、PostComposer、PostRepliesSection、FriendsPanel、FeedModerationPanel
         ├── FamilyTab.tsx                   # 「家族」标签页（族谱、传家宝、大事记、家族排行）
         ├── BirthModal.tsx                  # 出生登记
         ├── MarriageModal.tsx               # 结婚登记、离婚、情人
@@ -158,18 +180,18 @@ npm test                         # 单元测试：前端规则库（happy-dom）
         ├── LeisureModal.tsx                # 文娱休闲：剧院、赌场、赛马、斗鸡、斗牛、摔跤
         ├── PrisonModal.tsx                 # 监狱服刑：刑期、打点减刑、前科
         ├── CourtModal.tsx                  # 法院诉讼：上诉与起诉、请律政士、判决记录
-        ├── JobModal.tsx                    # 就业招聘（含童工）
-        ├── HousingModal.tsx                # 住房地产
-        ├── StockModal.tsx                  # 交易所
+        ├── JobModal.tsx / job/             # 就业招聘（含童工），拆分 JobHallView、JobDetailView、CompanyDetailView、JobResumeView
+        ├── HousingModal.tsx / housing/     # 住房地产，拆分 HousingMarketTab、OwnedPropertiesTab、HousingRentTab、HousingStatsTab、PropertyDetailView
+        ├── StockModal.tsx / stock/         # 交易所，拆分 AccountOpeningView、StockDetailView、StockQuotesTab、StockPortfolioTab、StockNewsTab、StockLogsTab
         ├── WealthChartModal.tsx            # 个人资产全景
-        ├── VisaModal.tsx                   # 护照与签证、出国旅行
+        ├── VisaModal.tsx / visa/           # 护照与签证、出国旅行，拆分 VisaHallTab、MyVisasTab、VisaTravelTab、PassportTab、CustomsLogTab、VisaPopups
         ├── ImmigrationModal.tsx            # 移民居留
         ├── GenderRightsModal.tsx           # 性别变更
         ├── HistoricalFlag.tsx              # 19 世纪各国离线 SVG 国旗
         ├── TopBar.tsx / BottomNav.tsx      # 顶部栏、底部导航
         ├── ShopModal.tsx                   # 商城：抽卡、服饰、理发店
         ├── ProfileModal.tsx                # 个人中心（标签页切换与跨标签页状态）
-        ├── profile/                        # 个人中心各部分：名片头部、名片资料、排行榜、成就、系统设置、礼包兑换、改名冻结弹窗；
+        ├── profile/                        # 个人中心各部分：名片头部、名片资料、排行榜、成就、系统设置、存档管理（CloudSavePanel）、礼包兑换、改名冻结弹窗；
         │                                   #   useNameChange（改名与敏感词冻结）、useRankBoard（B 站排行榜）、useCdkey（礼包码）
         ├── BankModal.tsx                   # 银行
         └── DevToolsPanel.tsx               # 开发测试工具（仅开发模式）
@@ -183,7 +205,7 @@ npm test                         # 单元测试：前端规则库（happy-dom）
 
 | 组件 / 函数 | 作用 |
 | :--- | :--- |
-| `App()` | 根组件。游戏进度状态（出生登记、现金、健康、游戏年月、银行、家族、疾病与抗体、特质、声望、推演、拍卖会、外貌、寿命等）统一由 `hooks/useGameState.ts` 的 reducer 管理并自动存档；账号状态由 `hooks/useAuth.ts` 管理，`components/AuthGate.tsx` 负责登录前的关卡；全屏弹窗的开关由 `hooks/useOverlays.ts` 管理，`components/OverlayHost.tsx` 负责渲染。 |
+| `App()` | 根组件。游戏进度状态统一由 `hooks/useGameState.ts` 的 reducer 管理并自动存档，派生状态集中在 `hooks/useGameDerived.ts`，通过 `contexts/GameAppContext.tsx` 提供给子界面；账号状态由 `hooks/useAuth.ts` 与 `components/AuthGate.tsx` 管理；全屏弹窗由 `hooks/useOverlays.ts` 与 `components/OverlayHost.tsx`（及 `overlays/` 分组组件）管理。 |
 | `handleNextMonth()`（`hooks/useMonthAdvance.ts`） | 推进一个月：读取存档中的输入，调用 `lib/monthTick.ts` 的纯函数 `advanceMonth` 完成全部月度结算，再把结果写回状态与存档。结算内容：俸禄或零花、月薪、童工薪水、房租、居家开销、存贷利息、股市、健康与疾病、家族（生育、情人、好感衰减与分家、监护、声望、阶层提升）、推演事件、拍卖会、人生日志；健康归零时进入传承流程。 |
 | `handleRegisterBirth()`（`hooks/useLifeCycle.ts`） | 出生登记：随机家族阶层与出身（起始资产、父母家、家人），名字中的姓换成家族姓，初始年龄 8 岁。 |
 | `handleSuccession()`（`hooks/useSuccession.ts`） | 角色去世后由继承人接续（未成年继承人进入监护），可选择把前任的大事写入家族大事记。 |
@@ -198,12 +220,13 @@ npm test                         # 单元测试：前端规则库（happy-dom）
 | :--- | :--- |
 | `monthTick.ts` | 每月结算纯函数 `advanceMonth`：输入本月状态快照，返回新状态与副作用清单（日志、成就、存档写回）；随机数全部来自参数，便于测试。 |
 | `monthly.ts` | 按年龄的健康衰减、月薪（日薪 × 22，16 岁起）、未成年住父母家、老年住房加成打折。 |
-| `bank.ts` / `stockMarket.ts` | 存贷利率（随历史大事件变化）与月度利息；每月推进 20 个交易日。 |
+| `bank.ts` / `stockMarket.ts` / `stockTrading.ts` | 存贷利率（随历史大事件变化）与月度利息；股市行情推进、开户资格、买卖撮合、持仓盈亏汇总与市场广度计算。 |
+| `jobs.ts` / `housing.ts` / `visa.ts` / `hospital.ts` | 正式岗位与单位目录、应聘校验；房源目录、租购/出售/翻新/欠费结清状态流转；签证目录、有效期与申办校验、出境游历收益结算与旧记录迁移；医院与药房目录及就诊记录多语言迁移。 |
 | `disease.ts` | 四个年龄段的疾病，每月按阶层倍数概率患病，部分可自愈。 |
 | `lineage.ts` | 七个家族阶层（乞丐至皇族）、出身生成、童工岗位、阶层提升门槛（`PROMOTIONS`）。 |
-| `family.ts` | 家族成员、结婚离婚、生育与双胞胎、情人与私生子女、好感衰减与分家、子嗣取名、继承人列表与传承、传家宝归属。 |
+| `family.ts`（`family/`） | 家族规则按职责拆分到 `family/types.ts`、`tree.ts`、`marriage.ts`、`monthly.ts`、`succession.ts` 并统一导出，覆盖族谱视图、婚姻生育、领养、情人、包办婚姻、好感衰减分家、逼宫与多代传承。 |
 | `kinship.ts` | 亲属关系链（「爸爸的哥哥的儿子」）与称谓：调用 relationship.js 并缓存结果，计算辈分层级与亲属类型。 |
-| `familyRank.ts` | 家族资产净值（含房产、股票、托管资金、传家宝估价）与家族排行（凝聚力 30%、财力 40%、影响力 30%）。 |
+| `familyRank.ts` | 家族资产净值（含房产、股票、车马、托管资金、传家宝与普通古玩估价）与家族排行（凝聚力 30%、财力 40%、影响力 30%，影响力计入声望与传家宝件数加成）。 |
 | `kinJobs.ts` | 家人的工作：按阶层分配职业，每月换工作、失业、再就业与退休，失业潮联动历史大事件；家人收入合计。 |
 | `welfare.ts` | 社会福利：帝国时期的教会救济（贫困或健康过低时每季度一次），失业救济、养老金联邦时代开放。 |
 | `homeUpkeep.ts` | 居家开销：自住房每月按估值 0.2% 收燃料、照明、用水与修缮费，出租或空置只收 0.05% 修缮费，历史大事件期间 ×1.5；付不起记欠费，拖欠超过 6 个月收回房产。 |
@@ -214,8 +237,8 @@ npm test                         # 单元测试：前端规则库（happy-dom）
 | `clothingCoupon.ts` | 服饰 7 折券：兑换码 Aminoac2026 的剩余次数（账号级，重置人生保留）与折后价。 |
 | `guardianship.ts` | 未成年继承人的财产托管、成年返还与赡养。 |
 | `names.ts` / `traits.ts` / `reputation.ts` | 随机人名；特质与遗传；声望等级与变化。 |
-| `heirlooms.ts` | 传家宝目录、拍卖会生成与封闭式出价。 |
-| `simEvents.ts` / `lifeLog.ts` | 推演事件池（日常与机遇事件）及结算；人生日志记录与分类。 |
+| `heirlooms.ts` | 传家宝目录（23 件，含 15 件可拍卖传家宝与 6 件机遇传家宝）、品质声望加成、委托拍卖出售与回流、拍空后普通古玩替代拍品与加价竞拍。 |
+| `simEvents.ts` / `lifeLog.ts` / `lifeLogMigration.ts` | 推演事件池（日常与机遇事件）及结算；人生日志记录、动态多语言解析与旧存档无 `i18n` 条目迁移。 |
 | `achievements.ts` / `gacha.ts` / `gifts.ts` | 成就解锁与致谢名单播放状态；抽卡概率与保底；家族礼物（品质、喜好、背包）。 |
 | `data/fixedFamilies.ts` | 固定家族列表：姓氏、阶层、排行属性、出现与消失年份、是否可出生。 |
 | `data/currencies.ts` | 货币表：名称、符号、图标、代码与辅币，依据阿米诺斯维基；当前赛季的货币由 `data/seasons.ts` 的 `CURRENCY` 给出，界面上的金额符号、货币名称与 `CurrencyIcon` 图标都从这里读取。 |
@@ -225,9 +248,10 @@ npm test                         # 单元测试：前端规则库（happy-dom）
 
 | 文件 | 作用 |
 | :--- | :--- |
-| `authClient.ts` | 调用 `/api/auth/*`（Cookie 会话），登记全成就名次，上报与读取赛季排行、举报与管理，把错误代码翻译为中文提示。 |
-| `cloudSave.ts` | 已验证邮箱账号的云存档：登录后首次同步、两边不一致时让玩家选择、每 30 秒及推进月份后自动上传。 |
-| `worker/src/index.ts` | 接口：注册、登录、退出、当前用户、重发验证邮件、邮箱验证、找回与重置密码、存档读写（版本号防覆盖）、全成就名次；按 IP 与邮箱限流。 |
+| `authClient.ts` | 调用 `/api/auth/*`（Cookie 会话）、登记全成就名次、上报与读取赛季排行、写入服务端测试码作弊标记、举报与管理，将错误代码翻译为当前语言提示。 |
+| `cloudSave.ts` / `saveSchema.ts` | 已验证邮箱账号的云存档同步、离线恢复重连对齐、冲突差异对比、历史快照回退、JSON 备份导出与导入恢复；前后端共用存档结构校验与大小限制（见 `worker/SAVE_DESIGN.md`）。 |
+| `socialPost.ts` / `feedClient.ts` / `devMockFeed.ts` | 社交动态墙与好友系统的数据校验、客户端接口调用及本地开发免登录时的模拟数据存储。 |
+| `worker/src/index.ts` / `saveRoutes.ts` / `socialRoutes.ts` | 后端接口：注册、登录、退出、验证邮件、重置密码、限流、赛季排行与举报审核、云存档乐观锁读写与最近 5 份历史快照、存档导出与注销账号、动态墙发布/筛选/表态/异步回复/好友关系与管理员审核。 |
 | `bilibiliToy.ts` | 检测 B 站 SDK、获取 B 站资料、榜单读取与上报，不可用时返回兜底数据。 |
 | `utils/sensitiveWords.ts` | 昵称长度与字符校验、分类敏感词匹配（英文词整词匹配）。 |
 
@@ -288,14 +312,14 @@ npm test                         # 单元测试：前端规则库（happy-dom）
 
 **需要先做决定或准备外部条件**
 
-- [ ] **上线部署**（第 69 题，见第一节「上线清单」）：确定域名并在 Cloudflare 绑定；创建远程 D1 数据库并执行迁移（`wrangler.toml` 的 `database_id` 仍是占位值）；配置 Resend 发信域名（SPF/DKIM），实测 QQ、163 等国内邮箱能否收到验证邮件；填写 `ADMIN_EMAILS`。
+- [ ] **上线部署**（第 69 题，见第一节「上线清单」）：`wrangler.toml` 已填入生产域名、D1 `database_id` 与发件人，上线前需将 `ADMIN_EMAILS` 迁入 Wrangler Secret、在远程 D1 应用 `0004` 至 `0007` 迁移、配置 Resend 发信密钥并实测 QQ 与 163 等国内邮箱的验证邮件投递。
 - [ ] **推演历史大事件**（第 11、64 题）：严格按阿米诺斯维基编写。
 - [ ] **竞选**（第 23、29、65 题）：随时代解锁（阿苏、联邦），需先查阅维基。
 - [ ] **1920 年之后**（第 66 题）：第一赛季不设截止年份，帝国灭亡后的规则待定。
 - [ ] **后续时代的货币换算**（第 75 题）：开启阿苏、联邦赛季时，旧货币如何换算成新货币。
 - [ ] **敏感词与改名冻结**（第 70 题、bug.md #6、#15）：世界观用词（帝国、皇帝等）仍在政治词库；重置人生可绕过改名冻结。
 - [ ] **平衡问题**（第 72 题）：工资偏高（简洁模式已按阶层推荐，见第 74 题；完整模式待定）、存款利息过高、借钱存银行稳赚、出国旅行刷钱、未成年人买房。
-- [ ] **B 站账号云存档**（第 68 题）：Toy SDK 的身份无法在服务端校验，B 站账号目前只有本地存档。
+- [ ] **B 站账号云存档**（第 68 题）：所有账号（含 B 站与离线本机）均已支持在「系统设置 → 存档管理」导出 JSON 备份文件并校验导入恢复；但 Toy SDK 的身份仍无法在服务端校验，B 站账号暂不支持自动云同步。
 
 **功能中心尚未实现的入口（7 项）**
 
@@ -312,13 +336,12 @@ npm test                         # 单元测试：前端规则库（happy-dom）
 **未关闭的缺陷**
 
 - [ ] **赛季成绩仍可在限速内伪造**（bug.md #23，部分修复）：成绩由客户端计算，只能限速与人工处理举报。
-- [ ] **未登录时兑换测试码可抹掉标记**（bug.md #24，部分修复）。
 - [ ] **B 站排行榜无法在服务器端核验**（bug.md #27）。
 
 **其他**
 
 - [ ] **文娱休闲小游戏与动画**：剧院、赌场、赛马、斗鸡、斗牛、摔跤目前点按钮直接出结果，计划改成带动画的小游戏（例如赛马跑道、骰盅开盅、斗鸡与摔跤对战）。已决定：玩家操作影响胜负（用户 2026-11-18），`leisure.ts` 的胜率作为基准，操作好坏在此基础上浮动。待决定：每项小游戏的具体玩法与操作；操作最好时的胜率上限（建议下注类期望回报最高不超过 100%，避免熟练后变成刷钱手段，参见第 72 题）。
-- [ ] **多语言（i18n）后续扩展**（issue #38，详见 [src/i18n/README.md](src/i18n/README.md)）：简体中文、繁体中文与英文全量翻译、语言切换、新日志动态解析与英文窄屏排版已完成。剩余：将旧存档中的其余历史纯文本流水（银行、股票、医院、游历、判决记录）改为保存翻译键并迁移旧存档；后续接入世界观虚构语言（conlang）语言包。
+- [ ] **多语言（i18n）后续扩展**（issue #38，详见 [src/i18n/README.md](src/i18n/README.md)）：简体中文、繁体中文与英文全量翻译、语言切换、历史流水（银行、股市、医院、签证游历、法院判决）与旧存档人生日志自动迁移回译、英文窄屏排版均已完成。剩余：后续接入世界观虚构语言（conlang）语言包。
 
 ### 已完成
 
@@ -354,19 +377,20 @@ npm test                         # 单元测试：前端规则库（happy-dom）
 - [x] **寿命上限**（第 51 题，默认值）：主角出生时按阶层抽取寿命（60–100 岁，「长寿」+10），到期寿终正寝。
 - [x] **阶层提升**（第 32 题）：家族资产净值与声望同时达到门槛时每月晋升一级（乞丐 → 平民 → 小康 → 中产 → 富商 → 贵族），皇族不能晋升获得。
 - [x] **家族排行榜**（`familyRank.ts`，第 30 题）：按凝聚力、财力、影响力与 NPC 家族排名，默认皇族第一。
-- [x] **传家宝获取**（`heirlooms.ts`，第 33、34 题）：拍卖会每月随机开办（受邀或买门票入场，加价竞拍或一口价买下）；推演机遇事件（参军、见义勇为、旧货摊）可获得传家宝；估价计入家族资产，传承后保留。
+- [x] **传家宝与拍卖会**（`heirlooms.ts`、`AuctionModal.tsx`，第 33、34、63 题）：共 23 件传家宝（瓦伦丁祖传 3 件、机遇事件 6 件、可拍卖池 15 件，其中古董航海怀表两处可得）；按品质提供声望加成（普通 +1 / 稀有 +2 / 史诗 +4 / 传说 +8），估价计入家族资产，件数计入家族排行影响力（每件 +2，总影响力上限 100），不设失窃或抵债风险，传承后保留。拍卖会每月随机开办（受邀或购票入场，支持加价竞拍、一口价与委托拍卖出售）：非祖传传家宝可在拍卖会上按估价 70%–110% 委托成交并扣 10% 佣金，售出后扣回品质声望并回流拍卖池；瓦伦丁祖传三件不可出售；可拍卖传家宝不足或拍空时改拍普通古玩（计入家族资产净值，不计入传家宝收藏与声望）。
 - [x] **死后传承**（`SuccessionModal.tsx`，第 21、25 题）：角色去世后可由任何年龄的子嗣或 16 岁以上的兄弟姐妹继承，或重开人生；未满 18 岁的继承人一半财产由监护人托管，成年返还，之后 5 年每月上缴返还金额的 1% 赡养监护人。
 
 **推演、日志与成就**
 
-- [x] **推演系统**（`simEvents.ts`，第 8–13、24 题）：每月 50% 概率出现事件卡，否则显示「本月无事发生」；19 个事件（16 个日常事件 + 3 个机遇事件）按年龄、阶层、在职与资产筛选；稳妥选项结果固定，冒险选项按概率；推演积分上报推演榜；未处理的事件一直保留；同一事件 12 个月内不重复出现（第 54 题）。
+- [x] **推演系统**（`simEvents.ts`，第 8–13、24、63 题）：每月 50% 概率出现事件卡，否则显示「本月无事发生」；日常、犯罪、受害与 6 个机遇事件（参军、见义勇为、旧货摊、远亲遗赠、修缮老宅窖藏、商队交易）按年龄、阶层、在职与资产筛选；稳妥选项结果固定，冒险选项按概率；推演积分上报推演榜；未处理的事件一直保留；同一事件 12 个月内不重复出现（第 54 题）。
 - [x] **人生日志**（`lifeLog.ts`，第 14–17 题）：自动记录人生大小事，分成长、事业、财富、出行、健康、大事六类，不设上限；未登记时展示示例日志。
 - [x] **成就**（`achievements.ts`，第 26 题）：23 项成就自动解锁并提示（含抽卡「大非酋」、集齐服饰「时装秀」、理发「变装」、只靠救济活一年「丐帮帮主」、一辈子不工作「啃老族」），记录现实时间，重置人生不清除。其中「兄友弟恭」「手有余香」分别要求累计向家人赠送 10 次、100 次礼物（背包礼物与现金赠礼都算，次数跨人生累计）。
 - [x] **致谢名单**（`data/credits.ts`、`CreditsRoll.tsx`）：集齐全部成就后自动播放一次片尾式名单，可在成就页重播。名次由后端按首次集齐的先后编号；未登录或请求失败时显示不带名次的祝贺语。成就数据保存在客户端，服务器无法核验是否真的集齐。
 
 **账号、存档与界面**
 
-- [x] **自建账号与云存档**（`worker/`、`cloudSave.ts`）：用 Cloudflare Workers + D1 替换 Firebase；邮箱注册、验证、找回密码；已验证账号自动云存档，两边不一致时让玩家选择；退出登录时清除本地存档，同一浏览器切换账号不再串档；个人中心「保存进度」真正上传。
+- [x] **自建账号、云存档历史快照与数据导出删除**（`worker/src/saveRoutes.ts`、`saveSchema.ts`、`cloudSave.ts`、`CloudSavePanel.tsx`、`CloudConflictDialog.tsx`，详见 [worker/SAVE_DESIGN.md](worker/SAVE_DESIGN.md)）：用 Cloudflare Workers + D1 替换 Firebase；支持邮箱注册、验证、找回密码；前后端统一校验存档白名单键与大小上限；乐观锁版本号防覆盖，每次覆盖自动归档最近 5 份历史快照支持手动回退；多设备冲突时展示角色名、年月、现金与日志条数对比供玩家选择；所有账号支持 JSON 备份导出与校验导入恢复；支持删除云端存档及密码二次确认永久注销账号。
+- [x] **社交动态墙与好友系统**（`worker/src/socialRoutes.ts`、`socialPost.ts`、`feedClient.ts`、`components/feed/`、`LogTab.tsx`）：在日志页集成异步动态墙，支持发布公开或好友可见动态、从人生日志显式分享里程碑、点赞/鼓掌/惊叹表态、异步评论回复分页、按范围/分类/作者筛选、好友申请与管理、敏感词校验，以及举报与管理员审核隐藏/恢复。
 - [x] **抽卡保底**（`gacha.ts`）：单抽概率限定 1% / 稀有 6% / 高级 13% / 礼物 30% / 卢布 50%；9 抽保底稀有、99 抽保底限定；抽到已拥有的服饰返还售价 50%；单抽、十连的开箱结果界面都可以按同样的抽数直接再抽一次。
 - [x] **商城与个人中心修补**：商城状态持久化、余额不足改为应用内提示、右上角显示余额；功能中心未实现的入口显示「即将开放」；名片资料读取真实状态。
 - [x] **简洁模式**（`simpleMode.ts`、`SimpleModeView.tsx`、`hooks/useSimpleMode.ts`，第 49 题）：系统设置中开关，面向儿童的一屏大按钮界面；「过一个月」自动治病、处理推演、送礼，另有过半年/一年/十年，人生节点弹出大卡片（打零工、找工作（按家族阶层推荐对应薪资档位的岗位）、结婚、买房、传承），一键炒股；每月自动为自己、配偶与所有世代的在世成年直系后代保养（每人每月一次）；用过简洁模式的这一世在排行榜上标「偷懒」。
@@ -377,13 +401,13 @@ npm test                         # 单元测试：前端规则库（happy-dom）
 - [x] **同房与领养**（第 60 题）：同房当月生育概率 ×3；婚后 20 年与配偶没有孩子可领养。
 - [x] **野心与逼宫**（第 59 题）：子嗣有野心值，「野心勃勃」特质成年后逐年上涨；富商、贵族家族中野心高且不满的子嗣会逼宫，迫使当家人退位。
 - [x] **主动传位**（第 58、73 题）：50 岁后可在家族页把家业传给成年子女或孙辈，自己退居幕后，算完成一次传承。
-- [x] **测试兑换码**（第 57 题）：测试版本中兑换「ZWZ666」获得无限现金、体力（健康）、寿命与全部成就，本赛季成绩不计入排行。
+- [x] **测试兑换码与服务端防绕过**（`testCode.ts`、`useGodMode.ts`、`POST /api/season/cheat`，第 57 题、bug.md #24）：测试版本中兑换「ZWZ666」获得无限现金、体力（健康）、寿命与全部成就，本赛季成绩不计入排行；正式环境下须已登录已验证账号并先在服务端写入作弊标记后才激活，上传与恢复存档时也会联动检测并标记。
 - [x] **驾照管理与车马市场**（`vehicles.ts`、`LicenseModal.tsx`，第 67.4 题）：16 岁起可考马车执照（500 ₽），1900 年后开设汽车执照（2,000 ₽）。车马市场：挽马一对 6,000 ₽、骑乘马 8,000 ₽（声望 +1）、名驹 60,000 ₽（+4）、四轮马车 14,000 ₽（+2）、汽车 300,000 ₽（1900 年起，+5）、蒸汽游艇 500,000 ₽（+6）、坦克 2,000,000 ₽（1916 年起，+8）、直升飞机（1939 年起，帝国时期显示未开放）、马场 100,000 ₽（+2，每月繁育卖马分红约 0.6%–2%，大事件期间 ×1.5，5% 闹马瘟付兽医费 3,000 ₽）。马匹车辆每月按价格 1% 付保养；能出行（马车配挽马且本人持照或有车夫、汽车且持照、或有骑乘马 / 名驹）且付得起开销时每月健康恢复 +1，付不起本月步行。车夫可雇佣（月薪 3,000 ₽，欠薪辞工）或在奴隶市场买下（身价 8,000 ₽、口粮 300 ₽ / 月、声望 -3，每月 2% 逃跑，大事件期间 10%、断粮 30%，1920 年起废除，可还其自由声望 +1）。车马、马场与车夫属于家族（按转卖价计入资产净值，传承后保留），执照是个人证件。新增职业「车夫」（日薪 700 ₽，需马车执照）、「马夫」（650 ₽）、「驯马师」（1,100 ₽）。
 - [x] **文娱休闲**（`leisure.ts`、`LeisureModal.tsx`，第 67.10 题）：剧院、赌场、赛马、斗鸡、斗牛、摔跤，每项每月一次。剧院 500 ₽、健康 +5；赌场押大小；赛马、斗鸡、斗牛、摔跤可观赛下注（庄家抽水，每注期望回报 90%，单注最多 5 倍，每注 100 ₽ 起、最多为现金一半，16 岁起）或亲自上场：赛马需骑乘马或名驹（夺冠 15% / 45%，奖金 10,000 ₽，声望 +2）、斗鸡需先买斗鸡（输了斗鸡死）、斗牛 18–40 岁且健康 ≥ 60（胜率随健康 25%–55%，奖金 15,000 ₽，声望 +3，输了健康 -25）、摔跤 16–45 岁（胜率随年龄与健康，奖金 5,000 ₽，声望 +2，输了健康 -8）。剧院、赛马为雅事（声望 +1，每月合计最多 +1），赌场、斗鸡为俗事（声望 -1）。
 - [x] **监狱服刑**（`prison.ts`、`PrisonModal.tsx`，第 67.7 题）：新增犯罪推演事件走私（失败入狱 6 个月）、偷窃（3 个月）、斗殴（3 个月）、伪造票据（在职，12 个月），以及平民、乞丐「街上冲撞贵族的马车」（据理力争失败入狱 3 个月）；私藏钱包被抓 50%、地下赌局输钱 20% 拘留 1 个月；赌场、斗鸡场每次 3% 遇上巡捕查抄（赌注没收，拘留 1 个月）。入狱丢掉工作、声望 -5；狱中不能求职、处理推演、去文娱场所、结婚、出国旅行，没有零花，每月健康 -5、在世家人好感 -1；打点狱卒每 2,000 ₽ 减刑 1 个月。出狱留前科 10 年：政法治安类岗位不录用、结婚候选人减半。服刑与前科只跟着本人，传承后清除。
 - [x] **法院诉讼**（`court.ts`、`CourtModal.tsx`，第 67.6 题）：入狱后可上诉（冲撞贵族入狱胜诉另获贵族赔偿 5,000 ₽；其他罪名证据确凿，胜诉率 ×0.4），胜诉当庭释放、不留前科，败诉刑期 +1 个月；冲撞贵族时跪地赔罪挨了鞭子可起诉贵族伤人（赔偿 3,000 ₽）；新增推演事件「铁路股份认购证」（被骗 5,000 ₽）、「东家拖欠工钱」（4,000 ₽）、「夜路遇劫」（1,000 ₽），受损后可起诉追回。诉讼费 1,000 ₽，胜诉率 40% + 声望 ÷ 2%（最高 90%），对手是贵族减半，可加请律政士 5,000 ₽（+20%）；每个案件只能开庭一次，起诉须在 12 个月内提出，上诉只在服刑期间受理。案件只跟着本人，传承后清除。
 - [x] **系统设置生效**（`settings.ts`、`audio.ts`、`useSettings.ts`，issue #36）：用 Howler.js 播放背景音乐与界面音效。背景音乐 6 首（Juhani Junkala 的 JRPG Pack 2 Towns 四首、Oriental、The Old Tower Inn）默认按顺序轮播，也可以选一首单曲循环；音效取自 Kenney Interface Sounds，用于点击按钮、推进月份、抽卡开箱、解锁成就。音乐与音效各有开关和音量滑块；原「60 FPS」开关改为「减少动画」（默认跟随系统的减少动态效果设置）。设置只存本机，重置人生保留，不随云存档同步。素材均为 CC0，来源见 `public/audio/CREDITS.md`。
-- [x] **多语言支持（简中 / 繁中 / 英文）**（`src/i18n/`、`src/lib/familyDisplay.ts`、`src/lib/lifeLog.ts`，issue #38）：新增繁体中文（`zh-TW`）与英文（`en`）语言包（33 个命名空间），登录页与系统设置支持即时切换并同步更新 `html lang`、页面标题与字体（繁中与英文模式使用自托管思源黑体 `@fontsource/noto-sans-tc` / `@fontsource/noto-sans-sc`）。完成全部页面、弹窗、世界观数据表（推演、成就、疾病、特质、银行、股票、就业、房产、签证、移民、医院、日历、福利、法院、监狱、车马、文娱、家族展示、致谢名单等）与规则提示的三语化，同时保持内部存档值不变以兼容旧存档；新生成的人生日志保存 `i18n` 翻译键与参数并随语言实时解析；针对英文模式完成窄屏排版适配，并补充 `src/i18n/index.test.ts` 与 `src/lib/lifeLog.test.ts` 自动化测试。
+- [x] **多语言支持（简中 / 繁中 / 英文）**（`src/i18n/`、`src/lib/familyDisplay.ts`、`src/lib/lifeLog.ts`、`src/lib/lifeLogMigration.ts`，issue #38）：新增繁体中文（`zh-TW`）与英文（`en`）语言包（33 个命名空间），登录页与系统设置支持即时切换并同步更新 `html lang`、页面标题与字体（繁中与英文模式使用自托管思源黑体 `@fontsource/noto-sans-tc` / `@fontsource/noto-sans-sc`）。完成全部页面、弹窗、世界观数据表与规则提示的三语化，同时保持内部存档值不变以兼容旧存档；新生成的人生日志与银行流水、股票成交/快讯、医院就诊、出境游历、法院判决记录均保存结构化翻译键与参数，并在读取旧存档时自动迁移与实时回译；针对英文模式完成窄屏排版适配，并补充完整的多语言与旧存档迁移自动化测试。
 - [x] **小问题**（第 71 题）：「银航」改为「银行」；乞丐家庭的孩子与兄弟姐妹一样显示「流浪孩童」（16 岁起为待业）；阿米诺斯本地名字按维基人物条目的性别分为男、女、通用三库（维基未写明性别的男女通用），随机人名按性别抽取。
 - [x] **服饰 7 折兑换码**（`clothingCoupon.ts`）：礼包码 Aminoac2026（不区分大小写）每个账号兑换一次，之后前 3 次在服饰商城购买服饰享 7 折；兑换页的公测礼包码列表中公开；剩余次数显示在个人中心「特权光环」与服饰商城。「特权光环」原先写死的「购买服装享 9 折」「战斗爆伤 +15%」没有效果，已删除，改为只列出实际生效的特权（bug.md #10）。服饰与折扣次数属于账号，重置人生不清空。
 - [x] **出生登记姓名分栏**（第 56 题）：分「名」「姓」两栏，家族沿用填写的姓，留空则随机。
@@ -393,13 +417,13 @@ npm test                         # 单元测试：前端规则库（happy-dom）
 
 - [x] **开发测试工具**（`DevToolsPanel.tsx`，仅开发模式）：
   - **金钱**：快速增加、设为 0 或 9,999,999、自定义金额；
-  - **快进**：按月 / 年快进并逐月完整结算，可随时停止，角色去世自动停止；「智能安排」开关（自动看病、推演选稳妥、送礼，并替你打零工、求职、结婚、买房）；立即开办本月拍卖会；切换简洁模式；
+  - **快进**：按月 / 年快进并逐月完整结算，可随时停止，角色去世自动停止；「智能安排」开关（自动看病、推演选稳妥、送礼，并替你打零工、求职、结婚、买房）；立即开办本月拍卖会、一键集齐可拍卖传家宝（测试古玩拍品与委托出售）；切换简洁模式；
   - **年龄**：直接设为 8–120 岁；
   - **家人**：立即新增一个孩子或一对双胞胎，或一位 30 岁单身子女（测试强制相亲）；让所有在职家人失业（测试家人职业）；预览本月零花明细，把父母好感设为 20% 或 100%（测试 30% 门槛）；
   - **礼物**：逐件或每种各 5 件添加礼物、清空礼物背包；累计赠礼次数 +9 / +90（测试赠礼成就）；
   - **成就**：一键解锁或清空全部成就（用于测试致谢名单；清空时赠礼次数也归零）；把限定保底设为差一抽（测试「大非酋」）。
   - 约定：新增需要手动测试的功能时，同步在开发测试工具里加测试入口。
-- [x] **自动化测试与 CI**（`vitest.config.ts`、`src/lib/*.test.ts`、`worker/test/`）：`npm test` 运行前端规则库单元测试（每月结算、抽卡保底、银行利息、赛季积分与换赛季）与 Worker 接口测试（赛季防作弊、举报与管理、云存档版本冲突、账号）；GitHub Actions 在每次推送时执行类型检查、测试与构建。
+- [x] **自动化测试与 CI**（`vitest.config.ts`、`src/**/*.test.ts`、`worker/test/`）：`npm test` 运行前端规则库与界面单元测试（每月结算、家族与传承、就业、房产、股票交易、签证、抽卡保底、银行利息、赛季积分、测试码防绕过、云存档冲突与快照、社交动态墙、多语言键一致性）与 Worker 接口测试（赛季防作弊、举报与管理、云存档历史快照与注销账号、社交动态墙/回复/好友权限隔离）；GitHub Actions 在每次推送时执行类型检查、测试与构建。
 
 ### 已归档
 
