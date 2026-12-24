@@ -5,13 +5,14 @@ import { useTranslation } from 'react-i18next';
 import { DEFAULT_LANGUAGE, LANGUAGES, changeLanguage, type LanguageCode } from '../../i18n';
 import { useSettings } from '../../hooks/useSettings';
 import { TRACKS, TrackChoice } from '../../lib/settings';
+import { CloudSavePanel } from './CloudSavePanel';
 
 // 「系统设置」标签页：简洁模式、背景音乐与音效（开关、音量、曲目）、减少动画、保存进度、重置人生、退出登录
 
 type Toggle = React.Dispatch<React.SetStateAction<boolean>>;
 
 interface SettingsTabProps
-  extends Pick<ProfileModalProps, 'simpleMode' | 'onToggleSimpleMode' | 'onSaveProgress' | 'onResetLife' | 'setCoins' | 'onClose' | 'onLogout'> {
+  extends Pick<ProfileModalProps, 'simpleMode' | 'onToggleSimpleMode' | 'onSaveProgress' | 'cloud' | 'onResetLife' | 'setCoins' | 'onClose' | 'onLogout'> {
   showToast: (msg: string) => void;
   confirmReset: boolean;
   setConfirmReset: Toggle;
@@ -23,6 +24,7 @@ export const SettingsTab = ({
   simpleMode,
   onToggleSimpleMode,
   onSaveProgress,
+  cloud,
   onResetLife,
   setCoins,
   onClose,
@@ -225,6 +227,8 @@ export const SettingsTab = ({
             </button>
           )}
         </div>
+
+        <CloudSavePanel cloud={cloud} showToast={showToast} />
 
         {onLogout && (
           <div className="pt-3 border-t border-gray-700/80 mt-2">

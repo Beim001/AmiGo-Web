@@ -45,7 +45,16 @@
   "cloudConflict": {
     "title": "☁️ Conflicting Saves Detected",
     "desc": "Your local progress differs from the cloud save (possibly played on another device). Choose which save to keep; the other will be overwritten.",
+    "cloudLabel": "Cloud Save",
+    "localLabel": "Local Save",
+    "unnamed": "Unnamed Character",
+    "unregistered": "Not registered yet",
+    "gameDate": "Game date: {{date}}",
+    "coins": "Cash: {{amount}}",
+    "logs": "Life logs: {{count}}",
     "remoteSavedAt": "Cloud save updated at {{time}}",
+    "resolving": "Syncing...",
+    "retryFailed": "Sync failed or the cloud save changed. Please choose again.",
     "useCloud": "Use Cloud Save",
     "useLocal": "Use Local Save"
   }

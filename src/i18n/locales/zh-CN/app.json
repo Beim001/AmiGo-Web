@@ -45,7 +45,16 @@
   "cloudConflict": {
     "title": "☁️ 发现两份不同的存档",
     "desc": "这台设备上的进度与云端存档不一致（可能在其他设备上玩过）。请选择要保留哪一份，另一份将被覆盖。",
+    "cloudLabel": "云端存档",
+    "localLabel": "本机存档",
+    "unnamed": "未命名角色",
+    "unregistered": "尚未出生登记",
+    "gameDate": "游戏时间：{{date}}",
+    "coins": "现金：{{amount}}",
+    "logs": "人生日志：{{count}} 条",
     "remoteSavedAt": "云端存档保存于 {{time}}",
+    "resolving": "同步中...",
+    "retryFailed": "同步失败或云端已更新，请重新确认选择。",
     "useCloud": "使用云端存档",
     "useLocal": "使用本机存档"
   }

@@ -45,7 +45,16 @@
   "cloudConflict": {
     "title": "☁️ 發現兩份不同的存檔",
     "desc": "這台裝置上的進度與雲端存檔不一致（可能在其他裝置上玩過）。請選擇要保留哪一份，另一份將被覆寫。",
+    "cloudLabel": "雲端存檔",
+    "localLabel": "本機存檔",
+    "unnamed": "未命名角色",
+    "unregistered": "尚未出生登記",
+    "gameDate": "遊戲時間：{{date}}",
+    "coins": "現金：{{amount}}",
+    "logs": "人生日誌：{{count}} 則",
     "remoteSavedAt": "雲端存檔儲存於 {{time}}",
+    "resolving": "同步中...",
+    "retryFailed": "同步失敗或雲端已更新，請重新確認選擇。",
     "useCloud": "使用雲端存檔",
     "useLocal": "使用本機存檔"
   }

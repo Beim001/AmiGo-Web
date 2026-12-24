@@ -16,6 +16,7 @@ import { useNameChange } from './profile/useNameChange';
 import { useRankBoard } from './profile/useRankBoard';
 import { useCdkey } from './profile/useCdkey';
 import { useTranslation } from 'react-i18next';
+import type { useCloudSave } from '../lib/cloudSave';
 
 // 个人中心：名片资料、帝国排行榜与赛季排行、成就与致谢名单、系统设置、礼包兑换、关于我们。
 // 各标签页的界面在 profile/ 目录下；需要跨标签页保留的状态由这里持有（改名、排行榜、礼包兑换的状态逻辑见 profile/use*.ts）。
@@ -32,6 +33,8 @@ export interface ProfileModalProps {
   onResetLife?: () => void;
   /** 云端存档：返回 true 表示已保存；undefined 表示当前账号不支持云存档 */
   onSaveProgress?: () => Promise<boolean>;
+  /** 云端存档完整控制句柄（同步状态、历史快照、导出导入、删除云存档与注销账号） */
+  cloud?: ReturnType<typeof useCloudSave>;
   authUser?: AppUser | null;
   avatarSource: string;
   setAvatarSource: (source: string) => void;
@@ -75,6 +78,7 @@ export const ProfileModal = ({
   onLogout,
   onResetLife,
   onSaveProgress,
+  cloud,
   authUser,
   avatarSource,
   setAvatarSource,
@@ -322,6 +326,7 @@ export const ProfileModal = ({
             simpleMode={simpleMode}
             onToggleSimpleMode={onToggleSimpleMode}
             onSaveProgress={onSaveProgress}
+            cloud={cloud}
             onResetLife={onResetLife}
             setCoins={setCoins}
             onClose={onClose}

@@ -297,6 +297,7 @@ export const OverlayHost: React.FC<OverlayHostProps> = (props) => {
             onLogout={handleLogout}
             onResetLife={props.handleResetLife}
             onSaveProgress={cloud.enabled ? cloud.saveNow : undefined}
+            cloud={cloud}
             authUser={authUser}
             avatarSource={props.avatar.avatarSource}
             setAvatarSource={props.avatar.setAvatarSource}

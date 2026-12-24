@@ -5,6 +5,7 @@ import { Hono, type Context } from 'hono';
 import { getCookie, setCookie, deleteCookie } from 'hono/cookie';
 import { hashPassword, verifyPassword, generateToken, sha256Hex, PBKDF2_ITERATIONS } from './crypto';
 import { currentSeason } from '../../src/data/seasons';
+import { registerSaveRoutes } from './saveRoutes';
 import { registerSocialRoutes } from './socialRoutes';
 
 export interface Env {
@@ -29,7 +30,6 @@ const SESSION_COOKIE = 'amigo_session';
 const SESSION_TTL_MS = 30 * 24 * 60 * 60 * 1000;
 const VERIFY_TTL_MS = 24 * 60 * 60 * 1000;
 const RESET_TTL_MS = 60 * 60 * 1000;
-const MAX_SAVE_CHARS = 1_000_000;
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -301,47 +301,22 @@ app.post('/api/auth/reset-password', async (c) => {
 
 const requireVerifiedUser = async (c: AppContext) => {
   const user = await currentUser(c);
-  if (!user) return { error: fail(c, 401, 'UNAUTHORIZED') };
-  if (user.email_verified !== 1) return { error: fail(c, 403, 'EMAIL_NOT_VERIFIED') };
+  if (!user) {
+    return { error: fail(c, 401, 'UNAUTHORIZED') };
+  }
+  if (user.email_verified !== 1) {
+    return { error: fail(c, 403, 'EMAIL_NOT_VERIFIED') };
+  }
   return { user };
 };
 
-app.get('/api/save', async (c) => {
-  const { user, error } = await requireVerifiedUser(c);
-  if (error) return error;
-  const row = await c.env.DB.prepare('SELECT data, version, updated_at FROM saves WHERE user_id = ?')
-    .bind(user.id)
-    .first<{ data: string; version: number; updated_at: number }>();
-  return c.json({ ok: true, data: row?.data ?? null, version: row?.version ?? 0, updatedAt: row?.updated_at ?? null });
-});
-
-app.put('/api/save', async (c) => {
-  const { user, error } = await requireVerifiedUser(c);
-  if (error) return error;
-  const body = await readJson(c);
-  const data = body.data;
-  const baseVersion = Number(body.baseVersion ?? 0);
-  if (typeof data !== 'string' || !Number.isInteger(baseVersion) || baseVersion < 0) return fail(c, 400, 'BAD_REQUEST');
-  if (data.length > MAX_SAVE_CHARS) return fail(c, 413, 'SAVE_TOO_LARGE');
-
-  const now = Date.now();
-  // 只有服务器上的版本等于客户端所基于的版本时才写入，防止多设备互相覆盖
-  const result =
-    baseVersion === 0
-      ? await c.env.DB.prepare('INSERT INTO saves (user_id, data, version, updated_at) VALUES (?, ?, 1, ?) ON CONFLICT(user_id) DO NOTHING')
-          .bind(user.id, data, now)
-          .run()
-      : await c.env.DB.prepare('UPDATE saves SET data = ?, version = version + 1, updated_at = ? WHERE user_id = ? AND version = ?')
-          .bind(data, now, user.id, baseVersion)
-          .run();
-
-  if (result.meta.changes === 0) {
-    const current = await c.env.DB.prepare('SELECT version, updated_at FROM saves WHERE user_id = ?')
-      .bind(user.id)
-      .first<{ version: number; updated_at: number }>();
-    return fail(c, 409, 'SAVE_CONFLICT', { version: current?.version ?? 0, updatedAt: current?.updated_at ?? null });
-  }
-  return c.json({ ok: true, version: baseVersion + 1, updatedAt: now });
+registerSaveRoutes(app, {
+  requireVerifiedUser,
+  verifyPassword,
+  clearSessionCookie: (c) => deleteCookie(c, SESSION_COOKIE, { path: '/', secure: new URL(c.req.url).protocol === 'https:' }),
+  rateLimit,
+  readJson,
+  fail,
 });
 
 // ---------- 全成就名次（致谢名单） ----------

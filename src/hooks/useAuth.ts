@@ -71,6 +71,7 @@ export const useAuth = (onSignedIn: (user: AppUser) => void) => {
         console.error(e);
       }
       clearLocalGameData();
+      cacheUser(null);
       window.location.reload();
       return true;
     }
