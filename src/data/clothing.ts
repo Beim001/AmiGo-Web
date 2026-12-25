@@ -2,6 +2,7 @@
 // style 决定绘制方式（见 CharacterAvatar.tsx）；hat 为帽子样式。
 
 import type { Rarity } from '../lib/gacha';
+import i18n from '../i18n';
 
 export type ClothingStyle = 'tunic' | 'armor' | 'robe' | 'hoodie' | 'jacket' | 'vest' | 'tailcoat' | 'dress' | 'uniform' | 'gown' | 'coat' | 'apron' | 'padded' | 'shawl';
 export type HatStyle = 'none' | 'helmet' | 'wizard' | 'hood' | 'cap' | 'tophat' | 'bonnet' | 'kepi' | 'crown' | 'headscarf';
@@ -43,6 +44,15 @@ export const CLOTHING: ClothingItem[] = [
 ];
 
 export const clothingById = (id: string) => CLOTHING.find((c) => c.id === id);
+
+/** 返回当前语言下的服饰名称与简述 */
+export const clothingText = (item: Pick<ClothingItem, 'id' | 'name' | 'effect'>): { name: string; effect: string } => {
+  const translate = i18n.t.bind(i18n) as unknown as (key: string, opts?: Record<string, unknown>) => string;
+  return {
+    name: translate(`shop:clothing.${item.id}.name`, { defaultValue: item.name }),
+    effect: translate(`shop:clothing.${item.id}.effect`, { defaultValue: item.effect }),
+  };
+};
 
 /** 家人的日常穿着：按家族阶层与性别挑选（按 id 稳定选择）；16 岁以下穿学堂制服或初始服装 */
 const CLASS_OUTFITS: Record<string, { 男: string[]; 女: string[] }> = {

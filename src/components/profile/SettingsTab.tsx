@@ -1,16 +1,18 @@
 import React from 'react';
-import { Baby, Settings, Volume2, VolumeX, Music, Sparkles, RotateCcw, Save, LogOut } from 'lucide-react';
+import { Baby, Languages, Settings, Volume2, VolumeX, Music, Sparkles, RotateCcw, Save, LogOut } from 'lucide-react';
 import type { ProfileModalProps } from '../ProfileModal';
 import { useTranslation } from 'react-i18next';
+import { DEFAULT_LANGUAGE, LANGUAGES, changeLanguage, type LanguageCode } from '../../i18n';
 import { useSettings } from '../../hooks/useSettings';
 import { TRACKS, TrackChoice } from '../../lib/settings';
+import { CloudSavePanel } from './CloudSavePanel';
 
 // 「系统设置」标签页：简洁模式、背景音乐与音效（开关、音量、曲目）、减少动画、保存进度、重置人生、退出登录
 
 type Toggle = React.Dispatch<React.SetStateAction<boolean>>;
 
 interface SettingsTabProps
-  extends Pick<ProfileModalProps, 'simpleMode' | 'onToggleSimpleMode' | 'onSaveProgress' | 'onResetLife' | 'setCoins' | 'onClose' | 'onLogout'> {
+  extends Pick<ProfileModalProps, 'simpleMode' | 'onToggleSimpleMode' | 'onSaveProgress' | 'cloud' | 'onResetLife' | 'setCoins' | 'onClose' | 'onLogout'> {
   showToast: (msg: string) => void;
   confirmReset: boolean;
   setConfirmReset: Toggle;
@@ -22,6 +24,7 @@ export const SettingsTab = ({
   simpleMode,
   onToggleSimpleMode,
   onSaveProgress,
+  cloud,
   onResetLife,
   setCoins,
   onClose,
@@ -32,7 +35,7 @@ export const SettingsTab = ({
   confirmLogout,
   setConfirmLogout,
 }: SettingsTabProps) => {
-  const { t } = useTranslation('profile');
+  const { t, i18n } = useTranslation('profile');
   const [settings, updateSettings] = useSettings();
 
   const renderSwitch = (on: boolean, onClick: () => void) => (
@@ -65,6 +68,28 @@ export const SettingsTab = ({
         <h3 className="text-white font-black text-sm mb-2 flex items-center gap-2 border-b border-gray-700/80 pb-2">
           <Settings size={16} className="text-yellow-400" /> {t('settings.title')}
         </h3>
+
+        <div className="flex justify-between items-center gap-2 bg-[#21232e] p-3 rounded-xl border border-black">
+          <div className="flex items-center gap-2 min-w-0">
+            <Languages size={18} className="text-yellow-400 shrink-0" />
+            <div className="min-w-0">
+              <div className="text-white font-black text-xs">{t('settings.language')}</div>
+              <div className="text-gray-400 text-[10px]">{t('settings.languageDesc')}</div>
+            </div>
+          </div>
+          <select
+            value={i18n.resolvedLanguage ?? DEFAULT_LANGUAGE}
+            onChange={(e) => void changeLanguage(e.target.value as LanguageCode)}
+            aria-label={t('settings.language')}
+            className="shrink-0 bg-[#2d2f3d] text-white text-xs font-bold px-2.5 py-1.5 rounded-lg border border-black focus:outline-none focus:border-yellow-400 cursor-pointer"
+          >
+            {LANGUAGES.map((l) => (
+              <option key={l.code} value={l.code} className="bg-[#2d2f3d]">
+                {l.label}
+              </option>
+            ))}
+          </select>
+        </div>
 
         <div className="flex justify-between items-center bg-[#21232e] p-3 rounded-xl border border-black">
           <div className="flex items-center gap-2">
@@ -202,6 +227,8 @@ export const SettingsTab = ({
             </button>
           )}
         </div>
+
+        <CloudSavePanel cloud={cloud} showToast={showToast} />
 
         {onLogout && (
           <div className="pt-3 border-t border-gray-700/80 mt-2">

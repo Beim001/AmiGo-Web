@@ -3,7 +3,9 @@ import React from 'react';
 import { Store, Calendar, Sparkles } from 'lucide-react';
 import { CharacterAvatar, CharacterAvatarProps } from './CharacterAvatar';
 import type { Appearance } from '../lib/appearance';
+import { isSovietEra, type MilitaryServiceState } from '../lib/historicalEvents';
 import { useTranslation } from 'react-i18next';
+import { genderLabel } from '../i18n';
 
 const AgeIcon = () => (
   <svg viewBox="0 0 24 24" width="22" height="22" className="drop-shadow-sm">
@@ -115,6 +117,8 @@ export interface RoleTabProps {
   childrenCount?: number;
   /** 当前所患疾病名称 */
   diseaseName?: string;
+  /** 正在服役的兵役状态 */
+  militaryService?: MilitaryServiceState | null;
   /** 打开传承界面（角色去世后） */
   onOpenSuccession?: () => void;
 }
@@ -139,11 +143,13 @@ export const RoleTab: React.FC<RoleTabProps> = ({
   appearance = null,
   childrenCount = 0,
   diseaseName,
+  militaryService = null,
   onOpenSuccession,
 }) => {
   const { t } = useTranslation('role');
   const formattedMonth = gameMonth < 10 ? `0${gameMonth}` : `${gameMonth}`;
   const isDeceased = isRegistered && health <= 0;
+  const sovietEra = isSovietEra(gameYear, gameMonth);
 
   return (
     <div className="flex-1 overflow-y-auto bg-[#252632] pb-6 flex flex-col relative">
@@ -174,10 +180,17 @@ export const RoleTab: React.FC<RoleTabProps> = ({
           className="bg-[#2d2f3d] border-2 border-black rounded-xl px-6 py-2 flex flex-col items-center shadow-[0_4px_0_#000] mb-6 w-4/5 relative z-10 cursor-pointer active:scale-95 transition-transform"
           title={t('calendarHint')}
         >
-          <span className="text-gray-400 text-xs font-bold mb-0.5">{t('empire')}</span>
+          <span className={`text-xs font-bold mb-0.5 ${sovietEra ? 'text-red-300' : 'text-gray-400'}`}>
+            {sovietEra ? t('sovietEra') : t('empire')}
+          </span>
           <span className="text-white text-xl font-black font-mono tracking-widest">
             {gameYear}.{formattedMonth}
           </span>
+          {militaryService && isRegistered && !isDeceased && (
+            <span className="mt-1 text-[10px] font-black bg-amber-400 text-black px-2 py-0.5 rounded-full border border-black">
+              {t('militaryBadge', { left: militaryService.monthsLeft })}
+            </span>
+          )}
         </div>
 
         {/* Character Display OR Unregistered Stone OR Deceased Memorial */}
@@ -271,23 +284,23 @@ export const RoleTab: React.FC<RoleTabProps> = ({
               <CartoonCharacter clothing={equippedClothing} appearance={appearance} age={isRegistered ? age : 25} gender={gender} />
             </div>
 
-            <div className="absolute bottom-1 z-30 flex items-center gap-2.5">
+            <div className="absolute bottom-1 z-30 flex items-center gap-2 max-w-[92vw]">
               {onNextMonth && (
                 <button
                   type="button"
                   onClick={onNextMonth}
-                  className="bg-emerald-400 hover:bg-emerald-300 text-black font-black text-xs px-4 py-2 rounded-full border-2 border-black whitespace-nowrap shadow-[0_3px_0_#000] active:translate-y-0.5 cursor-pointer flex items-center gap-1.5 transition-all"
+                  className="bg-emerald-400 hover:bg-emerald-300 text-black font-black text-xs px-3.5 py-2 rounded-full border-2 border-black whitespace-nowrap shadow-[0_3px_0_#000] active:translate-y-0.5 cursor-pointer flex items-center gap-1.5 transition-all"
                   title={t('nextMonthHint')}
                 >
-                  <Calendar size={14} /> {t('nextMonth')}
+                  <Calendar size={14} className="shrink-0" /> {t('nextMonth')}
                 </button>
               )}
               <button
                 type="button"
                 onClick={onOpenShop}
-                className="bg-yellow-400 hover:bg-yellow-300 text-black font-black text-xs px-4 py-2 rounded-full border-2 border-black whitespace-nowrap shadow-[0_3px_0_#000] active:translate-y-0.5 cursor-pointer flex items-center gap-1.5 transition-all"
+                className="bg-yellow-400 hover:bg-yellow-300 text-black font-black text-xs px-3.5 py-2 rounded-full border-2 border-black whitespace-nowrap shadow-[0_3px_0_#000] active:translate-y-0.5 cursor-pointer flex items-center gap-1.5 transition-all"
               >
-                <Store size={14} /> {t('changeOutfit')}
+                <Store size={14} className="shrink-0" /> {t('changeOutfit')}
               </button>
             </div>
           </div>
@@ -304,7 +317,7 @@ export const RoleTab: React.FC<RoleTabProps> = ({
           />
           <StatCard
             title={t('stats.gender')}
-            value={isRegistered ? (gender || '男') : t('stats.unregistered')}
+            value={isRegistered ? genderLabel(gender || '男') : t('stats.unregistered')}
             unit=""
             color={!isRegistered ? 'bg-[#373b47]' : 'bg-[#88508a]'}
             icon={<GenderIcon gender={isRegistered ? gender : null} />}

@@ -281,7 +281,7 @@ export const WealthChartModal: React.FC<WealthChartModalProps> = ({
       </div>
 
       {/* Navigation Sub-Tabs */}
-      <div className="bg-[#1a1c26] border-b-2 border-black px-3 py-2 flex items-center justify-between gap-1 flex-shrink-0 overflow-x-auto no-scrollbar">
+      <div className="bg-[#1a1c26] border-b-2 border-black px-2 py-2 grid grid-cols-4 gap-1 flex-shrink-0">
         {[
           { id: 'overview', label: t('tabs.overview'), icon: PieChartIcon },
           { id: 'breakdown', label: t('tabs.breakdown'), icon: Layers },
@@ -294,14 +294,14 @@ export const WealthChartModal: React.FC<WealthChartModalProps> = ({
             <button
               key={tab.id}
               onClick={() => setActiveTab(tab.id as any)}
-              className={`flex-1 py-2 px-2 rounded-xl text-xs font-black flex items-center justify-center gap-1.5 transition-all border-2 border-black shadow-[0_2px_0_#000] active:translate-y-0.5 cursor-pointer whitespace-nowrap ${
+              className={`py-1.5 px-1 rounded-xl text-[10px] sm:text-xs font-black leading-tight flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1.5 transition-all border-2 border-black shadow-[0_2px_0_#000] active:translate-y-0.5 cursor-pointer ${
                 isActive
                   ? 'bg-amber-500 text-black border-black font-black'
                   : 'bg-[#252838] text-gray-400 hover:text-white hover:bg-[#2e3245]'
               }`}
             >
-              <Icon size={14} className={isActive ? 'text-black' : 'text-gray-400'} />
-              <span>{tab.label}</span>
+              <Icon size={13} className={`shrink-0 ${isActive ? 'text-black' : 'text-gray-400'}`} />
+              <span className="truncate max-w-full">{tab.label}</span>
             </button>
           );
         })}

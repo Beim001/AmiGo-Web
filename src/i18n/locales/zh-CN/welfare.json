@@ -11,5 +11,18 @@
   "streak": "已连续 {{count}} 个季度领取救济",
   "receive": "领取",
   "others": "其他福利",
-  "federalOnly": "：联邦时代开放（{{note}}）"
+  "federalOnly": "：联邦时代开放（{{note}}）",
+  "reliefs": {
+    "soup": { "name": "启明教经学院施粥", "desc": "经学院在门前施粥，帮贫苦人家调养身体。" },
+    "alms": { "name": "东正教会救济金", "desc": "东正教会向贫苦人家发放救济金。" }
+  },
+  "future": {
+    "unemployment": { "name": "失业救济", "note": "维基中失业救济是联邦时代工党的主张，帝国时期没有" },
+    "pension": { "name": "养老金", "note": "帝国时期没有官方养老制度" }
+  },
+  "blocked": {
+    "notRegistered": "请先完成出生登记",
+    "alreadyClaimed": "本季度已经领过救济了，下个季度再来",
+    "ineligible": "只有家里现金加存款不足 {{wealth}} {{symbol}}，或健康低于 {{health}} 时才能领"
+  }
 }

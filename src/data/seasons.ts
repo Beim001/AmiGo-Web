@@ -14,6 +14,8 @@ export interface SeasonDef {
   desc: string;
   /** 本赛季推演到游戏内的哪一年（含）为止；之后要等下一赛季开放 */
   endGameYear?: number;
+  /** 本赛季截止年份的最后可推进月份（1–12，缺省为 12） */
+  endGameMonth?: number;
   /** 截止年份发生的历史事件（提示用） */
   endEvent?: string;
   /** 本赛季使用的货币 */
@@ -28,8 +30,9 @@ export const SEASONS: SeasonDef[] = [
     startAt: '2026-11-15T00:00:00+08:00',
     desc: '1870 年起的卡罗尼亚帝国时代。',
     currency: 'imperial_ruble',
-    // 维基：卡罗尼亚帝国存在于 1636—1920 年，1920 年红色革命后灭亡。
-    // 用户 2026-11-15 决定：第一赛季若截止在 1920 年，「寿比南山」无法完成，因此不设截止年份（第 58 题）。
+    endGameYear: 1920,
+    endGameMonth: 1,
+    endEvent: '卡罗尼亚帝国覆亡（1920.02 起阿苏时代待第二赛季开放）',
   },
 ];
 

@@ -1,14 +1,25 @@
 // 家族排行榜：按凝聚力、财力、影响力综合排名（默认皇族第一，贵族依次）
 // - 凝聚力：在世成员对当家人（玩家）的平均好感度
-// - 财力：家族资产净值（现金 + 存款 − 贷款 + 房产 + 股票 + 监护托管），按对数折算为 0–100
-// - 影响力：当家人的声望
+// - 财力：家族资产净值（现金 + 存款 − 贷款 + 房产 + 股票 + 车马 + 传家宝与古玩 + 监护托管 + 家人年收入），按对数折算为 0–100
+// - 影响力：当家人的声望 + 传家宝收藏件数加成（上限 100）
 
 import { familiesActiveIn, CLASS_LABELS } from '../data/fixedFamilies';
 import { loadVehicles, vehiclesValue } from './vehicles';
+import { loadStableState, stableValue } from '../features/horse-racing/horseStable';
 
 export const WEIGHTS = { cohesion: 0.3, wealth: 0.4, influence: 0.3 };
 /** 财力满分对应的资产（10 亿 ₽） */
 export const WEALTH_FULL_SCORE = 1e9;
+/** 每件家族传家宝为家族排行「影响力」提供的点数加成 */
+export const HEIRLOOM_INFLUENCE_PER_ITEM = 2;
+
+/** 计算家族传家宝件数带来的影响力加成 */
+export const heirloomInfluenceBonus = (heirloomCount: number): number =>
+  Math.max(0, Math.floor(heirloomCount)) * HEIRLOOM_INFLUENCE_PER_ITEM;
+
+/** 计算家族排行使用的有效影响力（声望 + 传家宝件数加成，上限 100） */
+export const effectiveFamilyInfluence = (reputation: number, heirloomCount: number): number =>
+  Math.min(100, Math.max(0, reputation) + heirloomInfluenceBonus(heirloomCount));
 
 export interface FamilyStanding {
   surname: string;
@@ -51,7 +62,8 @@ const readJson = <T,>(key: string, fallback: T): T => {
   try {
     const saved = localStorage.getItem(key);
     return saved ? (JSON.parse(saved) as T) : fallback;
-  } catch {
+  } catch (err) {
+    console.warn(`[家族排行] 读取 ${key} 失败`, err);
     return fallback;
   }
 };
@@ -73,8 +85,8 @@ export const familyNetWorth = (cash: number, deposit: number, loan: number, held
   const props = readJson<any[]>('amigo_owned_properties', []);
   // 居家开销欠费（第 76 题）与贷款一样算作负债
   const propertyValue = Array.isArray(props) ? props.reduce((s, p) => s + (p.currentValue || p.purchasePrice || 0) - (p.upkeepArrears || 0), 0) : 0;
-  // 家族车辆按转卖价计入（第 67.4 题）
-  const carValue = vehiclesValue(loadVehicles());
+  // 家族车辆按转卖价计入（第 67.4 题），赛马马厩在世马匹估值一并计入
+  const carValue = vehiclesValue(loadVehicles()) + stableValue(loadStableState());
   const stocks = readJson<any[]>('amigo_stocks', []);
   const holdings = readJson<any[]>('amigo_stock_holdings', []);
   const stockValue = Array.isArray(holdings)

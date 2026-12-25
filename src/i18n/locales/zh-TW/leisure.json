@@ -1,0 +1,78 @@
+{
+  "taste": {
+    "elegant": "上流雅事 · 聲望 +1（每月合計最多 +1）",
+    "vulgar": "市井消遣 · 聲望 -1",
+    "neutral": "上場獲勝可得聲望"
+  },
+  "compete": {
+    "horse_race": "報名費 {{fee}}，牽自家最好的馬下場（名駒勝率遠高於騎乘馬）",
+    "cockfight": "報名費 {{fee}}，輸了鬥雞會死",
+    "bullfight": "勝率看健康，輸了重傷",
+    "wrestling": "勝率看年齡與健康（20–30 歲最強），輸了受傷"
+  },
+  "competeLabel": "親自上場：",
+  "toast": {
+    "notRegistered": "請先完成出生登記",
+    "noMoney": "現金不足：需要 {{cost}}",
+    "boughtCock": "🐓 買下一隻鬥雞"
+  },
+  "title": "文娛休閒",
+  "rules": "每項活動每月只能去一次。下注由莊家抽一成水（長期必虧），每注 {{min}} 起、最多為現金的一半；年滿 {{age}} 歲才能下注。",
+  "stake": "每注金額",
+  "max": "最多",
+  "visited": "本月已去過",
+  "theater": "看戲（{{cost}}，健康 +{{health}}）",
+  "bet": "押「{{name}}」",
+  "competeButton": "上場",
+  "buyCock": "買鬥雞（{{cost}}）",
+  "enterHorseRacing": "進入皇家御馬場",
+  "horseRacingSummary": "在世賽馬 {{horses}} 匹 · 正式賽次數 {{attempts}} / {{max}}（含自由練習、押注觀賽、馬廄養馬與繁育）",
+  "venues": {
+    "theater": { "name": "劇院", "venue": "北城大劇院", "desc": "上演俄國歌劇與本地史詩說唱，散場後神清氣爽。" },
+    "casino": { "name": "賭場", "venue": "碼頭賭坊", "desc": "骰盅押大小，莊家抽一成水。" },
+    "horse_race": { "name": "賽馬", "venue": "皇家御馬場賽馬會", "desc": "權貴雲集的賽馬會，可押注，也可牽自家的馬下場。" },
+    "cockfight": { "name": "鬥雞", "venue": "市集鬥雞場", "desc": "市井最熱鬧的賭局，可押注，也可養一隻鬥雞上場。" },
+    "bullfight": { "name": "鬥牛", "venue": "城郊鬥牛場", "desc": "鬥牛士與公牛生死相搏，敢上場的人能一夜成名。" },
+    "wrestling": { "name": "摔跤", "venue": "節慶摔跤場", "desc": "傳統摔跤比賽，按年齡與體魄定勝負。" }
+  },
+  "contenders": {
+    "big": "大",
+    "small": "小",
+    "matadorWins": "鬥牛士{{name}}勝",
+    "bullWins": "公牛勝",
+    "horses": ["追風", "赤焰", "雪蹄", "黑旋風", "金鬃", "踏雲", "飛霜", "夜照"],
+    "cocks": ["紅冠將軍", "黑羽霸王", "金爪", "鐵嘴", "白翎", "花斑"]
+  },
+  "blocked": {
+    "notRegistered": "請先完成出生登記",
+    "betAge": "年滿 {{age}} 歲才能下注",
+    "betMin": "每注至少 {{min}}",
+    "betMax": "每注最多為現金的一半（{{max}}）",
+    "competeAge": "年滿 {{age}} 歲才能下場",
+    "needHorse": "需要先在車馬市場買一匹騎乘馬或名駒",
+    "entryFeeShort": "報名費不足：需要 {{fee}}",
+    "needCock": "需要先買一隻鬥雞",
+    "ageRange": "{{min}}–{{max}} 歲才能上場",
+    "healthMin": "健康不低於 {{min}} 才能上場",
+    "cannotCompete": "這項活動不能親自上場"
+  },
+  "result": {
+    "banner": "【{{name}}】{{text}}",
+    "repDelta": "，聲望 {{delta}}",
+    "healthDelta": "健康 {{delta}}",
+    "repGain": "聲望 +{{rep}}",
+    "theaterDone": "在{{venue}}看了一場戲，健康 +{{health}}{{rep}}",
+    "raidedStake": "巡捕突然查抄{{venue}}，{{stake}} 賭注被沒收，{{jail}}",
+    "raided": "巡捕突然查抄{{venue}}，{{jail}}",
+    "betWon": "押中「{{pick}}」，贏回 {{payout}}{{rep}}",
+    "betLost": "押「{{pick}}」，開出「{{winner}}」，輸掉 {{amount}}{{rep}}",
+    "horseWon": "騎著自家{{horse}}奪得頭名，贏得獎金 {{prize}}",
+    "horseLost": "自家{{horse}}沒能跑進頭名，白交報名費",
+    "cockWon": "自家鬥雞連勝三場，贏得彩頭 {{prize}}",
+    "cockLost": "自家鬥雞被啄死在場上",
+    "bullWon": "親手制服公牛，全場歡呼，贏得獎金 {{prize}}",
+    "bullLost": "被公牛頂傷，抬下場去",
+    "wrestleWon": "連摔三名對手奪魁，贏得獎金 {{prize}}",
+    "wrestleLost": "被對手摔傷，落敗下場"
+  }
+}

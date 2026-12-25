@@ -1,0 +1,145 @@
+{
+  "tabs": {
+    "lifeLog": "Life Log",
+    "feed": "Activity Feed"
+  },
+  "scopes": {
+    "all": "All",
+    "friends": "Friends",
+    "mine": "Mine"
+  },
+  "allCategories": "All Events",
+  "visibility": {
+    "public": "Public",
+    "friends": "Friends Only"
+  },
+  "refresh": "Refresh",
+  "loading": "Loading posts...",
+  "loadMore": "Load More",
+  "loadingMore": "Loading...",
+  "noMore": "No more posts",
+  "empty": "No posts yet. Be the first to share something.",
+  "emptyFiltered": "No posts match the current filter.",
+  "loadFailed": "Could not reach the feed server. Please try again later.",
+  "retry": "Retry",
+  "meBadge": "You",
+  "devMockBadge": "Local Test Mode (stored in this browser)",
+  "shareButton": "Share",
+  "author": {
+    "viewing": "Posts by {{name}}",
+    "backToAll": "Back to All",
+    "addFriend": "Add Friend",
+    "pendingSent": "Request Sent",
+    "acceptFriend": "Accept Request",
+    "isFriend": "Friends"
+  },
+  "composer": {
+    "placeholder": "Share your story or thoughts from the game...",
+    "sharedEventTitle": "Shared Event",
+    "removeEvent": "Remove event",
+    "submit": "Post",
+    "submitting": "Posting...",
+    "posted": "Post published",
+    "charCount": "{{count}} / {{max}}",
+    "loginRequired": "Sign in and verify your email to publish posts. Unverified accounts can still read public posts.",
+    "privacyNotice": "Public notice: Posts are visible to all players and only include your account display name, text, and selected event summary. Local and cloud save data are never included. Deleting a post removes it immediately.",
+    "friendsPrivacyNotice": "Friends-only notice: Only you and your accepted friends can view this post. Local and cloud save data are never included. Deleting a post removes it immediately."
+  },
+  "reactions": {
+    "like": "Like",
+    "clap": "Clap",
+    "wow": "Wow"
+  },
+  "replies": {
+    "button": "Reply",
+    "loading": "Loading replies...",
+    "empty": "No replies yet. Start the conversation.",
+    "placeholder": "Write a short reply...",
+    "submit": "Reply",
+    "delete": "Delete reply",
+    "loadMore": "Load more replies",
+    "loginRequired": "Sign in and verify your email to post replies."
+  },
+  "friends": {
+    "button": "Friends",
+    "title": "Friends & Requests",
+    "myIdLabel": "My Player ID: ",
+    "copyMyId": "Copy ID",
+    "copied": "Copied",
+    "addPlaceholder": "Enter player ID or display name...",
+    "addButton": "Add",
+    "loading": "Loading friends...",
+    "incomingTitle": "Incoming Requests",
+    "outgoingTitle": "Sent Requests",
+    "listTitle": "My Friends ({{count}})",
+    "empty": "No friends yet. Click a player name or add one above.",
+    "accept": "Accept",
+    "reject": "Decline",
+    "remove": "Remove",
+    "cancelRequest": "Cancel",
+    "requestSent": "Friend request sent to {{name}}",
+    "autoAccepted": "You and {{name}} are now friends",
+    "accepted": "Friend request accepted",
+    "rejected": "Friend request declined",
+    "removed": "Friend removed"
+  },
+  "actions": {
+    "delete": "Delete",
+    "confirmDelete": "Confirm Delete",
+    "cancel": "Cancel",
+    "deleted": "Post deleted",
+    "report": "Report",
+    "reported": "Reported",
+    "reportSuccess": "Report submitted for moderator review.",
+    "reportPrompt": "Select a reason:",
+    "submitReport": "Submit Report"
+  },
+  "reasons": {
+    "spam": "Spam",
+    "harassment": "Harassment",
+    "inappropriate": "Inappropriate",
+    "other": "Other"
+  },
+  "time": {
+    "justNow": "Just now",
+    "minutesAgo": "{{count}}m ago",
+    "hoursAgo": "{{count}}h ago",
+    "daysAgo": "{{count}}d ago"
+  },
+  "admin": {
+    "title": "Feed Moderation",
+    "loading": "Loading flagged posts...",
+    "empty": "No open reports or hidden posts.",
+    "hiddenTag": "Hidden",
+    "reportsSummary": "{{count}} open report(s) ({{reasons}})",
+    "hide": "Hide",
+    "unhide": "Restore",
+    "delete": "Delete",
+    "dismiss": "Dismiss",
+    "hiddenNotice": "Post hidden",
+    "unhiddenNotice": "Post restored",
+    "deletedNotice": "Post deleted",
+    "dismissedNotice": "Report dismissed",
+    "loadFailed": "Failed to load moderation queue",
+    "actionFailed": "Moderation action failed"
+  },
+  "errors": {
+    "emptyText": "Please enter some text.",
+    "textTooLong": "Text exceeds the {{max}}-character limit.",
+    "sensitiveContent": "Your text contains restricted terms. Please edit it and try again.",
+    "invalidGameDate": "The attached game year or month is invalid.",
+    "invalidEvent": "The attached event summary is invalid or too long.",
+    "invalidVisibility": "Invalid visibility setting.",
+    "tooManyRequests": "You are doing that too frequently. Please try again later.",
+    "unauthorized": "Please sign in first.",
+    "emailNotVerified": "Please verify your email before continuing.",
+    "forbidden": "You do not have permission to perform this action.",
+    "notFound": "The target post or record does not exist.",
+    "cannotReportOwnPost": "You cannot report your own post.",
+    "userNotFound": "Player not found or email not verified.",
+    "cannotAddSelf": "You cannot add yourself as a friend.",
+    "ambiguousUser": "Multiple players share this name. Please add by Player ID instead.",
+    "network": "Network error. Please check your connection and try again.",
+    "unknown": "Request failed. Please try again."
+  }
+}

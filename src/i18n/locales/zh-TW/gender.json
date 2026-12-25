@@ -1,0 +1,28 @@
+{
+  "toast": {
+    "notRegistered": "❌ 請先辦理出生登記申領公民身分",
+    "same": "目前法定性別已是【{{gender}}】，無需重複更正",
+    "noMoney": "❌ 現金不足！更正規費需 {{fee}} {{symbol}}，目前擁有 {{coins}} {{symbol}}",
+    "changed": "法定性別已更正為【{{gender}}】！扣除規費 {{fee}} {{symbol}}"
+  },
+  "title": "性別權利",
+  "unregistered": {
+    "title": "尚未辦理出生登記",
+    "desc": "你尚未登記公民身分。請先前往辦理出生登記後，再行申辦法定性別更正。",
+    "go": "前往辦理出生登記"
+  },
+  "citizen": "合法公民身分",
+  "age": "({{age}} 歲)",
+  "legalFemale": "法定性別：女",
+  "legalMale": "法定性別：男",
+  "status": "公民狀態",
+  "effective": "正式生效",
+  "fee": "更正規費",
+  "changeTitle": "法定性別更正",
+  "immediate": "確認後即時生效",
+  "male": "認同為男性",
+  "female": "認同為女性",
+  "current": "目前性別",
+  "alreadyIs": "目前法定性別已是【{{gender}}】",
+  "confirm": "確認更正為【{{gender}}】 (支付 {{fee}} {{symbol}})"
+}

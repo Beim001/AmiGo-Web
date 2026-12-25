@@ -1,0 +1,145 @@
+{
+  "tabs": {
+    "lifeLog": "人生日誌",
+    "feed": "玩家動態"
+  },
+  "scopes": {
+    "all": "全部",
+    "friends": "好友",
+    "mine": "我的"
+  },
+  "allCategories": "全部事件",
+  "visibility": {
+    "public": "公開",
+    "friends": "僅好友可見"
+  },
+  "refresh": "重新整理",
+  "loading": "正在載入動態...",
+  "loadMore": "載入更多",
+  "loadingMore": "正在載入...",
+  "noMore": "沒有更多動態了",
+  "empty": "動態牆還空著，來發布第一則吧。",
+  "emptyFiltered": "目前篩選條件下還沒有動態。",
+  "loadFailed": "暫時無法連線至動態伺服器，請稍後重試。",
+  "retry": "重新載入",
+  "meBadge": "我",
+  "devMockBadge": "本機測試模式（資料儲存在本機瀏覽器）",
+  "shareButton": "分享",
+  "author": {
+    "viewing": "正在查看 {{name}} 的動態",
+    "backToAll": "返回全部",
+    "addFriend": "加好友",
+    "pendingSent": "已送出申請",
+    "acceptFriend": "同意好友",
+    "isFriend": "已是好友"
+  },
+  "composer": {
+    "placeholder": "寫下你的人生見聞或遊戲感想...",
+    "sharedEventTitle": "附帶人生事件",
+    "removeEvent": "移除事件",
+    "submit": "發布動態",
+    "submitting": "發布中...",
+    "posted": "動態已發布",
+    "charCount": "{{count}} / {{max}}",
+    "loginRequired": "登入並驗證電子郵件後即可發布動態；未驗證帳號仍可瀏覽公開動態。",
+    "privacyNotice": "公開發布提示：動態對所有玩家可見，僅公開你的帳號暱稱、填寫的正文與所選事件摘要，不包含本機或雲端存檔資料；刪除後立即移除。",
+    "friendsPrivacyNotice": "好友可見提示：僅你本人與已加入的好友可以看到這則動態，不包含本機或雲端存檔資料；刪除後立即移除。"
+  },
+  "reactions": {
+    "like": "讚",
+    "clap": "鼓掌",
+    "wow": "驚嘆"
+  },
+  "replies": {
+    "button": "回覆",
+    "loading": "正在載入回覆...",
+    "empty": "還沒有回覆，來說點什麼吧。",
+    "placeholder": "寫一則簡短回覆...",
+    "submit": "回覆",
+    "delete": "刪除回覆",
+    "loadMore": "載入更多回覆",
+    "loginRequired": "登入並驗證電子郵件後即可發表回覆。"
+  },
+  "friends": {
+    "button": "好友",
+    "title": "好友與申請",
+    "myIdLabel": "我的玩家編號：",
+    "copyMyId": "複製編號",
+    "copied": "已複製",
+    "addPlaceholder": "輸入對方玩家編號或暱稱...",
+    "addButton": "新增",
+    "loading": "正在載入好友清單...",
+    "incomingTitle": "收到的好友申請",
+    "outgoingTitle": "已送出的申請",
+    "listTitle": "我的好友（{{count}}）",
+    "empty": "還沒有好友，可點擊玩家暱稱或在上方新增。",
+    "accept": "同意",
+    "reject": "拒絕",
+    "remove": "移除",
+    "cancelRequest": "撤回",
+    "requestSent": "已向 {{name}} 送出好友申請",
+    "autoAccepted": "已與 {{name}} 互加為好友",
+    "accepted": "已同意好友申請",
+    "rejected": "已拒絕好友申請",
+    "removed": "已移除好友關係"
+  },
+  "actions": {
+    "delete": "刪除",
+    "confirmDelete": "確認刪除",
+    "cancel": "取消",
+    "deleted": "動態已刪除",
+    "report": "檢舉",
+    "reported": "已檢舉",
+    "reportSuccess": "已收到檢舉，管理員會儘快核查。",
+    "reportPrompt": "選擇檢舉原因：",
+    "submitReport": "送出檢舉"
+  },
+  "reasons": {
+    "spam": "廣告洗版",
+    "harassment": "辱罵騷擾",
+    "inappropriate": "不當內容",
+    "other": "其他問題"
+  },
+  "time": {
+    "justNow": "剛剛",
+    "minutesAgo": "{{count}} 分鐘前",
+    "hoursAgo": "{{count}} 小時前",
+    "daysAgo": "{{count}} 天前"
+  },
+  "admin": {
+    "title": "動態審核",
+    "loading": "正在讀取待審核動態...",
+    "empty": "目前沒有待處理的檢舉或已隱藏動態。",
+    "hiddenTag": "已隱藏",
+    "reportsSummary": "待處理檢舉 {{count}} 次（{{reasons}}）",
+    "hide": "隱藏",
+    "unhide": "恢復",
+    "delete": "刪除",
+    "dismiss": "駁回檢舉",
+    "hiddenNotice": "已隱藏該動態",
+    "unhiddenNotice": "已恢復公開顯示",
+    "deletedNotice": "已刪除該動態",
+    "dismissedNotice": "已駁回檢舉",
+    "loadFailed": "讀取待審核動態失敗",
+    "actionFailed": "審核操作失敗，請稍後重試"
+  },
+  "errors": {
+    "emptyText": "請輸入內容",
+    "textTooLong": "正文超出字數上限（最多 {{max}} 字）",
+    "sensitiveContent": "內容包含不合規詞彙，請修改後再發布",
+    "invalidGameDate": "附帶的遊戲年月格式無效",
+    "invalidEvent": "附帶事件摘要不合法或過長",
+    "invalidVisibility": "可見範圍設定無效",
+    "tooManyRequests": "操作過於頻繁，請稍後再試",
+    "unauthorized": "請先登入帳號",
+    "emailNotVerified": "請先完成電子郵件驗證後再操作",
+    "forbidden": "你沒有權限執行此操作",
+    "notFound": "目標動態或紀錄不存在",
+    "cannotReportOwnPost": "不能檢舉自己發布的動態",
+    "userNotFound": "找不到該玩家或對方尚未驗證電子郵件",
+    "cannotAddSelf": "不能新增自己為好友",
+    "ambiguousUser": "存在多名相同暱稱的玩家，請改用玩家編號新增",
+    "network": "網路連線失敗，請稍後重試",
+    "unknown": "請求失敗，請稍後重試"
+  }
+}

@@ -1,5 +1,6 @@
 import { Check, AlertTriangle, History, FileText } from 'lucide-react';
 import { formatUnlockTime, NameChange } from './useNameChange';
+import { validationCategoryLabel } from '../../utils/sensitiveWords';
 import { Trans, useTranslation } from 'react-i18next';
 
 // 敏感词警告 / 改名冻结弹窗：显示违规计次、解封时间与违规改名记录
@@ -58,7 +59,7 @@ export const NameFreezeModal = ({ nameChange }: { nameChange: NameChange }) => {
                         <span className="text-red-400 font-mono font-black">[{log.matchedWord}]</span>
                       </div>
                       <div className="flex items-center justify-between text-[10px] pt-1 border-t border-gray-700/60 mt-1">
-                        <span className="text-amber-400 font-bold">• {log.category}</span>
+                        <span className="text-amber-400 font-bold">• {validationCategoryLabel(log.category)}</span>
                         <span className="text-gray-400 font-mono">{formatUnlockTime(log.timestamp)}</span>
                       </div>
                     </div>

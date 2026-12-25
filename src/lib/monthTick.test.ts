@@ -248,6 +248,34 @@ describe('推演事件与拍卖会', () => {
   });
 });
 
+describe('服刑与出狱成就', () => {
+  it('刑满出狱时记录前科并触发「铁窗重生」成就，未满刑期不触发', () => {
+    const serving = advanceMonth(
+      input({ prison: { crime: '偷窃', sentence: 3, monthsLeft: 2, year: 1875, month: 1 } }),
+      () => 0.99,
+    );
+    expect(serving.prison?.monthsLeft).toBe(1);
+    expect(serving.criminalRecord).toBeNull();
+    expect(serving.achievements).not.toContain('jail_survivor');
+
+    const released = advanceMonth(
+      input({ prison: { crime: '偷窃', sentence: 3, monthsLeft: 1, year: 1875, month: 1 } }),
+      () => 0.99,
+    );
+    expect(released.prison).toBeNull();
+    expect(released.criminalRecord).not.toBeNull();
+    expect(released.achievements).toContain('jail_survivor');
+
+    const diedInPrison = advanceMonth(
+      input({ health: 1, prison: { crime: '偷窃', sentence: 3, monthsLeft: 1, year: 1875, month: 1 } }),
+      () => 0.99,
+    );
+    expect(diedInPrison.died).toBe(true);
+    expect(diedInPrison.criminalRecord).toBeNull();
+    expect(diedInPrison.achievements).not.toContain('jail_survivor');
+  });
+});
+
 describe('纯函数性质', () => {
   it('相同输入与相同随机序列得到相同结果，且不修改输入', () => {
     const base = input({ job: { dailySalary: 80 }, properties: [{ id: 'h', isRentedOut: true, rentPerMonth: 100 }] });

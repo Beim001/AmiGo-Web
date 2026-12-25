@@ -6,16 +6,23 @@ import { currentSeason } from '../data/seasons';
 import { advanceMonth, OwnedProperty } from '../lib/monthTick';
 import { loadStored, saveStored } from '../lib/storage';
 import { readSimRecent, recordSimRecent } from '../lib/simEvents';
-import { loadAccounts, saveAccounts as persistBankAccounts, formatRate } from '../lib/bank';
+import {
+  hasBlockingHistoricalEvent,
+  isHistoricalEventId,
+  saveMilitaryService,
+  upsertHistoricalRecord,
+} from '../lib/historicalEvents';
+import { loadAccounts, saveAccounts as persistBankAccounts, formatRate, rateEventText } from '../lib/bank';
 import { loadMarket, saveMarket } from '../lib/stockMarket';
 import { loadLicenses, loadVehicles, loadCoachman, saveCoachman } from '../lib/vehicles';
-import { loadPrison, savePrison, saveCriminalRecord } from '../lib/prison';
+import { loadPrison, savePrison, saveCriminalRecord, isInPrison } from '../lib/prison';
 import { readChildJob, CHILD_JOB_KEY } from '../lib/lineage';
 import { LAST_WORK_MONTH_KEY } from '../lib/monthly';
 import { addLifeLog } from '../lib/lifeLog';
 import { unlockAchievement } from '../lib/achievements';
 import { JOB_POSITIONS, readCurrentJobId } from '../components/JobModal';
 import { playSfx } from '../lib/audio';
+import { loadStableState, saveStableState } from '../features/horse-racing/horseStable';
 
 /**
  * 推进游戏月份：读取存档中的输入，调用纯函数 advanceMonth（lib/monthTick.ts）完成月度结算，
@@ -51,13 +58,20 @@ export const useMonthAdvance = ({
   smartFastForward: boolean;
 }) => {
   const { t } = useTranslation('app');
-  const { isRegistered, gender, birthRegisteredYear, playerName, coins, health, gameYear, gameMonth, bankDeposit, bankLoan, family, disease, playerTraits, reputation, guardianship, simEvents, auction, appearance, playerLifespan, antibodies, godMode } = game.state;
-  const { setCoins, setHealth, setGameYear, setGameMonth, setBankDeposit, setBankLoan, setFamily, setDisease, setGuardianship, setSimEvents, setSimQuiet, setAuction, setAntibodies } = game.setters;
+  const { isRegistered, gender, birthRegisteredYear, playerName, coins, health, gameYear, gameMonth, bankDeposit, bankLoan, family, disease, playerTraits, reputation, guardianship, simEvents, historicalRecords, militaryService, auction, appearance, playerLifespan, antibodies, godMode } = game.state;
+  const { setCoins, setHealth, setGameYear, setGameMonth, setBankDeposit, setBankLoan, setFamily, setDisease, setGuardianship, setSimEvents, setSimQuiet, setHistoricalRecords, setMilitaryService, setAuction, setAntibodies } = game.setters;
 
   const handleNextMonth = () => {
     // 角色已故：不能继续推进时间（undefined.md 第 1 题）
     if (isRegistered && health <= 0) {
       showToast(t('toast.deceasedCannotAdvance'));
+      return;
+    }
+
+    // 存在强制历史大事件（如一战征兵）未处理且当前不在狱中时，禁止继续推进月份（狱中放行以避免与服刑禁止推演死锁）
+    if (isRegistered && !isInPrison() && hasBlockingHistoricalEvent(simEvents)) {
+      setFastForwardRemaining(0);
+      showToast(t('toast.mandatoryEventPending'));
       return;
     }
 
@@ -67,10 +81,16 @@ export const useMonthAdvance = ({
       nextM = 1;
       nextY += 1;
     }
-    // 第 58 题：本赛季只推演到卡罗尼亚帝国结束（1920 年）
-    const seasonEnd = currentSeason().endGameYear;
-    if (seasonEnd !== undefined && nextY > seasonEnd) {
-      showToast(t('toast.seasonEnded', { year: seasonEnd, event: currentSeason().endEvent ?? t('toast.seasonEndedDefault') }));
+    // 本赛季推演截止年月（默认截止到 endGameYear 的 12 月；S1 精确截止在 1920.01）
+    const season = currentSeason();
+    const seasonEndYear = season.endGameYear;
+    const seasonEndMonth = season.endGameMonth ?? 12;
+    if (
+      seasonEndYear !== undefined &&
+      (nextY > seasonEndYear || (nextY === seasonEndYear && nextM > seasonEndMonth))
+    ) {
+      const endLabel = seasonEndMonth < 12 ? `${seasonEndYear}.${seasonEndMonth < 10 ? `0${seasonEndMonth}` : seasonEndMonth}` : String(seasonEndYear);
+      showToast(t('toast.seasonEnded', { year: endLabel, event: season.endEvent ?? t('toast.seasonEndedDefault') }));
       setFastForwardRemaining(0);
       return;
     }
@@ -117,9 +137,16 @@ export const useMonthAdvance = ({
       licenses: loadLicenses(),
       coachman: loadCoachman(),
       prison: loadPrison(),
+      historicalRecords,
+      militaryService,
       job: (currentJobId ? JOB_POSITIONS.find((j) => j.id === currentJobId) : null) ?? null,
       childJob: readChildJob(),
+      horseStable: loadStableState(),
     });
+
+    if (r.horseStable) {
+      saveStableState(r.horseStable);
+    }
 
     r.logs.forEach((entry) => addLifeLog(...entry));
     if (r.properties) {
@@ -130,6 +157,14 @@ export const useMonthAdvance = ({
     if (r.coachman !== undefined) saveCoachman(r.coachman);
     if (r.prison !== undefined) savePrison(r.prison);
     if (r.criminalRecord) saveCriminalRecord(r.criminalRecord);
+    if (r.militaryService !== undefined) {
+      saveMilitaryService(r.militaryService);
+      setMilitaryService(r.militaryService);
+    }
+    const historicalRecord = r.historicalRecord;
+    if (historicalRecord) {
+      setHistoricalRecords((prev) => upsertHistoricalRecord(prev, historicalRecord));
+    }
     if (r.childJobEnded) {
       try {
         localStorage.removeItem(CHILD_JOB_KEY);
@@ -161,7 +196,9 @@ export const useMonthAdvance = ({
     r.achievements.forEach((id) => unlockAchievement(id));
     const simEvent = r.simEvent;
     if (simEvent) {
-      recordSimRecent(simEvent.defId, nextY, nextM);
+      if (!isHistoricalEventId(simEvent.defId)) {
+        recordSimRecent(simEvent.defId, nextY, nextM);
+      }
       setSimEvents((prev) => [...prev, simEvent]);
       setSimQuiet(null);
     } else if (r.simQuiet) {
@@ -176,7 +213,7 @@ export const useMonthAdvance = ({
       setShowSuccession(true);
       showToast(t('toast.died', { date: `${nextY}.${mStr}`, name: playerName, age: ageNextMonth }));
     } else if (enteredEvent) {
-      showToast(t('toast.crisis', { title: enteredEvent.title, rate: formatRate(enteredEvent.loanRateDelta), notes: notes.join('｜') }));
+      showToast(t('toast.crisis', { title: rateEventText(enteredEvent).title, rate: formatRate(enteredEvent.loanRateDelta), notes: notes.join('｜') }));
     } else {
       showToast(t('toast.newMonth', { date: `${nextY}.${mStr}`, notes: notes.join('｜') }));
     }

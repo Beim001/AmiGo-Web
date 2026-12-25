@@ -4,5 +4,797 @@
   "age": "{{age}}岁",
   "sampleHint": "以下为示例日志。完成出生登记后，这里会自动记录你的人生大事。",
   "emptyLife": "人生的篇章才刚刚开始。",
-  "emptyCategory": "这个分类下还没有记录。"
+  "emptyCategory": "这个分类下还没有记录。",
+  "self": "你",
+  "gender": {
+    "male": "男",
+    "female": "女"
+  },
+  "simFormat": "{{option}}：{{result}}",
+  "categories": {
+    "growth": "成长",
+    "career": "事业",
+    "wealth": "财富",
+    "travel": "出行",
+    "health": "健康",
+    "milestone": "大事",
+    "achievement": "成就",
+    "turning": "转折"
+  },
+  "samples": {
+    "s1": {
+      "title": "出生降临",
+      "desc": "你出生在卡罗尼亚帝国首都一个普通家庭，响亮而清脆的啼哭声划破了冷冽的清晨。",
+      "tag": "幼年"
+    },
+    "s2": {
+      "title": "启蒙入学",
+      "desc": "父母将你送入社区公立小学。你展示出了对机械构件与算术逻辑的浓厚兴趣。",
+      "tag": "学业"
+    },
+    "s3": {
+      "title": "发明比赛获奖",
+      "desc": "利用废旧齿轮和发条制作了一个自动定时闹钟，获得青少年科技组二等奖。",
+      "tag": "荣誉"
+    },
+    "s4": {
+      "title": "帝国理工学院录取",
+      "desc": "以优异成绩考入帝国理工学院工程系，正式踏上了独立探索人生与科学的道路。",
+      "tag": "转折"
+    },
+    "s5": {
+      "title": "开启首份工作",
+      "desc": "毕业后加入卡罗尼亚重工集团，成为一名助理机械工程师，获得了第一笔薪金。",
+      "tag": "就业"
+    },
+    "s6": {
+      "title": "缔结良缘",
+      "desc": "与相知相爱的心仪对象在首都大教堂举办了温馨婚礼，组建了美满的小家庭。",
+      "tag": "婚姻"
+    },
+    "s7": {
+      "title": "创立机械研制所",
+      "desc": "拿出多年积蓄与挚友合伙创立“未来机械研制所”，正式开启自主创业征程。",
+      "tag": "创业"
+    },
+    "s8": {
+      "title": "新世纪资产大突破",
+      "desc": "研制的新型发条引擎获得皇室专利认证，工坊获得巨额订单，财富大幅提升！",
+      "tag": "里程碑"
+    }
+  },
+  "simEvents": {
+    "wallet": {
+      "headline": "街头捡到一只鼓鼓的钱包！",
+      "opt0": "交给巡捕房",
+      "opt1": "悄悄据为己有",
+      "r0": "失主登门道谢，送上 100 {{symbol}} 酬谢。",
+      "r1s": "没人发现，你多了 800 {{symbol}}。",
+      "r1f": "被巡捕抓个正着，罚款 300 {{symbol}}。",
+      "r1j": "还被关进巡捕房拘留了一个月。"
+    },
+    "cold": {
+      "headline": "西伯利亚寒潮南下，气温骤降！",
+      "opt0": "添置冬衣",
+      "opt1": "硬扛过去",
+      "r0": "新棉衣暖和又厚实，平安过冬。",
+      "r1s": "咬咬牙挺过去了，什么事也没有。",
+      "r1f": "受了风寒，大病一场。"
+    },
+    "tonic": {
+      "headline": "集市来了卖补品的商贩",
+      "opt0": "买正经补品",
+      "opt1": "买便宜偏方",
+      "r0": "补品药效扎实，气色好了不少。",
+      "r1s": "偏方居然很灵，精神百倍。",
+      "r1f": "偏方吃坏了肚子，躺了好几天。"
+    },
+    "cholera_rumor": {
+      "headline": "城中传言霍乱又要来了",
+      "opt0": "闭门不出一阵子",
+      "opt1": "照常出门",
+      "r0": "躲了半个月，少挣了些钱，但平平安安。",
+      "r1s": "只是虚惊一场。",
+      "r1f": "不幸染上急症，上吐下泻。"
+    },
+    "swim": {
+      "headline": "小伙伴约你去河边游泳",
+      "opt0": "不去",
+      "opt1": "跟着去",
+      "r0": "你留在家里，什么也没发生。",
+      "r1s": "玩得痛快，身体也结实了。",
+      "r1f": "呛水溺水，被救上来时吓坏了。"
+    },
+    "delivery": {
+      "headline": "邻居请你帮忙送一趟货",
+      "opt0": "推辞",
+      "opt1": "帮忙送货",
+      "r0": "你婉言推辞了。",
+      "r1s": "货送到了，老板给了 200 {{symbol}}。",
+      "r1f": "路上摔了一跤，膝盖磕破了。"
+    },
+    "soup": {
+      "headline": "教会在码头边设了施粥棚",
+      "opt0": "排队领粥",
+      "opt1": "去码头抢活",
+      "r0": "一碗热粥下肚，身上暖和多了。",
+      "r1s": "扛了一天包，挣到 300 {{symbol}}。",
+      "r1f": "被货箱砸伤了肩膀。"
+    },
+    "lend": {
+      "headline": "老朋友上门借钱",
+      "opt0": "婉言拒绝",
+      "opt1": "借给他",
+      "r0": "朋友有些失望地走了。",
+      "r1s": "朋友如约归还，还多给了 500 {{symbol}} 利息。",
+      "r1f": "朋友杳无音讯，5,000 {{symbol}} 打了水漂。"
+    },
+    "gamble": {
+      "headline": "有人邀你去地下赌局",
+      "opt0": "不去",
+      "opt1": "下注 2,000 {{symbol}}",
+      "r0": "你绕道回家了。",
+      "r1s": "手气正旺，赢了 4,000 {{symbol}}！",
+      "r1f": "输得精光，2,000 {{symbol}} 没了。",
+      "r1j": "散场时撞上巡捕查抄，被拘留了一个月。"
+    },
+    "overtime": {
+      "headline": "工头要大家连夜加班赶工",
+      "opt0": "准时下班",
+      "opt1": "留下加班",
+      "r0": "你按时回家休息。",
+      "r1s": "熬了几个通宵，多挣了 1,500 {{symbol}}。",
+      "r1f": "多挣了 1,500 {{symbol}}，但累倒在工位上。"
+    },
+    "mine_invest": {
+      "headline": "蒸汽工矿实业公开募资！",
+      "opt0": "不投",
+      "opt1": "投资 20,000 {{symbol}}",
+      "r0": "你决定把钱留在手里。",
+      "r1s": "矿脉丰富，分红 45,000 {{symbol}}！",
+      "r1f": "勘探失败，20,000 {{symbol}} 血本无归。"
+    },
+    "relatives": {
+      "headline": "远房亲戚登门拜访",
+      "opt0": "设宴款待",
+      "opt1": "推说没空",
+      "r0": "宾主尽欢，亲戚满意而归。",
+      "r1s": "亲戚识趣地走了。",
+      "r1f": "亲戚赖着不走，临走还借走了 2,000 {{symbol}}。"
+    },
+    "old_injury": {
+      "headline": "旧伤又隐隐作痛",
+      "opt0": "找大夫看看",
+      "opt1": "忍着",
+      "r0": "大夫开了几副药，疼痛缓解了。",
+      "r1s": "过几天自己就好了。",
+      "r1f": "越拖越重，卧床半月。"
+    },
+    "partner_shop": {
+      "headline": "老相识邀你合伙开铺子",
+      "opt0": "不参与",
+      "opt1": "出资 50,000 {{symbol}}",
+      "r0": "你婉拒了合伙的邀请。",
+      "r1s": "生意兴隆，你分得 90,000 {{symbol}}。",
+      "r1f": "铺子倒闭，50,000 {{symbol}} 亏光。"
+    },
+    "elixir": {
+      "headline": "江湖郎中兜售「长寿丹」",
+      "opt0": "不买",
+      "opt1": "买一颗",
+      "r0": "你摇摇头走开了。",
+      "r1s": "居然真的精神矍铄起来。",
+      "r1f": "丹药里掺了铅粉，身体更差了。"
+    },
+    "army": {
+      "headline": "帝国军征兵告示贴满街头",
+      "opt0": "不报名",
+      "opt1": "应征入伍",
+      "r0": "你继续过着平静的日子。",
+      "r1s": "你在边境立下战功，荣获帝国军功勋章，退役时领到 3,000 {{symbol}} 犒赏。",
+      "r1f": "你在一次冲突中负伤，提前退役。"
+    },
+    "rescue": {
+      "headline": "有人在河边落水了！",
+      "opt0": "大声呼救",
+      "opt1": "跳下去救人",
+      "r0": "巡捕赶来把人救了上来。",
+      "r1s": "你把人救上了岸。她的家族登门道谢，赠予家徽戒指与 2,000 {{symbol}}。",
+      "r1f": "水流太急，你被冲出好远才爬上岸，大病一场。"
+    },
+    "antique": {
+      "headline": "旧货摊上有一只蒙尘的怀表",
+      "opt0": "不买",
+      "opt1": "花 3,000 {{symbol}} 买下",
+      "r0": "你摇摇头走开了。",
+      "r1s": "经鉴定是真正的古董航海怀表！",
+      "r1f": "拿去一验，原来是仿品。"
+    },
+    "kin_legacy": {
+      "headline": "远方老亲来信托付遗物",
+      "opt0": "寄信代为致意",
+      "opt1": "亲自奔丧清点遗物",
+      "r0": "你寄去一份慰问信与香烛，此事就此作罢。",
+      "r1s": "老亲的管家把遗嘱中留给你的银质家族怀坠郑重交到你手中。",
+      "r1f": "长途奔波花去 1,200 {{symbol}} 路费，遗物早已被旁支瓜分一空。"
+    },
+    "house_cache": {
+      "headline": "修缮老宅时发现中空夹墙",
+      "opt0": "只做简单修补",
+      "opt1": "花 4,000 {{symbol}} 拆墙深挖",
+      "r0": "你让泥瓦匠糊好裂缝，省去一笔开销。",
+      "r1s": "夹墙后藏着一只封存百年的古铜鎏金圣杯！",
+      "r1f": "拆开后只有几块腐朽的旧木板，白花了一笔工钱。"
+    },
+    "caravan_trade": {
+      "headline": "过境商队暗中出售古星盘",
+      "opt0": "只看热闹不买",
+      "opt1": "出价 6,000 {{symbol}} 换下星盘",
+      "r0": "你在商队营地逛了一圈便回去了。",
+      "r1s": "行家验明这是真品丝路黄铜星盘，堪称稀世珍品！",
+      "r1f": "仔细擦洗后发现只是近代仿铸的摆件，亏了一笔。"
+    },
+    "zhanguo_shuyi_find": {
+      "headline": "旧书肆密阁惊现古术伊语孤卷",
+      "opt0": "婉拒离开",
+      "opt1": "出资 30,000 {{symbol}} 收购古卷",
+      "r0": "你担心遇上赝品，谢绝了这笔交易。",
+      "r1s": "经古文字学者考订，此匣确为稀世的《战国传》（古术伊语本）！",
+      "r1f": "展开后发现只是近代仿写的残页拼凑本，白花了一大笔钱。"
+    },
+    "zhanguo_aminoac_find": {
+      "headline": "修道院藏书楼清理阿龙时期旧抄",
+      "opt0": "只捐少量香火钱",
+      "opt1": "捐资 15,000 {{symbol}} 资助整理",
+      "r0": "你礼貌致意后离开，没有参与旧籍整理。",
+      "r1s": "书库深处竟藏有一册完整的《战国传》（古阿米诺斯语本），院长郑重赠予你的家族！",
+      "r1f": "清理出的多为寻常账簿与残破赞美诗，没有寻得珍本。"
+    },
+    "dongtu_manual_find": {
+      "headline": "古教堂翻修时寻得羊皮营造残卷",
+      "opt0": "留给教区自行处置",
+      "opt1": "捐资 12,000 {{symbol}} 协修换藏",
+      "r0": "你没有插手此事，照常回家。",
+      "r1s": "经工匠与学者共同查验，这正是失传已久的《东土圣僧亲传营造法录》！",
+      "r1f": "羊皮卷受潮严重，字迹大多漫漶难辨，只得作罢。"
+    },
+    "yuantian_scripture_find": {
+      "headline": "卡拉库姆行脚学者暗中展示古经",
+      "opt0": "谢绝来意",
+      "opt1": "出资 25,000 {{symbol}} 迎请珍藏",
+      "r0": "你婉拒了行脚学者的请求，他背起行囊悄然离去。",
+      "r1s": "打开丝囊细读，字句古奥宏阔，确系天原教根本典籍《原天神经》！",
+      "r1f": "学者收钱后连夜失踪，留下的只是一册民间杂抄故事。"
+    },
+    "grandkids": {
+      "headline": "孙辈们来看望你了",
+      "opt0": "发红包",
+      "opt1": "不发",
+      "r0": "看着孩子们欢天喜地，你心情大好。",
+      "r1s": "一家人吃了顿团圆饭。",
+      "r1f": "一家人吃了顿团圆饭。"
+    },
+    "smuggle": {
+      "headline": "码头有人找你夹带俄货",
+      "opt0": "拒绝",
+      "opt1": "夹带一箱",
+      "r0": "你摇摇头走开了。",
+      "r1s": "货物顺利出手，赚了 6,000 {{symbol}}。",
+      "r1f": "被关税局当场查获。"
+    },
+    "theft": {
+      "headline": "富商的钱袋没系紧",
+      "opt0": "走开",
+      "opt1": "顺手摸走",
+      "r0": "你挤出人群，没再回头。",
+      "r1s": "得手了，钱袋里有 1,500 {{symbol}}。",
+      "r1f": "被富商的随从当场按住。"
+    },
+    "brawl": {
+      "headline": "酒馆里有人辱骂你的家族",
+      "opt0": "忍气吞声",
+      "opt1": "动手教训他",
+      "r0": "你放下酒杯离开了酒馆。",
+      "r1s": "三拳两脚把人打趴下，出了口恶气。",
+      "r1f": "打得头破血流，巡捕赶到把你带走。"
+    },
+    "forgery": {
+      "headline": "同僚邀你伪造货运票据",
+      "opt0": "回绝",
+      "opt1": "合伙干一票",
+      "r0": "你装作没听懂。",
+      "r1s": "账目没被查出，分到 10,000 {{symbol}}。",
+      "r1f": "稽查员对账时发现了破绽。"
+    },
+    "noble_clash": {
+      "headline": "街上冲撞了贵族的马车",
+      "opt0": "跪地赔罪",
+      "opt1": "据理力争",
+      "r0": "挨了几鞭子，老爷骂骂咧咧地走了。可以到法院起诉他伤人。",
+      "r1s": "围观的百姓纷纷帮腔，老爷悻悻离去。",
+      "r1f": "巡捕以冲撞贵族的罪名把你押进大牢。"
+    },
+    "swindled": {
+      "headline": "有人兜售铁路股份认购证",
+      "opt0": "不买",
+      "opt1": "买下 5,000 {{symbol}}",
+      "r0": "你没有理会他。",
+      "r1s": "认购证真的涨了，净赚 5,000 {{symbol}}。",
+      "r1f": "认购证是伪造的，那位先生早已不见踪影。可以到法院起诉追讨。"
+    },
+    "wage_theft": {
+      "headline": "东家拖欠你两个月工钱",
+      "opt0": "去法院告他",
+      "opt1": "带人上门讨",
+      "r0": "你到法院递了状子，等着开庭。",
+      "r1s": "东家怕事闹大，当场结清 4,000 {{symbol}}。",
+      "r1f": "被东家的打手轰了出来。还可以到法院起诉。"
+    },
+    "robbery": {
+      "headline": "夜路上遇到劫匪",
+      "opt0": "交出钱包",
+      "opt1": "奋力反抗",
+      "r0": "劫匪拿了钱扬长而去。巡捕事后抓到了人，可以起诉追赃。",
+      "r1s": "你大喊着扑上去，劫匪被吓跑了。",
+      "r1f": "被刺伤了胳膊，钱也被抢走。巡捕事后抓到了人，可以起诉追赃。"
+    }
+  },
+  "entries": {
+    "bankOpen": {
+      "title": "在{{bank}}开户",
+      "desc": "卡号 {{card}}。"
+    },
+    "bankLoan": {
+      "title": "向{{bank}}贷款",
+      "desc": "借入 {{amount}} {{symbol}}。"
+    },
+    "courtWon": {
+      "title": "{{title}}胜诉",
+      "desc": "{{text}}（花费 {{cost}}）。"
+    },
+    "courtLost": {
+      "title": "{{title}}败诉",
+      "desc": "{{text}}（花费 {{cost}}）。"
+    },
+    "courtWonLawyer": {
+      "title": "{{title}}胜诉",
+      "desc": "{{text}}（花费 {{cost}}，请了律政士）。"
+    },
+    "courtLostLawyer": {
+      "title": "{{title}}败诉",
+      "desc": "{{text}}（花费 {{cost}}，请了律政士）。"
+    },
+    "arrangedMarriage": {
+      "title": "为{{member}}包办婚事",
+      "desc": "{{member}}奉家主之命与 {{spouse}}（{{occupation}}）成婚。"
+    },
+    "genderChanged": {
+      "title": "变更法定性别",
+      "desc": "法定性别由「{{fromGender}}」更正为「{{toGender}}」。"
+    },
+    "hospitalRecovery": {
+      "title": "转危为安",
+      "desc": "在{{hospital}}接受「{{treatment}}」，健康 {{from}} → {{to}}。"
+    },
+    "diseaseCured": {
+      "title": "治愈{{disease}}",
+      "desc": "在{{hospital}}就医痊愈。"
+    },
+    "diseaseCuredSimple": {
+      "title": "治愈{{disease}}",
+      "desc": "简洁模式自动就医。"
+    },
+    "propertyBought": {
+      "title": "购入房产「{{title}}」",
+      "desc": "位于{{district}}，花费 {{price}} {{symbol}}。"
+    },
+    "propertySold": {
+      "title": "出售房产「{{title}}」",
+      "desc": "扣除交易税费后到账 {{refund}} {{symbol}}。"
+    },
+    "propertySoldWithArrears": {
+      "title": "出售房产「{{title}}」",
+      "desc": "扣除交易税费并结清欠费 {{arrears}} {{symbol}}后到账 {{refund}} {{symbol}}。"
+    },
+    "propertyArrearsPaid": {
+      "title": "结清「{{title}}」的欠费",
+      "desc": "补交居家开销 {{arrears}} {{symbol}}。"
+    },
+    "propertyRented": {
+      "title": "租住「{{title}}」",
+      "desc": "位于{{district}}，月租 {{rent}} {{symbol}}。"
+    },
+    "propertyRepossessed": {
+      "title": "房产「{{title}}」被收回",
+      "desc": "拖欠居家开销超过 {{months}} 个月（共 {{arrears}} {{symbol}}），房产被收回抵债。"
+    },
+    "residencyGranted": {
+      "title": "获得{{country}}永久居留",
+      "desc": "{{cardName}}，卡号 {{cardNo}}。"
+    },
+    "naturalized": {
+      "title": "入籍{{country}}",
+      "desc": "完成宣誓，正式加入{{country}}国籍。"
+    },
+    "jobHired": {
+      "title": "入职「{{job}}」",
+      "desc": "进入{{department}}任职，日薪 {{salary}} {{symbol}}。"
+    },
+    "jobResigned": {
+      "title": "辞去「{{job}}」",
+      "desc": "离开{{department}}，暂时待业。"
+    },
+    "childJobStarted": {
+      "title": "开始做童工：{{job}}",
+      "desc": "{{desc}}"
+    },
+    "childJobEnded": {
+      "title": "结束童工生涯",
+      "desc": "不再做「{{job}}」，可以正式求职了。"
+    },
+    "leisureBetWon": {
+      "title": "{{venue}}：押中「{{pick}}」",
+      "desc": "在{{venue}}押中「{{pick}}」，赢回 {{payout}}。"
+    },
+    "leisureBetLost": {
+      "title": "{{venue}}：押「{{pick}}」失利",
+      "desc": "在{{venue}}押「{{pick}}」，开出「{{winner}}」，输掉 {{amount}}。"
+    },
+    "leisureCompete": {
+      "title": "{{venue}}：{{headline}}",
+      "desc": "{{text}}"
+    },
+    "licensePassed": {
+      "title": "考取{{name}}",
+      "desc": "交考试费 {{fee}}，取得{{name}}。"
+    },
+    "vehicleBought": {
+      "title": "购入{{name}}",
+      "desc": "花费 {{price}}。"
+    },
+    "vehicleBoughtRep": {
+      "title": "购入{{name}}",
+      "desc": "花费 {{price}}，声望 +{{rep}}。"
+    },
+    "vehicleSold": {
+      "title": "出售{{name}}",
+      "desc": "转卖到账 {{refund}}。"
+    },
+    "coachmanHired": {
+      "title": "雇佣车夫{{name}}",
+      "desc": "月薪 {{wage}}。"
+    },
+    "coachmanBought": {
+      "title": "买下车夫{{name}}",
+      "desc": "在奴隶市场花 {{price}} 买下{{name}}赶车，声望 {{rep}}。"
+    },
+    "coachmanFreed": {
+      "title": "释放车夫{{name}}",
+      "desc": "还{{name}}自由，声望 +{{rep}}。"
+    },
+    "coachmanFired": {
+      "title": "辞退车夫{{name}}",
+      "desc": "不再雇佣车夫。"
+    },
+    "ranchPlague": {
+      "title": "马场闹马瘟",
+      "desc": "马匹染病，本月卖不出马，还要付兽医费 {{fee}}。"
+    },
+    "coachmanQuit": {
+      "title": "车夫{{name}}辞工",
+      "desc": "付不起工钱，雇来的车夫辞工离开。"
+    },
+    "coachmanEscapedStarved": {
+      "title": "车夫{{name}}逃跑",
+      "desc": "断了口粮，买来的车夫趁夜逃走。"
+    },
+    "coachmanEscapedUnrest": {
+      "title": "车夫{{name}}逃跑",
+      "desc": "趁{{event}}的动乱，买来的车夫逃走了。"
+    },
+    "coachmanEscaped": {
+      "title": "车夫{{name}}逃跑",
+      "desc": "买来的车夫趁夜逃走了。"
+    },
+    "marry": {
+      "title": "与 {{name}} 结婚",
+      "desc": "{{gender}} · {{age}} 岁 · {{occupation}}，在帝国民政署登记结婚。"
+    },
+    "divorce": {
+      "title": "与 {{name}} 离婚",
+      "desc": "在帝国民政署办理了离婚手续。"
+    },
+    "adoptGirl": {
+      "title": "领养 {{child}}",
+      "desc": "与 {{spouse}} 婚后多年无子，领养了 {{age}} 岁的女孩。"
+    },
+    "adoptBoy": {
+      "title": "领养 {{child}}",
+      "desc": "与 {{spouse}} 婚后多年无子，领养了 {{age}} 岁的男孩。"
+    },
+    "auctionBuyout": {
+      "title": "拍得传家宝：{{name}}",
+      "desc": "在北城拍卖会以 {{paid}} {{symbol}} 一口价买下。"
+    },
+    "auctionWon": {
+      "title": "拍得传家宝：{{name}}",
+      "desc": "在北城拍卖会以 {{paid}} {{symbol}} 落槌拍得。"
+    },
+    "auctionCurioBuyout": {
+      "title": "拍得古玩：{{name}}",
+      "desc": "在北城拍卖会以 {{paid}} {{symbol}} 一口价买下，已计入家族资产。"
+    },
+    "auctionCurioWon": {
+      "title": "拍得古玩：{{name}}",
+      "desc": "在北城拍卖会以 {{paid}} {{symbol}} 落槌拍得，已计入家族资产。"
+    },
+    "heirloomConsigned": {
+      "title": "委托拍卖传家宝：{{name}}",
+      "desc": "在北城拍卖会以 {{hammer}} {{symbol}} 成交，扣除佣金 {{commission}} {{symbol}} 后实得 {{net}} {{symbol}}，声望 -{{rep}}。"
+    },
+    "heirloomGained": {
+      "title": "获得传家宝：{{name}}",
+      "desc": "{{desc}}"
+    },
+    "prisonReleasedEarly": {
+      "title": "打点出狱",
+      "desc": "花 {{cost}} 打点狱卒，提前出狱，留下前科（{{years}} 年）。"
+    },
+    "prisonReduced": {
+      "title": "打点狱卒",
+      "desc": "花 {{cost}} 减刑 {{months}} 个月。"
+    },
+    "prisonCompleted": {
+      "title": "刑满出狱",
+      "desc": "因{{crime}}服刑 {{sentence}} 个月期满出狱，留下前科（{{years}} 年）。"
+    },
+    "jailed": {
+      "title": "因{{crime}}入狱",
+      "desc": "被判入狱 {{months}} 个月，丢掉了工作，声望 {{rep}}。可以到法院上诉。"
+    },
+    "stockBigProfit": {
+      "title": "股票大赚：{{stock}}",
+      "desc": "卖出 {{shares}} 股，盈利 {{amount}} {{symbol}}。"
+    },
+    "stockBigLoss": {
+      "title": "股票重亏：{{stock}}",
+      "desc": "卖出 {{shares}} 股，亏损 {{amount}} {{symbol}}。"
+    },
+    "stockOpened": {
+      "title": "开立证券账户",
+      "desc": "开户资格：{{background}}。"
+    },
+    "stockQuickBuy": {
+      "title": "一键买入股票",
+      "desc": "{{summary}}，共 {{cost}} {{symbol}}。"
+    },
+    "stockQuickSellProfit": {
+      "title": "一键卖出全部股票",
+      "desc": "收回 {{revenue}} {{symbol}}，赚了 {{amount}} {{symbol}}。"
+    },
+    "stockQuickSellLoss": {
+      "title": "一键卖出全部股票",
+      "desc": "收回 {{revenue}} {{symbol}}，亏了 {{amount}} {{symbol}}。"
+    },
+    "passportIssued": {
+      "title": "申领护照",
+      "desc": "护照编号 {{passportNo}}。"
+    },
+    "visaGranted": {
+      "title": "获得{{country}}签证",
+      "desc": "{{visaType}}，有效期至 {{expire}}。"
+    },
+    "travelAbroad": {
+      "title": "出访{{country}}",
+      "desc": "{{story}}"
+    },
+    "welfareCash": {
+      "title": "领取{{name}}",
+      "desc": "家境困难，领到{{name}}（+{{amount}} {{symbol}}）。"
+    },
+    "welfareHealth": {
+      "title": "领取{{name}}",
+      "desc": "家境困难，领到{{name}}（健康 +{{amount}}）。"
+    },
+    "renamed": {
+      "title": "改名",
+      "desc": "改名为「{{name}}」。"
+    },
+    "immunityGained": {
+      "title": "获得{{disease}}抗体",
+      "desc": "痊愈后身体产生了抗体，不会再患这种病。"
+    },
+    "vaccineSuccess": {
+      "title": "接种{{disease}}疫苗",
+      "desc": "接种成功，获得了抗体。"
+    },
+    "vaccineSuccessSimple": {
+      "title": "接种{{disease}}疫苗",
+      "desc": "简洁模式自动接种，获得了抗体。"
+    },
+    "vaccineFailed": {
+      "title": "接种{{disease}}疫苗",
+      "desc": "这次接种没有产生抗体。"
+    },
+    "vaccineKids": {
+      "title": "孩子们接种{{disease}}疫苗",
+      "desc": "为 {{count}} 个孩子接种，花费 {{total}} {{symbol}}。"
+    },
+    "birthRegistered": {
+      "title": "出生登记",
+      "desc": "出生于{{classLabel}}之家（{{surname}}家族），性别{{gender}}，特质：{{traits}}。"
+    },
+    "charityDonated": {
+      "title": "慷慨解囊",
+      "desc": "向慈善会捐款 {{amount}} {{symbol}}。"
+    },
+    "died": {
+      "title": "辞世",
+      "desc": "{{name}} 离开了人世，享年 {{age}} 岁。"
+    },
+    "maintenanceNoEffect": {
+      "title": "保养调理",
+      "desc": "为{{who}}做了一次保养，这次没有明显效果。"
+    },
+    "maintenanceGained": {
+      "title": "保养获得「{{trait}}」",
+      "desc": "{{who}}通过保养获得了「{{trait}}」，生育年龄上限延长。"
+    },
+    "maintenanceGainedSimple": {
+      "title": "{{who}}保养获得「{{trait}}」",
+      "desc": "简洁模式自动保养。"
+    },
+    "guardianshipStart": {
+      "title": "监护托管",
+      "desc": "{{guardian}}代为管理一半家产 {{held}} {{symbol}}，成年后返还。"
+    },
+    "guardianshipReturned": {
+      "title": "领回托管资产",
+      "desc": "成年了！{{guardian}}返还托管资产 {{held}} {{symbol}}。"
+    },
+    "guardianshipEnded": {
+      "title": "赡养义务结束",
+      "desc": "对{{guardian}}的赡养义务已结束。"
+    },
+    "inheritCoup": {
+      "title": "继承家业",
+      "desc": "联合族人逼宫，迫使 {{player}} 退位，接过了家业。"
+    },
+    "inheritRetire": {
+      "title": "继承家业",
+      "desc": "{{player}} 退居幕后，作为{{relation}}接过了家业。"
+    },
+    "inheritDeath": {
+      "title": "继承家业",
+      "desc": "{{player}} 辞世后，作为{{relation}}继承了家业。"
+    },
+    "diseaseContractedNoHeal": {
+      "title": "患上{{disease}}",
+      "desc": "这种病不会自愈，须尽快就医。"
+    },
+    "diseaseContractedSelfHeal": {
+      "title": "患上{{disease}}",
+      "desc": "约 {{months}} 个月可自愈。"
+    },
+    "diseaseRecovered": {
+      "title": "{{disease}}痊愈",
+      "desc": "熬过病痛，身体逐渐康复。"
+    },
+    "twinsBorn": {
+      "title": "喜得双胞胎",
+      "desc": "{{names}} 降生。"
+    },
+    "daughterBorn": {
+      "title": "喜得千金",
+      "desc": "{{names}} 降生。"
+    },
+    "sonBorn": {
+      "title": "喜得麟儿",
+      "desc": "{{names}} 降生。"
+    },
+    "illegitimateDaughter": {
+      "title": "私生女降生",
+      "desc": "与 {{parent}} 所生的 {{name}} 降生。"
+    },
+    "illegitimateSon": {
+      "title": "私生子降生",
+      "desc": "与 {{parent}} 所生的 {{name}} 降生。"
+    },
+    "spouseDied": {
+      "title": "{{name}} 离世",
+      "desc": "配偶 {{name}} 享年 {{age}} 岁。"
+    },
+    "childMarried": {
+      "title": "{{name}} 成家",
+      "desc": "{{name}} 与 {{spouse}}（{{occupation}}）结为夫妻。"
+    },
+    "childArrangedContent": {
+      "title": "{{name}} 婚后和睦",
+      "desc": "{{name}} 与 {{spouse}} 日久生情，对这门亲事渐渐满意。"
+    },
+    "childArrangedDivorce": {
+      "title": "{{name}} 离婚",
+      "desc": "{{name}} 始终不满家里包办的婚事，与 {{spouse}} 离婚。"
+    },
+    "childArrangedEstranged": {
+      "title": "{{name}} 与家族生分",
+      "desc": "{{spouse}} 常吹枕边风，{{name}} 对家族越来越疏远。"
+    },
+    "grandchildTwins": {
+      "title": "{{parent}} 喜得双胞胎",
+      "desc": "{{names}} 降生，是你的{{relations}}。"
+    },
+    "grandchildDaughter": {
+      "title": "{{parent}} 喜得千金",
+      "desc": "{{names}} 降生，是你的{{relations}}。"
+    },
+    "grandchildSon": {
+      "title": "{{parent}} 喜得麟儿",
+      "desc": "{{names}} 降生，是你的{{relations}}。"
+    },
+    "familySplit": {
+      "title": "{{relation}} {{name}} 分家",
+      "desc": "长期对当家人不满，携一支族人分家出走，分走 {{share}} {{symbol}}。"
+    },
+    "classPromoted": {
+      "title": "家族跻身{{classLabel}}",
+      "desc": "{{reason}}"
+    },
+    "classDemoted": {
+      "title": "家道中落，跌回{{classLabel}}",
+      "desc": "家族资产长期缩水。"
+    },
+    "decadeBirthday": {
+      "title": "{{age}} 岁",
+      "desc": "迎来 {{age}} 岁生日。"
+    },
+    "healthCritical": {
+      "title": "健康告急",
+      "desc": "健康跌至 {{health}}，需要尽快休养或就医。"
+    },
+    "crisisEntered": {
+      "title": "时局：{{title}}",
+      "desc": "{{desc}}"
+    },
+    "militaryDischarged": {
+      "title": "期满退伍归来",
+      "desc": "完成 {{months}} 个月卡罗尼亚仆从军服役，获犒赏 {{coins}} {{symbol}}、声望 +{{rep}}。"
+    },
+    "militaryDischargedMedal": {
+      "title": "期满退伍归来",
+      "desc": "完成 {{months}} 个月卡罗尼亚仆从军服役，获犒赏 {{coins}} {{symbol}}、声望 +{{rep}}，并获颁帝国军功勋章。"
+    },
+    "horseRaceWon": {
+      "title": "赛马夺冠：{{horse}}",
+      "desc": "携爱马「{{horse}}」出战并夺得头名，赢得奖金 {{prize}}。"
+    },
+    "horseBred": {
+      "title": "繁育骏马「{{name}}」",
+      "desc": "马厩诞下第 {{gen}} 代良驹「{{name}}」，潜力高达 {{potential}}。"
+    },
+    "horsePassed": {
+      "title": "爱马「{{name}}」寿终",
+      "desc": "陪伴家族多年的赛马「{{name}}」以 {{age}} 岁高龄安详离世，生涯出战 {{races}} 场，夺冠 {{wins}} 次。"
+    },
+    "stableInherited": {
+      "title": "继承家族马厩",
+      "desc": "接手家族在世赛马共 {{count}} 匹（{{names}}），继续续写马厩传奇。"
+    },
+    "horseFractured": {
+      "title": "爱马「{{name}}」赛场骨折",
+      "desc": "「{{name}}」在赛场上不幸严重骨折，需尽快在马厩决定是否高价救治或安乐死。"
+    },
+    "horseFractureCured": {
+      "title": "爱马「{{name}}」骨折痊愈",
+      "desc": "花费重金请来名医救治，「{{name}}」奇迹般脱离险境并转入退役休养。"
+    },
+    "horseEuthanized": {
+      "title": "痛别爱马「{{name}}」",
+      "desc": "因骨折伤重无力回天，为爱马「{{name}}」施行安乐死，铭记于马厩纪念堂。"
+    },
+    "horseStudSold": {
+      "title": "种马配种收入：{{name}}",
+      "desc": "对外出售公马「{{name}}」一次配种权，获得配种费 {{fee}}。"
+    }
+  }
 }

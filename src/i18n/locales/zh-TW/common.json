@@ -1,0 +1,39 @@
+{
+  "pageTitle": "AmiGO Lite - 阿米諾斯文明人生模擬器",
+  "language": "語言",
+  "listSeparator": "、",
+  "gender": {
+    "male": "男",
+    "female": "女"
+  },
+  "currencies": {
+    "imperial_ruble": "盧布",
+    "soviet_ruble": "盧布",
+    "nob_pound": "諾鎊"
+  },
+  "seasons": {
+    "S1": {
+      "name": "第一賽季 · 卡羅尼亞帝國",
+      "desc": "1870 年起的卡羅尼亞帝國時代。"
+    }
+  },
+  "duration": {
+    "day": "{{count}} 天",
+    "hour": "{{count}} 小時",
+    "minute": "{{count}} 分"
+  },
+  "nameValidation": {
+    "tooShort": "角色暱稱至少需要 2 個字元",
+    "tooLong": "角色暱稱長度不能超過 10 個字元",
+    "whitespace": "角色暱稱包含空格或不可見特殊字元",
+    "symbolsOnly": "角色暱稱不能全為特殊符號",
+    "restricted": "包含受限或違規詞彙 [{{word}}] ({{category}})",
+    "categories": {
+      "official": "官方與系統偽冒",
+      "abusive": "低俗/辱罵與不文明",
+      "cheating": "違規外掛/私交易",
+      "proxy": "違規翻牆與網路代理",
+      "political": "政治與合規敏感"
+    }
+  }
+}

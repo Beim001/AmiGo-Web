@@ -5,6 +5,8 @@ import { Hono, type Context } from 'hono';
 import { getCookie, setCookie, deleteCookie } from 'hono/cookie';
 import { hashPassword, verifyPassword, generateToken, sha256Hex, PBKDF2_ITERATIONS } from './crypto';
 import { currentSeason } from '../../src/data/seasons';
+import { registerSaveRoutes } from './saveRoutes';
+import { registerSocialRoutes } from './socialRoutes';
 
 export interface Env {
   DB: D1Database;
@@ -28,7 +30,6 @@ const SESSION_COOKIE = 'amigo_session';
 const SESSION_TTL_MS = 30 * 24 * 60 * 60 * 1000;
 const VERIFY_TTL_MS = 24 * 60 * 60 * 1000;
 const RESET_TTL_MS = 60 * 60 * 1000;
-const MAX_SAVE_CHARS = 1_000_000;
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -300,47 +301,22 @@ app.post('/api/auth/reset-password', async (c) => {
 
 const requireVerifiedUser = async (c: AppContext) => {
   const user = await currentUser(c);
-  if (!user) return { error: fail(c, 401, 'UNAUTHORIZED') };
-  if (user.email_verified !== 1) return { error: fail(c, 403, 'EMAIL_NOT_VERIFIED') };
+  if (!user) {
+    return { error: fail(c, 401, 'UNAUTHORIZED') };
+  }
+  if (user.email_verified !== 1) {
+    return { error: fail(c, 403, 'EMAIL_NOT_VERIFIED') };
+  }
   return { user };
 };
 
-app.get('/api/save', async (c) => {
-  const { user, error } = await requireVerifiedUser(c);
-  if (error) return error;
-  const row = await c.env.DB.prepare('SELECT data, version, updated_at FROM saves WHERE user_id = ?')
-    .bind(user.id)
-    .first<{ data: string; version: number; updated_at: number }>();
-  return c.json({ ok: true, data: row?.data ?? null, version: row?.version ?? 0, updatedAt: row?.updated_at ?? null });
-});
-
-app.put('/api/save', async (c) => {
-  const { user, error } = await requireVerifiedUser(c);
-  if (error) return error;
-  const body = await readJson(c);
-  const data = body.data;
-  const baseVersion = Number(body.baseVersion ?? 0);
-  if (typeof data !== 'string' || !Number.isInteger(baseVersion) || baseVersion < 0) return fail(c, 400, 'BAD_REQUEST');
-  if (data.length > MAX_SAVE_CHARS) return fail(c, 413, 'SAVE_TOO_LARGE');
-
-  const now = Date.now();
-  // 只有服务器上的版本等于客户端所基于的版本时才写入，防止多设备互相覆盖
-  const result =
-    baseVersion === 0
-      ? await c.env.DB.prepare('INSERT INTO saves (user_id, data, version, updated_at) VALUES (?, ?, 1, ?) ON CONFLICT(user_id) DO NOTHING')
-          .bind(user.id, data, now)
-          .run()
-      : await c.env.DB.prepare('UPDATE saves SET data = ?, version = version + 1, updated_at = ? WHERE user_id = ? AND version = ?')
-          .bind(data, now, user.id, baseVersion)
-          .run();
-
-  if (result.meta.changes === 0) {
-    const current = await c.env.DB.prepare('SELECT version, updated_at FROM saves WHERE user_id = ?')
-      .bind(user.id)
-      .first<{ version: number; updated_at: number }>();
-    return fail(c, 409, 'SAVE_CONFLICT', { version: current?.version ?? 0, updatedAt: current?.updated_at ?? null });
-  }
-  return c.json({ ok: true, version: baseVersion + 1, updatedAt: now });
+registerSaveRoutes(app, {
+  requireVerifiedUser,
+  verifyPassword,
+  clearSessionCookie: (c) => deleteCookie(c, SESSION_COOKIE, { path: '/', secure: new URL(c.req.url).protocol === 'https:' }),
+  rateLimit,
+  readJson,
+  fail,
 });
 
 // ---------- 全成就名次（致谢名单） ----------
@@ -411,6 +387,29 @@ const requireAdmin = async (c: AppContext) => {
   if (!isAdmin(c, user)) return { error: fail(c, 403, 'FORBIDDEN') };
   return { user };
 };
+
+/** 兑换测试码前由客户端调用：立即在服务器为当前赛季永久标记作弊，避免离线或删本地标记绕过 */
+app.post('/api/season/cheat', async (c) => {
+  const { user, error } = await requireVerifiedUser(c);
+  if (error) {
+    return error;
+  }
+  if (!(await rateLimit(c.env.DB, `season:cheat:${user.id}`, 20, 60))) {
+    return fail(c, 429, 'TOO_MANY_REQUESTS');
+  }
+  const season = currentSeason().id;
+  const now = Date.now();
+  await c.env.DB.prepare(
+    `INSERT INTO season_scores (user_id, season, score, completed_ms, lazy, cheat, updated_at)
+     VALUES (?, ?, 0, NULL, 0, 1, ?)
+     ON CONFLICT(user_id, season) DO UPDATE SET
+       cheat = 1,
+       updated_at = excluded.updated_at`,
+  )
+    .bind(user.id, season, now)
+    .run();
+  return c.json({ ok: true, season, cheat: true });
+});
 
 /**
  * 上报本赛季成绩，只接受当前赛季。积分取最新值，但比上次最多多涨「SCORE_PER_HOUR × 间隔小时数」，首次最多 SCORE_PER_HOUR；
@@ -573,6 +572,18 @@ app.post('/api/admin/season/moderate', async (c) => {
   ]);
   if (updated.meta.changes === 0) return fail(c, 404, 'NOT_FOUND');
   return c.json({ ok: true });
+});
+
+// ---------- 社交动态墙与好友系统 ----------
+
+registerSocialRoutes(app, {
+  currentUser,
+  requireVerifiedUser,
+  requireAdmin,
+  isAdmin,
+  rateLimit,
+  readJson,
+  fail,
 });
 
 // 未知接口返回 JSON 404；其余请求交给前端静态文件

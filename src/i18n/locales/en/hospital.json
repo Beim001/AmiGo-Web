@@ -1,0 +1,195 @@
+{
+  "toast": {
+    "noMoney": "❌ Insufficient funds! {{cost}} {{symbol}} required, you have {{coins}} {{symbol}}",
+    "full": "💖 Your health is already at 100% — no extra treatment needed!",
+    "treated": "🩺 Completed [{{title}}] at [{{hospital}}]! Health +{{recover}}%, {{payment}}",
+    "cureNoMoney": "❌ Insufficient funds! Treating {{disease}} costs {{cost}} {{symbol}}",
+    "cured": "🩺 Cured {{disease}} at [{{hospital}}]! {{payment}}",
+    "switched": "🏥 Switched hospital to [{{name}}]"
+  },
+  "parentsPay": "paid by parents",
+  "spent": "cost {{cost}} {{symbol}}",
+  "status": {
+    "excellent": "Robust · Peak Condition",
+    "good": "Energetic · Light Care Advised",
+    "fair": "Under the Weather · Sub-healthy",
+    "poor": "Severe Fatigue · Urgent Care Needed"
+  },
+  "chooseHospital": "Choose Hospital",
+  "title": "Health",
+  "minorNotice": "👪 Under 18: All medical treatments and prescriptions are paid by your parents",
+  "disease": {
+    "current": "🤒 Active Illness: {{name}}",
+    "damage": "Health -{{damage}}/mo, ",
+    "noSelfHeal": "will not heal on its own — treatment required",
+    "selfHeal": "recovers naturally in ~{{months}} months",
+    "cure": "Treat {{cost}} {{symbol}}"
+  },
+  "vaccine": {
+    "title": "💉 Vaccinations",
+    "rules": "Vaccination has a {{success}}% chance to grant lasting immunity; recovering from an infectious disease also has a {{recovery}}% chance to confer immunity. Immunity passes to children at {{inherit}}% probability. Your immunities: {{antibodies}}",
+    "none": "None",
+    "notYet": "No vaccines have been introduced in this era yet.",
+    "name": "{{name}} Vaccine",
+    "price": "{{cost}} {{symbol}} / person",
+    "owned": "Immune",
+    "self": "Vaccinate Self",
+    "children": "Vaccinate Children"
+  },
+  "maintenance": {
+    "title": "💆 Wellness Care ({{cost}} {{symbol}} / session)",
+    "rules": "Each session has a {{pct}}% chance to grant \"Vigorous\" or \"Well-Kept\", extending fertility limits to age 50 (female) and 65 (male).",
+    "self": "Care for Self",
+    "spouse": "Care for Spouse"
+  },
+  "healthIndex": "Current Health Index",
+  "hospitalList": "Hospitals & Clinics ({{count}} available)",
+  "visiting": "Selected",
+  "go": "Visit",
+  "discount": "Fee discount: {{pct}}%",
+  "bonus": "Recovery bonus: +{{pct}}% Health",
+  "regular": "Standard Care",
+  "currentHospital": "Current Hospital",
+  "switchHospital": "Switch",
+  "tabs": {
+    "treatments": "Care",
+    "pharmacy": "Pharmacy",
+    "logs": "Records"
+  },
+  "recover": "Health +{{pct}}%",
+  "treat": "Treat",
+  "effect": "Effect: Health +{{pct}}%",
+  "logsTitle": "Outpatient & Prescription History",
+  "logsCount": "{{count}} entries",
+  "noLogs": "No medical records yet",
+  "logHealth": "+{{pct}}% Health",
+  "diseases": {
+    "measles": "Measles",
+    "pertussis": "Pertussis",
+    "diphtheria": "Diphtheria",
+    "smallpox": "Smallpox",
+    "typhoid": "Typhoid Fever",
+    "malaria": "Malaria",
+    "cholera": "Cholera",
+    "tuberculosis": "Tuberculosis",
+    "gout": "Gout",
+    "pneumonia": "Pneumonia",
+    "heart": "Heart Disease",
+    "elder_pneumonia": "Senile Pneumonia",
+    "stroke": "Stroke",
+    "heart_failure": "Heart Failure"
+  },
+  "logDefaults": {
+    "initialTitle": "Routine Outpatient Checkup",
+    "initialTime": "Today 09:00",
+    "justNow": "Just now",
+    "prescriptionPrefix": "Prescription: {{title}}"
+  },
+  "pharmacy": {
+    "p1": { "title": "Multivitamin Gold Pills", "desc": "Daily trace minerals to support general immunity." },
+    "p2": { "title": "Deep-Sea Fish Oil Capsules", "desc": "Supports cardiovascular and nervous system health." },
+    "p3": { "title": "Royal Velvet Antler Tonic", "desc": "Imperial palace restorative formula for vitality." },
+    "p4": { "title": "Polar Crystal Elixir", "desc": "High-purity restorative tonic for rapid mental and physical revitalization." }
+  },
+  "hospitals": {
+    "h1": {
+      "name": "Bujin Municipal General Hospital",
+      "type": "Municipal Public",
+      "tagline": "Practical facilities and general clinics suited for everyday checkups and basic care.",
+      "badge": "General Care",
+      "treatments": {
+        "t1": { "title": "General Outpatient Exam", "desc": "Standard vital-sign checkup and restorative prescription.", "tag": "Checkup" },
+        "t2": { "title": "Revitalizing Nutrient Drip", "desc": "Glucose and electrolyte infusion to relieve full-body fatigue.", "tag": "Infusion" },
+        "t3": { "title": "Inpatient Convalescence", "desc": "Private ward rest and observation to rebuild basic strength.", "tag": "Inpatient" }
+      }
+    },
+    "h2": {
+      "name": "Bujin First Infectious Disease Hospital",
+      "type": "Isolation Specialist",
+      "tagline": "Sterile isolation wards and specialized serums for immunity and detoxification.",
+      "badge": "Immunology",
+      "treatments": {
+        "t1": { "title": "Broad-Spectrum Antibody Serum", "desc": "Polyvalent immunoglobulin injection to greatly boost resistance.", "tag": "Antibody" },
+        "t2": { "title": "Hyperbaric Sterile Oxygenation", "desc": "High-pressure pure oxygen therapy to flush toxins and repair tissues.", "tag": "Detox" },
+        "t3": { "title": "Full Bio-Immunity Protocol", "desc": "Comprehensive immune restoration eliminating latent threats.", "tag": "Immunity" }
+      }
+    },
+    "h3": {
+      "name": "Bujin Second Burn & Trauma Hospital",
+      "type": "Trauma Specialist",
+      "tagline": "Specializes in skin regeneration, rapid wound healing, and reconstructive care.",
+      "badge": "Trauma Care",
+      "treatments": {
+        "t1": { "title": "Soothing Herbal Ointment", "desc": "Botanical cooling salve that quickly relieves burns and trauma pain.", "tag": "Analgesic" },
+        "t2": { "title": "Bio-Collagen Dermal Graft", "desc": "Active collagen dressing accelerating tissue regeneration.", "tag": "Regen" },
+        "t3": { "title": "Full Cellular Reconstruction", "desc": "Premier reconstructive procedure revitalizing skin and muscle.", "tag": "Reconstruct" }
+      }
+    },
+    "h4": {
+      "name": "Bujin Caronia Hospital",
+      "type": "Private Aristocratic",
+      "tagline": "Refined private suites and Imperial specialist consultations of the highest standard.",
+      "badge": "Noble VIP",
+      "treatments": {
+        "t1": { "title": "Caronia Private Checkup", "desc": "One-on-one VIP consultation with refreshments and full screening.", "tag": "VIP Exam" },
+        "t2": { "title": "Royal Botanical Therapy", "desc": "Rare herbal oils paired with high-potency restorative tonics.", "tag": "Luxury Care" },
+        "t3": { "title": "Grand Specialist Board", "desc": "Joint recovery plan led by senior medical doctors for peak vigor.", "tag": "Full Recovery" }
+      }
+    },
+    "h5": {
+      "name": "Ibash Provincial Hospital",
+      "type": "Provincial Public",
+      "tagline": "Top public hospital in Ibash Province with rich resources and fair pricing.",
+      "badge": "Provincial",
+      "treatments": {
+        "t1": { "title": "Provincial Specialist Clinic", "desc": "Renowned provincial physicians craft a tailored recovery plan.", "tag": "Specialist" },
+        "t2": { "title": "Herbal Compound Steam Bath", "desc": "Traditional medicinal steam therapy to invigorate circulation.", "tag": "Herbal Steam" },
+        "t3": { "title": "Key Department Rehabilitation", "desc": "Core provincial clinical care for comprehensive stamina recovery.", "tag": "Rehab" }
+      }
+    },
+    "h6": {
+      "name": "Bujin Enlightenment Mission Hospital",
+      "type": "Church Charity",
+      "tagline": "Faith paired with gentle nursing care and consecrated remedies at minimal fees.",
+      "badge": "Charity",
+      "treatments": {
+        "t1": { "title": "Holy Water & Prayer Care", "desc": "Sisters offer blessings alongside pure consecrated spring water.", "tag": "Blessing" },
+        "t2": { "title": "Abbey Herbal Poultice", "desc": "Charity herbs gathered from mountain monasteries to ease illness.", "tag": "Abbey Herbs" },
+        "t3": { "title": "Bishop's Restoration Service", "desc": "Solemn healing prayer led by the Bishop to restore body and mind.", "tag": "Sanctuary" }
+      }
+    },
+    "h7": {
+      "name": "His Imperial Majesty Alexander III General Hospital",
+      "type": "Imperial Royal",
+      "tagline": "The Empire's supreme medical hall, offering court-grade science and rare remedies.",
+      "badge": "Imperial",
+      "treatments": {
+        "t1": { "title": "Imperial Cellular Vitality Shot", "desc": "Court-grade revitalization serum awakening every cell at once.", "tag": "Court Serum" },
+        "t2": { "title": "Palace Longevity Regimen", "desc": "Secret royal restorative protocol clearing deep-seated ailments.", "tag": "Palace Care" },
+        "t3": { "title": "Emperor's Grand Regeneration", "desc": "Top state medical suite restoring full youthful vigor.", "tag": "Supreme" }
+      }
+    },
+    "h8": {
+      "name": "Bujin Russian Garrison & Governor-General Hospital",
+      "type": "Military Garrison",
+      "tagline": "Military-grade analgesics, rapid hemostasis, and field stimulants for fast recovery.",
+      "badge": "Military",
+      "treatments": {
+        "t1": { "title": "Field Tactical Analgesic", "desc": "Frontline military painkiller suppressing severe discomfort instantly.", "tag": "Analgesic" },
+        "t2": { "title": "Garrison Adrenaline Shot", "desc": "High-potency adrenaline surging energy through heart and limbs.", "tag": "Stimulant" },
+        "t3": { "title": "Governor's General Recovery", "desc": "Full garrison-general military medical restoration.", "tag": "Full Spec" }
+      }
+    },
+    "h9": {
+      "name": "Aminoac St. Panteleimon Patron Hospital",
+      "type": "Monastic Healing",
+      "tagline": "Dedicated to St. Panteleimon the Healer, offering ancient monastic baths and sacred balms.",
+      "badge": "Patron Saint",
+      "treatments": {
+        "t1": { "title": "St. Panteleimon Anointing Oil", "desc": "Blessed olive oil massage calming aches and tension.", "tag": "Anointing" },
+        "t2": { "title": "Sacred Spring Herbal Soak", "desc": "Deep immersion in millennia-old herbal and sacred spring baths.", "tag": "Sacred Soak" },
+        "t3": { "title": "Grand Patron Healing Rite", "desc": "Solemn patron healing ceremony praying for complete recovery.", "tag": "Grand Rite" }
+      }
+    }
+  }
+}

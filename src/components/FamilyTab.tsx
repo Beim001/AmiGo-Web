@@ -1,22 +1,34 @@
-import React, { useState } from 'react';
-import { traitNames, affinityBonus, traitById } from '../lib/traits';
+import React, { useEffect, useRef, useState } from 'react';
+import { traitNames, affinityBonus, traitText } from '../lib/traits';
 import { antibodyNames } from '../lib/disease';
 import { CharacterAvatar } from './CharacterAvatar';
 import { outfitFor } from '../data/clothing';
 import type { Appearance } from '../lib/appearance';
 import type { RankedFamily } from '../lib/familyRank';
-import { wealthScore } from '../lib/familyRank';
+import { effectiveFamilyInfluence, wealthScore } from '../lib/familyRank';
 import type { Guardianship } from '../lib/guardianship';
-import { reputationLevel } from '../lib/reputation';
-import { OwnedHeirloom, heirloomById, QUALITY_STYLE, HeirloomDef } from '../lib/heirlooms';
-import { Medal, Watch, Gem, BookOpen, Swords, ScrollText, Amphora, Map as MapIcon2, Gavel } from 'lucide-react';
-import { nextPromotion, classById } from '../lib/lineage';
+import { reputationLevelLabel } from '../lib/reputation';
+import {
+  HEIRLOOM_REPUTATION,
+  OwnedCurio,
+  OwnedHeirloom,
+  QUALITY_STYLE,
+  curioText,
+  curiosValue,
+  heirloomById,
+  heirloomQualityLabel,
+  heirloomSourceLabel,
+  heirloomText,
+  isSellableHeirloom,
+} from '../lib/heirlooms';
+import { HEIRLOOM_ICONS, HeirloomDetailModal } from './HeirloomDetailModal';
+import { Gavel, Lock, ShieldCheck, GitFork, Sparkles, Heart, Baby, ChevronRight } from 'lucide-react';
+import { nextPromotion, classLabel } from '../lib/lineage';
 import { applySurname } from '../lib/names';
 import { recordGiftsGiven } from '../lib/achievements';
-import { GiftInventory, giftById, giftAffinityGain, removeGift, tasteOf, GIFT_QUALITY_STYLE, GIFT_TASTE_LABEL } from '../lib/gifts';
+import { GiftInventory, giftById, giftAffinityGain, removeGift, tasteOf, GIFT_QUALITY_STYLE, giftQualityLabel, giftTasteLabel, giftText } from '../lib/gifts';
 import { validatePlayerName } from '../utils/sensitiveWords';
 import { addLifeLog } from '../lib/lifeLog';
-import { ShieldCheck, GitFork, Crown, Building2, Shield, Sparkles, Heart, Baby } from 'lucide-react';
 import {
   FamilyState,
   FamilyMemberView,
@@ -43,6 +55,16 @@ import {
 } from '../lib/family';
 import { CURRENCY } from '../data/seasons';
 import { useTranslation } from 'react-i18next';
+import { generationLabelLocalized, relationLabel } from '../lib/kinship';
+import {
+  chronicleLocalized,
+  guardianNameLabel,
+  kinOccupationLabel,
+  memberDescLocalized,
+  memberParentsLocalized,
+  memberStatusLabel,
+  memberTagLabel,
+} from '../lib/familyDisplay';
 
 
 export interface FamilyTabProps {
@@ -63,11 +85,13 @@ export interface FamilyTabProps {
   /** 当家人（玩家）的特质：「亲和」互动好感额外 +1 */
   playerTraits?: string[];
   reputation?: number;
+  familyInfluence?: number;
   ranking?: RankedFamily[];
   cohesion?: number;
   wealth?: number;
   guardianship?: Guardianship | null;
   heirlooms?: OwnedHeirloom[];
+  curios?: OwnedCurio[];
   /** 本月有拍卖会 */
   auctionOpen?: boolean;
   /** 这一世用过简洁模式：排行榜上标「偷懒」 */
@@ -106,11 +130,13 @@ export const FamilyTab: React.FC<FamilyTabProps> = ({
   onGoToBirthRegistration,
   playerTraits = [],
   reputation = 0,
+  familyInfluence,
   ranking = [],
   cohesion = 0,
   wealth = 0,
   guardianship = null,
   heirlooms = [],
+  curios = [],
   auctionOpen = false,
   onOpenAuction,
   giftInventory = {},
@@ -125,11 +151,21 @@ export const FamilyTab: React.FC<FamilyTabProps> = ({
   const sep = t('listSeparator', { ns: 'common' });
   const [subTab, setSubTab] = useState<'tree' | 'ranking' | 'heirlooms' | 'chronicles'>('tree');
   const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [selectedHeirloom, setSelectedHeirloom] = useState<OwnedHeirloom | null>(null);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
+  const toastTimerRef = useRef<number | null>(null);
   const [nameDraft, setNameDraft] = useState('');
   const [confirmRetire, setConfirmRetire] = useState<string | null>(null);
   const [showElders, setShowElders] = useState(false);
   const [showYounger, setShowYounger] = useState(false);
+
+  useEffect(() => {
+    return () => {
+      if (toastTimerRef.current !== null) {
+        window.clearTimeout(toastTimerRef.current);
+      }
+    };
+  }, []);
 
   /** 家主权限（第 73 题）：为 30 岁以上仍未婚的子女、孙辈包办婚事 */
   const handleArrange = (member: FamilyMemberView) => {
@@ -149,14 +185,27 @@ export const FamilyTab: React.FC<FamilyTabProps> = ({
     }
     setCoins((prev) => prev - MATCHMAKING_FEE);
     setFamily(r.state);
-    addLifeLog('大事', `为${member.name}包办婚事`, `${member.name}奉家主之命与 ${r.spouse.name}（${r.spouse.occupation}）成婚。`);
+    addLifeLog('大事', `为${member.name}包办婚事`, `${member.name}奉家主之命与 ${r.spouse.name}（${r.spouse.occupation}）成婚。`, undefined, {
+      key: 'arrangedMarriage',
+      params: { member: member.name, spouse: r.spouse.name, occupation: r.spouse.occupation },
+    });
     showToast(t('toast.matchmakingDone', { name: member.name, spouse: r.spouse.name, fee: MATCHMAKING_FEE.toLocaleString(), symbol: CURRENCY.symbol, penalty: MATCHMAKING_AFFINITY_PENALTY }));
   };
 
   const showToast = (msg: string) => {
+    if (toastTimerRef.current !== null) {
+      window.clearTimeout(toastTimerRef.current);
+    }
     setToastMessage(msg);
-    setTimeout(() => setToastMessage((prev) => (prev === msg ? null : prev)), 3000);
+    toastTimerRef.current = window.setTimeout(() => {
+      setToastMessage(null);
+      toastTimerRef.current = null;
+    }, 3000);
   };
+
+  const validHeirlooms = heirlooms.filter((owned) => Boolean(heirloomById(owned.id)));
+  const effectiveInfluence = familyInfluence ?? effectiveFamilyInfluence(reputation, validHeirlooms.length);
+  const appliedHeirloomBonus = Math.max(0, effectiveInfluence - Math.min(100, Math.max(0, reputation)));
 
   const members = buildFamilyMembers(family, {
     playerName,
@@ -183,7 +232,7 @@ export const FamilyTab: React.FC<FamilyTabProps> = ({
     <div key={gen} className="bg-[#2d2f3d] border-2 border-black rounded-xl p-3 shadow-[0_4px_0_#000]">
       <div className="flex items-center gap-2 mb-2 pb-1.5 border-b border-gray-700">
         {gen === '子辈' ? <Baby size={16} className="text-yellow-400" /> : <GitFork size={16} className="text-yellow-400" />}
-        <span className="text-yellow-400 font-black text-xs tracking-wider">{gen}</span>
+        <span className="text-yellow-400 font-black text-xs tracking-wider">{generationLabelLocalized(gen)}</span>
       </div>
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
         {members
@@ -207,10 +256,10 @@ export const FamilyTab: React.FC<FamilyTabProps> = ({
                 <div className="min-w-0">
                   <div className="flex items-center gap-1.5">
                     <span className="text-white font-black text-xs truncate">{member.name}</span>
-                    <span className="text-[10px] text-gray-400 font-bold shrink-0">({member.relation})</span>
+                    <span className="text-[10px] text-gray-400 font-bold shrink-0">({relationLabel(member.relation)})</span>
                   </div>
                   <div className="text-[10px] text-gray-300 font-bold mt-0.5 truncate max-w-[160px]">
-                    {member.status === '已故' ? t('ageDeceased', { age: member.age }) : t('age', { age: member.age })} · {member.occupation}
+                    {member.status === '已故' ? t('ageDeceased', { age: member.age }) : t('age', { age: member.age })} · {member.isPlayer ? member.occupation : kinOccupationLabel(member.occupation)}
                   </div>
                 </div>
               </div>
@@ -225,7 +274,7 @@ export const FamilyTab: React.FC<FamilyTabProps> = ({
                       : 'bg-amber-900/80 text-amber-300'
                   }`}
                 >
-                  {member.status}
+                  {memberStatusLabel(member.status)}
                 </span>
                 {!member.isPlayer && <span className="text-[10px] text-yellow-400 font-bold">{t('affinity', { affinity: member.affinity })}</span>}
               </div>
@@ -242,7 +291,7 @@ export const FamilyTab: React.FC<FamilyTabProps> = ({
       >
         <span className="flex items-center gap-2">
           <GitFork size={16} />
-          {t('foldRow', { label, generations: gens.join(sep), count: members.filter((m) => gens.includes(m.generation)).length })}
+          {t('foldRow', { label, generations: gens.map((g) => generationLabelLocalized(g)).join(sep), count: members.filter((m) => gens.includes(m.generation)).length })}
         </span>
         <span className="text-gray-300">{open ? t('collapse') : t('expand')}</span>
       </button>
@@ -300,7 +349,7 @@ export const FamilyTab: React.FC<FamilyTabProps> = ({
     setFamily((prev) => applyInteraction(prev, member, 'gift', gameYear, gameMonth, bonus, gain));
     const newAffinity = Math.min(100, member.affinity + gain + bonus);
     const liked = tasteOf(member, family.giftTastes) === gift.taste;
-    showToast(t(liked ? 'toast.giftLiked' : 'toast.giftGiven', { name: member.name, gift: gift.name, gain: gain + bonus, affinity: newAffinity }));
+    showToast(t(liked ? 'toast.giftLiked' : 'toast.giftGiven', { name: member.name, gift: giftText(gift.id).name, gain: gain + bonus, affinity: newAffinity }));
     setSelectedId(null);
   };
 
@@ -327,7 +376,7 @@ export const FamilyTab: React.FC<FamilyTabProps> = ({
       <button
         onClick={() => selectedMember && handleInteraction(selectedMember, kind)}
         title={reason || undefined}
-        className={`${reason ? 'bg-gray-600 text-gray-300' : `${color} text-black`} text-xs font-black py-2 rounded-xl border-2 border-black shadow-[0_3px_0_#000] active:translate-y-0.5 cursor-pointer`}
+        className={`${reason ? 'bg-gray-600 text-gray-300' : `${color} text-black`} text-[11px] sm:text-xs font-black py-2 px-1.5 leading-tight rounded-xl border-2 border-black shadow-[0_3px_0_#000] active:translate-y-0.5 cursor-pointer flex items-center justify-center text-center`}
       >
         {label}
       </button>
@@ -362,10 +411,10 @@ export const FamilyTab: React.FC<FamilyTabProps> = ({
               <div className="flex items-center justify-between">
                 <h2 className="text-white font-black text-lg drop-shadow-[0_1.5px_0_#000]">{t('familyName', { surname: origin.surname })}</h2>
                 <span className="text-[10px] font-black bg-yellow-400 text-black px-2 py-0.5 rounded border border-black shadow-[0_1px_0_#000]">
-                  {origin.classLabel}
+                  {classLabel(origin.classId)}
                 </span>
               </div>
-              <p className="text-gray-300 text-xs font-bold mt-1 italic">{origin.isValentine ? '“坚忍如钢，智慧永存”' : t('origin', { classLabel: origin.classLabel })}</p>
+              <p className="text-gray-300 text-xs font-bold mt-1 italic">{origin.isValentine ? t('valentineMotto') : t('origin', { classLabel: classLabel(origin.classId) })}</p>
             </div>
           </div>
 
@@ -393,8 +442,8 @@ export const FamilyTab: React.FC<FamilyTabProps> = ({
           {guardianship && (
             <div className="mt-3 bg-sky-950/70 border-2 border-sky-500/60 rounded-xl p-2.5 text-[11px] font-bold text-sky-100">
               {guardianship.phase === 'holding'
-                ? t('guardianHolding', { guardian: guardianship.guardianName, amount: guardianship.held.toLocaleString(), symbol: CURRENCY.symbol })
-                : t('guardianSupport', { guardian: guardianship.guardianName, amount: guardianship.supportPerMonth.toLocaleString(), symbol: CURRENCY.symbol, months: guardianship.supportMonthsLeft })}
+                ? t('guardianHolding', { guardian: guardianNameLabel(guardianship.guardianName), amount: guardianship.held.toLocaleString(), symbol: CURRENCY.symbol })
+                : t('guardianSupport', { guardian: guardianNameLabel(guardianship.guardianName), amount: guardianship.supportPerMonth.toLocaleString(), symbol: CURRENCY.symbol, months: guardianship.supportMonthsLeft })}
             </div>
           )}
           {(() => {
@@ -404,7 +453,7 @@ export const FamilyTab: React.FC<FamilyTabProps> = ({
                 <div className="text-red-300 font-black">{t('discontentTitle', { threshold: DISCONTENT_THRESHOLD, months: SPLIT_AFTER_MONTHS })}</div>
                 {unhappy.map((m) => (
                   <div key={m.id}>
-                    {t('discontentRow', { relation: m.relation, name: m.name, affinity: m.affinity, months: family.discontent?.[m.id] })}
+                    {t('discontentRow', { relation: relationLabel(m.relation), name: m.name, affinity: m.affinity, months: family.discontent?.[m.id] })}
                   </div>
                 ))}
               </div>
@@ -422,7 +471,7 @@ export const FamilyTab: React.FC<FamilyTabProps> = ({
         </div>
 
         {/* Sub-tab Navigation */}
-        <div className="flex bg-[#21232e] p-1 rounded-xl border-2 border-black gap-1 shadow-[0_2px_0_#000]">
+        <div className="grid grid-cols-4 bg-[#21232e] p-1 rounded-xl border-2 border-black gap-1 shadow-[0_2px_0_#000]">
           {([
             'tree',
             'ranking',
@@ -432,7 +481,7 @@ export const FamilyTab: React.FC<FamilyTabProps> = ({
             <button
               key={id}
               onClick={() => setSubTab(id)}
-              className={`flex-1 py-1.5 text-xs font-black rounded-lg border transition-all ${
+              className={`py-1.5 px-1 text-[11px] sm:text-xs font-black rounded-lg border transition-all leading-tight flex items-center justify-center text-center cursor-pointer ${
                 subTab === id ? 'bg-yellow-400 text-black border-black shadow-[0_1px_0_#000]' : 'text-gray-400 border-transparent hover:text-white'
               }`}
             >
@@ -460,11 +509,11 @@ export const FamilyTab: React.FC<FamilyTabProps> = ({
               if (!promo) {
                 return (
                   <div className="bg-[#2d2f3d] border-2 border-black rounded-xl p-3 shadow-[0_4px_0_#000] text-xs font-bold text-gray-300">
-                    {t(origin.classId === 'noble' ? 'ranking.topClassNoble' : 'ranking.topClass', { classLabel: origin.classLabel })}
+                    {t(origin.classId === 'noble' ? 'ranking.topClassNoble' : 'ranking.topClass', { classLabel: classLabel(origin.classId) })}
                   </div>
                 );
               }
-              const toLabel = classById(promo.to).label;
+              const toLabel = classLabel(promo.to);
               const wealthOk = wealth >= promo.minNetWorth;
               const repOk = reputation >= promo.minReputation;
               return (
@@ -492,8 +541,12 @@ export const FamilyTab: React.FC<FamilyTabProps> = ({
               </div>
               <div className="bg-[#21232e] rounded-lg border border-black p-1.5">
                 <div className="text-[10px] text-gray-400 font-bold">{t('ranking.influence')}</div>
-                <div className="text-sky-300 font-black text-sm">{reputation}</div>
-                <div className="text-[9px] text-gray-500 font-bold">{reputationLevel(reputation)}</div>
+                <div className="text-sky-300 font-black text-sm">{effectiveInfluence}</div>
+                <div className="text-[9px] text-gray-500 font-bold truncate">
+                  {appliedHeirloomBonus > 0
+                    ? t('ranking.influenceWithHeirlooms', { rep: reputation, bonus: appliedHeirloomBonus })
+                    : reputationLevelLabel(reputation)}
+                </div>
               </div>
             </div>
             <div className="bg-[#2d2f3d] border-2 border-black rounded-xl p-2 shadow-[0_4px_0_#000] space-y-1.5">
@@ -510,7 +563,7 @@ export const FamilyTab: React.FC<FamilyTabProps> = ({
                         {f.isPlayer && lazy && <span className="ml-1 text-[9px] font-black px-1 rounded border border-black bg-gray-500 text-white align-middle">{t('ranking.lazy')}</span>}
                       </div>
                       <div className="text-[10px] text-gray-400 font-bold">
-                        {t('ranking.rowStats', { classLabel: f.classLabel, cohesion: Math.round(f.cohesion), wealth: Math.round(wealthScore(f.wealth)), influence: Math.round(f.influence) })}
+                        {t('ranking.rowStats', { classLabel: classLabel(f.classLabel), cohesion: Math.round(f.cohesion), wealth: Math.round(wealthScore(f.wealth)), influence: Math.round(f.influence) })}
                       </div>
                     </div>
                   </div>
@@ -522,7 +575,7 @@ export const FamilyTab: React.FC<FamilyTabProps> = ({
               <div className="bg-[#2d2f3d] border-2 border-black rounded-xl p-3 shadow-[0_4px_0_#000] text-[11px] font-bold text-gray-300 space-y-0.5">
                 <div className="text-white font-black text-xs mb-1">{t('ranking.branches')}</div>
                 {family.splitBranches!.map((b, i) => (
-                  <div key={i}>{b.year}.{b.month} · {b.relation} {b.name}</div>
+                  <div key={i}>{b.year}.{b.month} · {relationLabel(b.relation)} {b.name}</div>
                 ))}
               </div>
             )}
@@ -542,49 +595,106 @@ export const FamilyTab: React.FC<FamilyTabProps> = ({
               </button>
             )}
             <p className="text-[10px] text-gray-500 font-bold text-center">{t('heirlooms.hint')}</p>
-            {heirlooms.length === 0 && (
+            {validHeirlooms.length === 0 && (
               <div className="bg-[#2d2f3d] border-2 border-black rounded-xl p-4 shadow-[0_4px_0_#000] text-center text-gray-400 text-xs font-bold">
                 {t('heirlooms.empty', { surname: origin.surname })}
               </div>
             )}
-            {heirlooms.map((owned) => {
+            {validHeirlooms.map((owned) => {
               const item = heirloomById(owned.id);
-              if (!item) return null;
-              const ICONS: Record<HeirloomDef['icon'], React.ElementType> = {
-                crown: Crown, building: Building2, shield: Shield, medal: Medal, watch: Watch, ring: Gem, book: BookOpen,
-                sword: Swords, gem: Gem, scroll: ScrollText, vase: Amphora, map: MapIcon2,
-              };
-              const Icon = ICONS[item.icon] ?? Sparkles;
+              if (!item) {
+                return null;
+              }
+              const Icon = HEIRLOOM_ICONS[item.icon] ?? Sparkles;
+              const ht = heirloomText(item.id);
+              const repBonus = HEIRLOOM_REPUTATION[item.quality];
+              const sellable = isSellableHeirloom(item.id);
               return (
-                <div key={owned.id} className="bg-[#2d2f3d] border-2 border-black rounded-xl p-3 shadow-[0_4px_0_#000] flex items-start gap-3">
+                <button
+                  key={owned.id}
+                  type="button"
+                  onClick={() => setSelectedHeirloom(owned)}
+                  className="w-full text-left bg-[#2d2f3d] border-2 border-black hover:border-yellow-400 transition-colors rounded-xl p-3 shadow-[0_4px_0_#000] active:translate-y-0.5 flex items-start gap-3 cursor-pointer"
+                >
                   <div className="w-12 h-12 rounded-xl bg-[#3b3c4d] border-2 border-black flex items-center justify-center flex-shrink-0 shadow-[0_2px_0_#000]">
                     <Icon size={26} className="text-yellow-400 drop-shadow-[0_1px_0_#000]" strokeWidth={2} />
                   </div>
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center justify-between gap-2">
-                      <h3 className="text-white font-black text-sm">{item.name}</h3>
-                      <span className={`text-[10px] font-black px-2 py-0.5 rounded border ${QUALITY_STYLE[item.quality]}`}>{item.quality}</span>
+                      <h3 className="text-white font-black text-sm truncate">{ht.name}</h3>
+                      <div className="flex items-center gap-1 shrink-0">
+                        <span className="text-[10px] font-black px-1.5 py-0.5 rounded border bg-sky-950/80 text-sky-300 border-sky-500/50">
+                          {t('heirlooms.repBonus', { rep: repBonus })}
+                        </span>
+                        <span className={`text-[10px] font-black px-2 py-0.5 rounded border ${QUALITY_STYLE[item.quality]}`}>
+                          {heirloomQualityLabel(item.quality)}
+                        </span>
+                      </div>
                     </div>
-                    <p className="text-gray-300 text-xs font-bold mt-1 leading-tight">{item.desc}</p>
-                    <div className="mt-2 pt-2 border-t border-gray-700/70 flex items-center justify-between gap-2">
+                    <p className="text-gray-300 text-xs font-bold mt-1 leading-tight">{ht.desc}</p>
+                    <div className="mt-2 pt-2 border-t border-gray-700/70 flex items-center justify-between gap-2 flex-wrap">
                       <span className="text-emerald-400 text-xs font-black flex items-center gap-1">
-                        <Sparkles size={12} /> {item.meaning}
+                        <Sparkles size={12} /> {ht.meaning}
                       </span>
-                      <span className="text-[10px] text-gray-400 font-bold text-right">
-                        {t('heirlooms.meta', { source: owned.source, year: owned.year, value: item.value.toLocaleString(), symbol: CURRENCY.symbol })}
-                      </span>
+                      <div className="flex items-center gap-1.5 text-right flex-wrap justify-end">
+                        {!sellable && (
+                          <span className="text-[9px] font-black px-1.5 py-0.5 rounded bg-amber-950/70 text-amber-300 border border-amber-600/50 inline-flex items-center gap-0.5">
+                            <Lock size={9} /> {t('heirlooms.ancestralTag')}
+                          </span>
+                        )}
+                        <span className="text-[10px] text-gray-400 font-bold">
+                          {t('heirlooms.meta', { source: heirloomSourceLabel(owned.source), year: owned.year, value: item.value.toLocaleString(), symbol: CURRENCY.symbol })}
+                        </span>
+                        <span className="text-[10px] text-yellow-300 font-black inline-flex items-center gap-0.5">
+                          {t('heirlooms.viewOrigin')} <ChevronRight size={11} />
+                        </span>
+                      </div>
                     </div>
                   </div>
-                </div>
+                </button>
               );
             })}
+            {curios.length > 0 && (
+              <div className="bg-[#2d2f3d] border-2 border-black rounded-xl p-3 shadow-[0_4px_0_#000] space-y-2">
+                <div className="flex items-center justify-between gap-2 border-b border-gray-700/70 pb-1.5">
+                  <span className="text-amber-300 font-black text-xs">{t('heirlooms.curiosTitle', { count: curios.length })}</span>
+                  <span className="text-[10px] text-gray-300 font-mono font-bold">
+                    {t('heirlooms.curiosTotal', { total: curiosValue(curios).toLocaleString(), symbol: CURRENCY.symbol })}
+                  </span>
+                </div>
+                <p className="text-[10px] text-gray-400 font-bold">{t('heirlooms.curiosHint')}</p>
+                <div className="space-y-1.5">
+                  {curios.map((c) => {
+                    const ct = curioText(c.id);
+                    return (
+                      <div key={c.uid} className="bg-[#21232e] border border-black rounded-lg px-2.5 py-1.5 flex items-center justify-between gap-2 text-xs">
+                        <div className="min-w-0">
+                          <div className="text-white font-black truncate">{ct.name}</div>
+                          <div className="text-[10px] text-gray-400 font-bold truncate">{ct.desc}</div>
+                        </div>
+                        <div className="text-right shrink-0">
+                          <div className="text-amber-300 font-mono font-black text-[11px]">
+                            {c.value.toLocaleString()} {CURRENCY.symbol}
+                          </div>
+                          <div className="text-[9px] text-gray-500 font-bold">
+                            {c.year}.{c.month < 10 ? `0${c.month}` : c.month}
+                          </div>
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
           </div>
         )}
 
         {/* Tab 3: 家族大事记 */}
         {subTab === 'chronicles' && (
           <div className="bg-[#2d2f3d] border-2 border-black rounded-xl p-4 shadow-[0_4px_0_#000] space-y-4">
-            {chronicles.map((c, i) => (
+            {chronicles.map((c, i) => {
+              const ct = chronicleLocalized(c);
+              return (
               <div key={`${c.year}_${c.month}_${i}`} className="flex gap-3 relative">
                 <div className="flex flex-col items-center">
                   <div className="w-3.5 h-3.5 rounded-full bg-yellow-400 border-2 border-black shadow-[0_1px_0_#000] z-10 mt-1"></div>
@@ -593,12 +703,13 @@ export const FamilyTab: React.FC<FamilyTabProps> = ({
                 <div className="flex-1 pb-1">
                   <div className="flex items-center gap-2">
                     <span className="bg-yellow-400 text-black text-[10px] font-black px-1.5 py-0.5 rounded border border-black">{t('chronicleYear', { year: c.year })}</span>
-                    <h4 className="text-white font-black text-sm">{c.title}</h4>
+                    <h4 className="text-white font-black text-sm">{ct.title}</h4>
                   </div>
-                  <p className="text-gray-300 text-xs font-bold mt-1 leading-relaxed">{c.desc}</p>
+                  <p className="text-gray-300 text-xs font-bold mt-1 leading-relaxed">{ct.desc}</p>
                 </div>
               </div>
-            ))}
+              );
+            })}
           </div>
         )}
       </div>
@@ -624,7 +735,7 @@ export const FamilyTab: React.FC<FamilyTabProps> = ({
               <div>
                 <h3 className="text-white font-black text-base">{selectedMember.name}</h3>
                 <div className="text-xs text-yellow-400 font-bold">
-                  {selectedMember.relation} · {selectedMember.status === '已故' ? t('ageDeceased', { age: selectedMember.age }) : t('age', { age: selectedMember.age })}
+                  {relationLabel(selectedMember.relation)} · {selectedMember.status === '已故' ? t('ageDeceased', { age: selectedMember.age }) : t('age', { age: selectedMember.age })}
                 </div>
               </div>
             </div>
@@ -632,21 +743,23 @@ export const FamilyTab: React.FC<FamilyTabProps> = ({
             <div className="bg-[#21232e] p-2.5 rounded-xl border-2 border-black space-y-1.5 text-xs font-bold mb-3">
               <div className="flex justify-between text-gray-300">
                 <span>{t('member.occupation')}</span>
-                <span className="text-white font-black">{selectedMember.occupation}</span>
+                <span className="text-white font-black">{selectedMember.isPlayer ? selectedMember.occupation : kinOccupationLabel(selectedMember.occupation)}</span>
               </div>
               <div className="flex justify-between text-gray-300">
                 <span>{t('member.generation')}</span>
-                <span className="text-white font-black">{selectedMember.generation}</span>
+                <span className="text-white font-black">{generationLabelLocalized(selectedMember.generation)}</span>
               </div>
               {selectedMember.parents && (
                 <div className="flex justify-between gap-3 text-gray-300">
                   <span className="shrink-0">{t('member.parents')}</span>
-                  <span className="text-white font-black text-right">{selectedMember.parents}</span>
+                  <span className="text-white font-black text-right">{memberParentsLocalized(selectedMember.parents)}</span>
                 </div>
               )}
               <div className="flex justify-between text-gray-300">
                 <span>{t('member.status')}</span>
-                <span className="text-emerald-400 font-black">{selectedMember.status}</span>
+                <span className="text-emerald-400 font-black">
+                  {memberStatusLabel(selectedMember.status)}
+                </span>
               </div>
               {!selectedMember.isPlayer && (
                 <div className="flex justify-between text-gray-300">
@@ -656,12 +769,12 @@ export const FamilyTab: React.FC<FamilyTabProps> = ({
               )}
             </div>
 
-            <p className="text-gray-300 text-xs font-bold leading-relaxed mb-3">{selectedMember.desc}</p>
+            <p className="text-gray-300 text-xs font-bold leading-relaxed mb-3">{memberDescLocalized(selectedMember.desc)}</p>
 
             {(selectedMember.isPlayer ? playerTraits : selectedMember.traitIds ?? []).length > 0 && (
               <div className="flex flex-wrap gap-1.5 mb-2">
                 {(selectedMember.isPlayer ? playerTraits : selectedMember.traitIds ?? []).map((id) => (
-                  <span key={id} title={traitById(id)?.desc} className="bg-fuchsia-500/20 text-fuchsia-200 text-[10px] font-black px-2 py-0.5 rounded border border-fuchsia-500/50">
+                  <span key={id} title={traitText(id).desc} className="bg-fuchsia-500/20 text-fuchsia-200 text-[10px] font-black px-2 py-0.5 rounded border border-fuchsia-500/50">
                     ✦ {traitNames([id])[0]}
                   </span>
                 ))}
@@ -691,7 +804,7 @@ export const FamilyTab: React.FC<FamilyTabProps> = ({
             <div className="flex flex-wrap gap-1.5 mb-4">
               {selectedMember.traits.map((trait, idx) => (
                 <span key={idx} className="bg-yellow-400/20 text-yellow-300 text-[10px] font-black px-2 py-0.5 rounded border border-yellow-500/50">
-                  #{trait}
+                  #{memberTagLabel(trait)}
                 </span>
               ))}
             </div>
@@ -743,14 +856,14 @@ export const FamilyTab: React.FC<FamilyTabProps> = ({
                   if (err) showToast(err);
                   else setSelectedId(null);
                 }}
-                className="w-full mb-3 bg-amber-500 hover:bg-amber-400 text-black text-xs font-black py-2 rounded-xl border-2 border-black shadow-[0_3px_0_#000] cursor-pointer"
+                className="w-full mb-3 bg-amber-500 hover:bg-amber-400 text-black text-xs font-black py-2 px-3 leading-snug rounded-xl border-2 border-black shadow-[0_3px_0_#000] cursor-pointer"
               >
                 {confirmRetire === selectedMember.id ? t('member.retireConfirm', { name: selectedMember.name }) : t('member.retire')}
               </button>
             )}
             {selectedMember.income !== undefined && (
               <div className="text-[10px] text-emerald-300 font-bold mb-2">
-                {t('member.income', { occupation: selectedMember.occupation, income: selectedMember.income.toLocaleString(), symbol: CURRENCY.symbol })}
+                {t('member.income', { occupation: kinOccupationLabel(selectedMember.occupation), income: selectedMember.income.toLocaleString(), symbol: CURRENCY.symbol })}
               </div>
             )}
             {selectedMember.arranged && (
@@ -761,7 +874,7 @@ export const FamilyTab: React.FC<FamilyTabProps> = ({
             {canArrangeMarriage(selectedMember) === null && (
               <button
                 onClick={() => handleArrange(selectedMember)}
-                className="w-full mb-3 bg-pink-400 hover:bg-pink-300 text-black text-xs font-black py-2 rounded-xl border-2 border-black shadow-[0_3px_0_#000] cursor-pointer"
+                className="w-full mb-3 bg-pink-400 hover:bg-pink-300 text-black text-xs font-black py-2 px-3 leading-snug rounded-xl border-2 border-black shadow-[0_3px_0_#000] cursor-pointer"
               >
                 {t('member.matchmaking', { fee: MATCHMAKING_FEE.toLocaleString(), symbol: CURRENCY.symbol, penalty: MATCHMAKING_AFFINITY_PENALTY })}
               </button>
@@ -769,7 +882,7 @@ export const FamilyTab: React.FC<FamilyTabProps> = ({
             {!selectedMember.isPlayer && selectedMember.status !== '已故' && (
               <>
                 <div className="text-[11px] text-gray-300 font-bold mb-2">
-                  {t('member.giftTaste')}<span className="text-rose-300 font-black">{GIFT_TASTE_LABEL[tasteOf(selectedMember, family.giftTastes) ?? 'toy']}</span>
+                  {t('member.giftTaste')}<span className="text-rose-300 font-black">{giftTasteLabel(tasteOf(selectedMember, family.giftTastes) ?? 'toy')}</span>
                   <span className="text-gray-500">{t('member.giftTasteHint')}</span>
                 </div>
                 <div className="grid grid-cols-3 gap-2">
@@ -788,16 +901,17 @@ export const FamilyTab: React.FC<FamilyTabProps> = ({
                         const gift = giftById(id);
                         if (!gift) return null;
                         const liked = tasteOf(selectedMember, family.giftTastes) === gift.taste;
+                        const gt = giftText(gift.id);
                         return (
                           <button
                             key={id}
                             onClick={() => handleGiveGift(selectedMember, id)}
                             disabled={!!blockedThisMonth}
-                            title={`${gift.desc}（${GIFT_TASTE_LABEL[gift.taste]}）`}
+                            title={`${gt.desc} (${giftTasteLabel(gift.taste)})`}
                             className={`flex items-center gap-1 text-[10px] font-black px-2 py-1 rounded-lg border border-black ${blockedThisMonth ? 'bg-gray-700 text-gray-400' : 'bg-[#21232e] text-white hover:bg-[#2d2f3d] cursor-pointer'}`}
                           >
-                            <span className={`px-1 rounded ${GIFT_QUALITY_STYLE[gift.quality]}`}>{gift.quality}</span>
-                            {gift.name} ×{count}
+                            <span className={`px-1 rounded ${GIFT_QUALITY_STYLE[gift.quality]}`}>{giftQualityLabel(gift.quality)}</span>
+                            {gt.name} ×{count}
                             <span className={liked ? 'text-rose-300' : 'text-gray-400'}>
                               {liked ? '♥' : ''}+{giftAffinityGain(gift, selectedMember, family.giftTastes)}
                             </span>
@@ -811,6 +925,13 @@ export const FamilyTab: React.FC<FamilyTabProps> = ({
             )}
           </div>
         </div>
+      )}
+      {selectedHeirloom && (
+        <HeirloomDetailModal
+          heirloomId={selectedHeirloom.id}
+          owned={selectedHeirloom}
+          onClose={() => setSelectedHeirloom(null)}
+        />
       )}
     </div>
   );

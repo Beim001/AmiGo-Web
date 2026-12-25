@@ -8,6 +8,9 @@
 // - 案件只跟着本人：传承后清除，重置人生清空。
 
 import { loadStored, saveStored } from './storage';
+import i18n from '../i18n';
+import { crimeLabel } from './prison';
+import { CURRENCY } from '../data/seasons';
 
 export const COURT_FEE = 1_000;
 export const LAWYER_FEE = 5_000;
@@ -44,6 +47,8 @@ export interface CourtCase {
   month: number;
 }
 
+export type VerdictKey = 'appealWonComp' | 'appealWon' | 'appealLost' | 'suitWon' | 'suitLost';
+
 export interface CaseVerdict {
   id: string;
   title: string;
@@ -51,6 +56,15 @@ export interface CaseVerdict {
   text: string;
   year: number;
   month: number;
+  /** 结构化判决元数据，随语言切换实时回译 */
+  kind?: CaseKind;
+  rawTitle?: string;
+  defendant?: string;
+  crime?: string;
+  claim?: number;
+  verdictKey?: VerdictKey;
+  extraMonths?: number;
+  symbol?: string;
 }
 
 /** 推演事件里可起诉的结果 */
@@ -78,7 +92,14 @@ export const loadCases = (): CourtCase[] => {
 export const saveCases = (cases: CourtCase[]) => saveStored(COURT_CASES_KEY, cases);
 export const loadHistory = (): CaseVerdict[] => {
   const raw = loadStored<unknown>(COURT_HISTORY_KEY, []);
-  return Array.isArray(raw) ? (raw as CaseVerdict[]) : [];
+  if (!Array.isArray(raw)) {
+    return [];
+  }
+  const migrated = migrateVerdicts(raw as CaseVerdict[]);
+  if (migrated.changed) {
+    saveStored(COURT_HISTORY_KEY, migrated.verdicts);
+  }
+  return migrated.verdicts;
 };
 export const pushHistory = (v: CaseVerdict) => saveStored(COURT_HISTORY_KEY, [v, ...loadHistory()].slice(0, HISTORY_LIMIT));
 
@@ -132,3 +153,284 @@ export const caseCost = (lawyer: boolean) => COURT_FEE + (lawyer ? LAWYER_FEE : 
 
 /** 开庭：返回是否胜诉 */
 export const tryCase = (c: CourtCase, reputation: number, lawyer: boolean, rng: () => number = Math.random) => rng() < winChance(c, reputation, lawyer);
+
+const SUPPORTED_COURT_LOCALES = ['zh-CN', 'zh-TW', 'en'] as const;
+
+const KNOWN_CRIMES = ['走私', '偷窃', '斗殴', '伪造票据', '冲撞贵族', '侵占财物', '聚众赌博'] as const;
+
+const SUIT_TITLE_KEY: Record<string, string> = {
+  起诉贵族伤人: 'noble_assault',
+  起诉诈骗: 'fraud',
+  起诉欠薪: 'wage_theft',
+  起诉抢劫: 'robbery',
+};
+
+const DEFENDANT_KEY: Record<string, string> = {
+  受冲撞的贵族: 'noble_clash',
+  帝国检察署: 'prosecutor',
+  鞭打你的贵族: 'whipping_noble',
+  兜售假认购证的骗子: 'swindler',
+  拖欠工钱的东家: 'employer',
+  落网的劫匪: 'robber',
+};
+
+const findRawCrimeByLocalized = (localized: string): string => {
+  if ((KNOWN_CRIMES as readonly string[]).includes(localized)) {
+    return localized;
+  }
+  for (const lng of SUPPORTED_COURT_LOCALES) {
+    const crimes = i18n.getResource(lng, 'prison', 'crimes') as Record<string, string> | undefined;
+    if (!crimes) {
+      continue;
+    }
+    for (const [raw, text] of Object.entries(crimes)) {
+      if (text === localized) {
+        return raw;
+      }
+    }
+  }
+  return localized;
+};
+
+const findRawSuitTitle = (localized: string): string | undefined => {
+  if (localized in SUIT_TITLE_KEY) {
+    return localized;
+  }
+  for (const lng of SUPPORTED_COURT_LOCALES) {
+    const suits = i18n.getResource(lng, 'court', 'suits') as Record<string, string> | undefined;
+    if (!suits) {
+      continue;
+    }
+    for (const [raw, key] of Object.entries(SUIT_TITLE_KEY)) {
+      if (suits[key] === localized) {
+        return raw;
+      }
+    }
+  }
+  return undefined;
+};
+
+const findRawDefendant = (localized: string): string => {
+  if (localized in DEFENDANT_KEY) {
+    return localized;
+  }
+  for (const lng of SUPPORTED_COURT_LOCALES) {
+    const defs = i18n.getResource(lng, 'court', 'defendants') as Record<string, string> | undefined;
+    if (!defs) {
+      continue;
+    }
+    for (const [raw, key] of Object.entries(DEFENDANT_KEY)) {
+      if (defs[key] === localized) {
+        return raw;
+      }
+    }
+  }
+  return localized;
+};
+
+/** 返回当前语言下的案件标题与对手名称 */
+export const courtCaseText = (c: Pick<CourtCase, 'kind' | 'title' | 'defendant' | 'crime'>): { title: string; defendant: string } => {
+  const translate = i18n.t.bind(i18n) as unknown as (key: string, opts?: Record<string, unknown>) => string;
+  const title =
+    c.kind === 'appeal' && c.crime
+      ? translate('court:appealTitle', { crime: crimeLabel(c.crime) })
+      : SUIT_TITLE_KEY[c.title]
+        ? translate(`court:suits.${SUIT_TITLE_KEY[c.title]}`, { defaultValue: c.title })
+        : c.title;
+  const defKey = DEFENDANT_KEY[c.defendant];
+  const defendant = defKey ? translate(`court:defendants.${defKey}`, { defaultValue: c.defendant }) : c.defendant;
+  return { title, defendant };
+};
+
+/** 按结构化案件与胜负结果构建支持多语言回译的判决记录 */
+export const buildVerdict = (
+  c: CourtCase,
+  won: boolean,
+  year: number,
+  month: number,
+  symbol: string = CURRENCY.symbol,
+): CaseVerdict => {
+  const verdictKey: VerdictKey =
+    c.kind === 'appeal'
+      ? won
+        ? c.claim > 0
+          ? 'appealWonComp'
+          : 'appealWon'
+        : 'appealLost'
+      : won
+        ? 'suitWon'
+        : 'suitLost';
+
+  const base: CaseVerdict = {
+    id: c.id,
+    title: c.title,
+    won,
+    text: '',
+    year,
+    month,
+    kind: c.kind,
+    rawTitle: c.title,
+    defendant: c.defendant,
+    ...(c.crime ? { crime: c.crime } : {}),
+    claim: c.claim,
+    verdictKey,
+    ...(verdictKey === 'appealLost' ? { extraMonths: APPEAL_LOSS_EXTRA_MONTHS } : {}),
+    symbol,
+  };
+  const localized = verdictDisplay(base);
+  return { ...base, title: localized.title, text: localized.text };
+};
+
+/** 将旧存档纯文本判决记录（含简/繁/英）迁移为结构化翻译元数据 */
+export const migrateVerdict = (v: CaseVerdict): CaseVerdict => {
+  if (v.verdictKey && v.kind) {
+    return v;
+  }
+
+  let kind = v.kind;
+  let crime = v.crime;
+  let rawTitle = v.rawTitle;
+  let defendant = v.defendant;
+  let claim = v.claim;
+  let verdictKey = v.verdictKey;
+  let extraMonths = v.extraMonths;
+  let symbol = v.symbol;
+
+  const appealTitleMatch =
+    v.title.match(/^上[诉訴]：(.+)$/) ||
+    v.title.match(/^Appeal:\s*(.+)$/i);
+  if (appealTitleMatch) {
+    kind = 'appeal';
+    crime = crime ?? findRawCrimeByLocalized(appealTitleMatch[1].trim());
+    rawTitle = rawTitle ?? `上诉：${crime}`;
+  } else {
+    const matchedSuit = findRawSuitTitle(v.title);
+    if (matchedSuit) {
+      kind = 'suit';
+      rawTitle = rawTitle ?? matchedSuit;
+    } else if (v.id.startsWith('appeal_')) {
+      kind = 'appeal';
+      const parts = v.id.split('_');
+      if (parts.length >= 4 && !crime) {
+        crime = parts.slice(3).join('_');
+        rawTitle = rawTitle ?? `上诉：${crime}`;
+      }
+    } else if (v.id.startsWith('suit_')) {
+      kind = 'suit';
+      rawTitle = rawTitle ?? v.title;
+    }
+  }
+
+  const appealWonCompMatch =
+    v.text.match(/^上[诉訴][胜勝][诉訴]，[当當]庭[释釋]放，不留前科，(.+?)[赔賠][偿償]\s*([\d,]+)\s*([^\s。]+)$/) ||
+    v.text.match(/^Appeal (?:won|succeeded)!\s*Released immediately with (?:no|a clean) (?:criminal )?record[;.]\s*(.+?)\s+pays\s+([\d,]+)\s+([^\s.]+)(?:\s+in damages)?\.?$/i);
+  const appealWonMatch =
+    /^上[诉訴][胜勝][诉訴]，[当當]庭[释釋]放，不留前科$/.test(v.text) ||
+    /^Appeal (?:won|succeeded)!\s*Released immediately with (?:no|a clean) (?:criminal )?record\.?$/i.test(v.text);
+  const appealLostMatch =
+    v.text.match(/^上[诉訴]被[驳駁]回，刑期加\s*(\d+)\s*[个個]月$/) ||
+    v.text.match(/^Appeal dismissed;\s*sentence extended by\s*(\d+)\s*month\(s\)\.?$/i);
+  const suitWonMatch =
+    v.text.match(/^[胜勝][诉訴]，(.+?)[赔賠][偿償]\s*([\d,]+)\s*([^\s。]+)$/) ||
+    v.text.match(/^(?:Case won|Won the case)!\s*(.+?)\s+pays\s+([\d,]+)\s+([^\s.]+)(?:\s+in damages)?\.?$/i);
+  const suitLostMatch =
+    /^[败敗][诉訴]，白花了[诉訴][讼訟][费費]$/.test(v.text) ||
+    /^(?:Case lost|Lost the case);\s*(?:filing|court) fees forfeited\.?$/i.test(v.text);
+
+  if (appealWonCompMatch) {
+    kind = 'appeal';
+    verdictKey = 'appealWonComp';
+    defendant = defendant ?? findRawDefendant(appealWonCompMatch[1].trim());
+    claim = claim ?? parseInt(appealWonCompMatch[2].replace(/,/g, ''), 10);
+    symbol = symbol ?? appealWonCompMatch[3];
+  } else if (appealWonMatch) {
+    kind = 'appeal';
+    verdictKey = 'appealWon';
+  } else if (appealLostMatch) {
+    kind = 'appeal';
+    verdictKey = 'appealLost';
+    extraMonths = extraMonths ?? parseInt(appealLostMatch[1], 10);
+  } else if (suitWonMatch) {
+    kind = 'suit';
+    verdictKey = 'suitWon';
+    defendant = defendant ?? findRawDefendant(suitWonMatch[1].trim());
+    claim = claim ?? parseInt(suitWonMatch[2].replace(/,/g, ''), 10);
+    symbol = symbol ?? suitWonMatch[3];
+  } else if (suitLostMatch) {
+    kind = 'suit';
+    verdictKey = 'suitLost';
+  }
+
+  if (
+    kind === v.kind &&
+    crime === v.crime &&
+    rawTitle === v.rawTitle &&
+    defendant === v.defendant &&
+    claim === v.claim &&
+    verdictKey === v.verdictKey &&
+    extraMonths === v.extraMonths &&
+    symbol === v.symbol
+  ) {
+    return v;
+  }
+
+  return {
+    ...v,
+    ...(kind ? { kind } : {}),
+    ...(crime ? { crime } : {}),
+    ...(rawTitle ? { rawTitle } : {}),
+    ...(defendant ? { defendant } : {}),
+    ...(claim !== undefined ? { claim } : {}),
+    ...(verdictKey ? { verdictKey } : {}),
+    ...(extraMonths !== undefined ? { extraMonths } : {}),
+    ...(symbol ? { symbol } : {}),
+  };
+};
+
+/** 批量迁移法院历史判决列表 */
+export const migrateVerdicts = (verdicts: CaseVerdict[]): { verdicts: CaseVerdict[]; changed: boolean } => {
+  let changed = false;
+  const next = verdicts.map((item) => {
+    const migrated = migrateVerdict(item);
+    if (migrated !== item) {
+      changed = true;
+    }
+    return migrated;
+  });
+  return { verdicts: changed ? next : verdicts, changed };
+};
+
+/** 返回判决记录在当前语言下的标题与判决正文 */
+export const verdictDisplay = (v: CaseVerdict): { title: string; text: string } => {
+  const normalized = migrateVerdict(v);
+  const translate = i18n.t.bind(i18n) as unknown as (key: string, opts?: Record<string, unknown>) => string;
+  const caseInfo = normalized.kind
+    ? courtCaseText({
+        kind: normalized.kind,
+        title: normalized.rawTitle ?? normalized.title,
+        defendant: normalized.defendant ?? '',
+        crime: normalized.crime,
+      })
+    : { title: normalized.title, defendant: normalized.defendant ?? '' };
+
+  if (!normalized.verdictKey) {
+    return { title: caseInfo.title, text: normalized.text };
+  }
+
+  const symbol = normalized.symbol ?? CURRENCY.symbol;
+  const amount = `${(normalized.claim ?? 0).toLocaleString()} ${symbol}`;
+  let text = normalized.text;
+  if (normalized.verdictKey === 'appealWonComp') {
+    text = translate('court:verdict.appealWonComp', { defendant: caseInfo.defendant, amount });
+  } else if (normalized.verdictKey === 'appealWon') {
+    text = translate('court:verdict.appealWon');
+  } else if (normalized.verdictKey === 'appealLost') {
+    text = translate('court:verdict.appealLost', { months: normalized.extraMonths ?? APPEAL_LOSS_EXTRA_MONTHS });
+  } else if (normalized.verdictKey === 'suitWon') {
+    text = translate('court:verdict.suitWon', { defendant: caseInfo.defendant, amount });
+  } else if (normalized.verdictKey === 'suitLost') {
+    text = translate('court:verdict.suitLost');
+  }
+
+  return { title: caseInfo.title, text };
+};

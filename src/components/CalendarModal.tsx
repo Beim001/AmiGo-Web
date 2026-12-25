@@ -111,7 +111,18 @@ export const CalendarModal: React.FC<CalendarModalProps> = ({
   const [viewYear, setViewYear] = useState(gameYear);
   const [selectedMonth, setSelectedMonth] = useState(gameMonth);
 
-  const activeEvent = MONTH_EVENTS[selectedMonth] || MONTH_EVENTS[1];
+  const monthEvent = (m: number): MonthEvent => {
+    const base = MONTH_EVENTS[m] || MONTH_EVENTS[1];
+    const translate = t as unknown as (key: string, opts?: Record<string, unknown>) => string;
+    return {
+      title: translate(`events.${m}.title`, { defaultValue: base.title }),
+      desc: translate(`events.${m}.desc`, { defaultValue: base.desc }),
+      tag: translate(`events.${m}.tag`, { defaultValue: base.tag }),
+      season: translate(`events.${m}.season`, { defaultValue: base.season }),
+    };
+  };
+
+  const activeEvent = monthEvent(selectedMonth);
   const isCurrentGameMonth = viewYear === gameYear && selectedMonth === gameMonth;
 
   // 30 days grid
@@ -224,8 +235,8 @@ export const CalendarModal: React.FC<CalendarModalProps> = ({
                     }`}
                   >
                     <span>{t('month', { month: m })}</span>
-                    <span className="text-[9px] font-normal opacity-80 mt-0.5">
-                      {MONTH_EVENTS[m]?.tag}
+                    <span className="text-[9px] font-normal opacity-80 mt-0.5 truncate max-w-full">
+                      {monthEvent(m).tag}
                     </span>
                   </button>
                 );

@@ -8,7 +8,8 @@ import {
   PRISON_HEALTH_LOSS,
   PRISON_AFFINITY_LOSS,
   JAIL_REPUTATION,
-  BARRED_JOB_CATEGORY,
+  barredJobCategoryLabel,
+  crimeLabel,
   PrisonState,
   CriminalRecord,
   bribeMonths,
@@ -20,6 +21,7 @@ import {
   savePrison,
 } from '../lib/prison';
 import { addLifeLog } from '../lib/lifeLog';
+import { unlockAchievement } from '../lib/achievements';
 import { Trans, useTranslation } from 'react-i18next';
 
 // 监狱服刑（第 67.7 题）：查看刑期与前科，花钱打点减刑
@@ -59,13 +61,20 @@ export const PrisonModal: React.FC<PrisonModalProps> = ({ onClose, coins, setCoi
       saveCriminalRecord(r);
       setPrison(null);
       setRecord(r);
-      addLifeLog('大事', '打点出狱', `花 ${money(cost)} 打点狱卒，提前出狱，留下前科（${CRIMINAL_RECORD_YEARS} 年）。`);
+      unlockAchievement('jail_survivor');
+      addLifeLog('大事', '打点出狱', `花 ${money(cost)} 打点狱卒，提前出狱，留下前科（${CRIMINAL_RECORD_YEARS} 年）。`, undefined, {
+        key: 'prisonReleasedEarly',
+        params: { cost: money(cost), years: CRIMINAL_RECORD_YEARS },
+      });
       showToast(t('toast.released', { cost: money(cost) }));
     } else {
       const next = { ...prison, monthsLeft: left };
       savePrison(next);
       setPrison(next);
-      addLifeLog('大事', '打点狱卒', `花 ${money(cost)} 减刑 ${months} 个月。`);
+      addLifeLog('大事', '打点狱卒', `花 ${money(cost)} 减刑 ${months} 个月。`, undefined, {
+        key: 'prisonReduced',
+        params: { cost: money(cost), months },
+      });
       showToast(t('toast.reduced', { cost: money(cost), months }));
     }
   };
@@ -104,7 +113,7 @@ export const PrisonModal: React.FC<PrisonModalProps> = ({ onClose, coins, setCoi
           <div className="bg-[#2d2f3d] border-2 border-rose-500/60 rounded-2xl p-3 shadow-[0_3px_0_#000] space-y-2">
             <div className="text-rose-300 font-black text-sm">{t('serving')}</div>
             <div className="text-[11px] text-gray-200 font-bold">
-              <Trans t={t} i18nKey="sentence" values={{ crime: prison.crime, sentence: prison.sentence, left: prison.monthsLeft }} components={{ r: <span className="text-rose-300" /> }} />
+              <Trans t={t} i18nKey="sentence" values={{ crime: crimeLabel(prison.crime), sentence: prison.sentence, left: prison.monthsLeft }} components={{ r: <span className="text-rose-300" /> }} />
             </div>
             <p className="text-[10px] text-gray-400 font-bold">
               {t('restrictions', { health: PRISON_HEALTH_LOSS, affinity: PRISON_AFFINITY_LOSS })}
@@ -134,7 +143,7 @@ export const PrisonModal: React.FC<PrisonModalProps> = ({ onClose, coins, setCoi
             </div>
             {recordActive && record && (
               <div className="text-[11px] text-gray-300 font-bold">
-                {t('recordUntil', { crime: record.crime, until: untilText })}
+                {t('recordUntil', { crime: crimeLabel(record.crime), until: untilText })}
               </div>
             )}
           </div>
@@ -147,7 +156,7 @@ export const PrisonModal: React.FC<PrisonModalProps> = ({ onClose, coins, setCoi
             <li>{t('law2')}</li>
             <li>{t('law3', { rep: JAIL_REPUTATION })}</li>
             <li>
-              {t('law4', { years: CRIMINAL_RECORD_YEARS, category: BARRED_JOB_CATEGORY })}
+              {t('law4', { years: CRIMINAL_RECORD_YEARS, category: barredJobCategoryLabel() })}
             </li>
           </ul>
         </div>

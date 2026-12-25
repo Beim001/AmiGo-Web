@@ -1,0 +1,163 @@
+{
+  "title": "Civic Movements & Historical Events",
+  "era": {
+    "empire": "Caronia Empire Era",
+    "soviet": "Aminoac Soviet Era"
+  },
+  "eraDesc": {
+    "empire": "From 1870 onward, the Caronia Empire navigated turbulent times under Russian suzerainty; movements, uprisings, and war reshape every class.",
+    "soviet": "In February 1920 the Caronia Empire fell and the Aminoac Soviet People's Republic was founded. Noble and royal privileges were abolished and Russian-linked banks were liquidated."
+  },
+  "progress": "{{done}} / {{total}} experienced",
+  "unregisteredTitle": "Birth Registration Required",
+  "unregisteredDesc": "Complete Birth Registration to chronicle historical turning points and your family's choices from the Caronia Empire into the Aminoac Soviet Era.",
+  "pendingBanner": "{{count}} historical event(s) awaiting your decision",
+  "mandatoryBadge": "Decision Required",
+  "goToSim": "Go to Events Tab",
+  "timelineTitle": "Historical Event Timeline",
+  "emptyTitle": "Before the Storm",
+  "emptyDesc": "As months advance past major historical milestones, your family's decisions and era dispatches will be archived here in chronological order.",
+  "witnessMeta": "{{name}} · Age {{age}}",
+  "yourChoice": "Your choice: {{choice}}",
+  "mode": {
+    "resolved": "Choice Made",
+    "news": "Chronicle",
+    "regimeChange": "Regime Change"
+  },
+  "upcoming": {
+    "label": "Next Historical Milestone",
+    "yearPreview": "Major upheaval anticipated around {{year}}",
+    "allDone": "All imperial-era milestones have unfolded; you are now in the Aminoac Soviet Era."
+  },
+  "military": {
+    "cardTitle": "Frontline Service · Caronian Auxiliary Army",
+    "remaining": "{{left}} / {{total}} mo left",
+    "cardDesc": "Cannot work or seek employment during service; monthly Health -{{healthLoss}}. Discharge grants {{coins}} {{symbol}}, Reputation +{{rep}}, and a chance to earn the Imperial War Medal.",
+    "blocked": "Currently serving in the Caronian Auxiliary Army — available after discharge",
+    "occupation": "Caronian Auxiliary Soldier"
+  },
+  "secretSociety": {
+    "title": "Secret Society Invitation Earned",
+    "desc": "Earned by covertly funding anti-Russian societies during the 1878 Gnatis Movement. Eligible for direct membership once Societies & Parties opens."
+  },
+  "newsNotes": {
+    "underage": "{{summary}} (Under age 16 at the time; only heard news of the event.)",
+    "in_prison": "{{summary}} (Imprisoned at the time; received word behind bars.)",
+    "not_conscripted": "{{summary}} (Not eligible for conscription; spared from the draft.)",
+    "already_serving": "{{summary}} (Already serving in the military at the time.)"
+  },
+  "reform": {
+    "demoted": "Former {{fromClass}} privileges were abolished; the family was reduced to commoner status.",
+    "depositLiquidated": "Russian-linked banks were liquidated and closed; deposits of {{amount}} {{symbol}} were wiped out.",
+    "loanLiquidated": "Russian-linked banks were liquidated and closed; outstanding loans of {{amount}} {{symbol}} were written off."
+  },
+  "events": {
+    "gnatis_1878": {
+      "title": "Gnatis Movement",
+      "headline": "The Gnatis Movement Sweeps Tinghe and Ibuin!",
+      "desc": "Following the assassination of the Russian governor in Tinghe, over a hundred thousand citizens across Tinghe, Onedeso, and Ibuin launched strikes and burned Russian goods. Russian garrisons and police have imposed martial law.",
+      "summary": "The assassination of the Russian governor in Tinghe sparked mass anti-Russian strikes and boycotts before garrisons and police crushed the movement.",
+      "options": {
+        "march": { "label": "Join the March", "hint": "High risk · Gain reputation or risk injury / jail" },
+        "boycott": { "label": "Boycott Russian Goods (1,000 {{symbol}})", "hint": "Safe · Spend cash to build reputation" },
+        "watch": { "label": "Stay on the Sidelines", "hint": "Safe · Keep out of danger" },
+        "fund_society": { "label": "Covertly Fund Societies (20,000 {{symbol}})", "hint": "Safe · Earn secret society eligibility" }
+      },
+      "results": {
+        "march_success": "You rallied crowds in the streets, winning citizens' admiration (Reputation +5).",
+        "march_fail_injury": "Garrison cavalry broke the crowd and left you severely wounded (Health -20).",
+        "march_fail_jail": "Police sealed off the street and locked you in prison for 3 months.",
+        "boycott_safe": "You switched away from Russian goods at an extra cost of 1,000 {{symbol}}, earning neighbors' respect (Reputation +2).",
+        "watch_safe": "You shuttered your doors and waited out the crackdown safely.",
+        "fund_society_safe": "You secretly funded anti-Russian societies with 20,000 {{symbol}} (Reputation +3) and earned a secret society invitation."
+      }
+    },
+    "eagle_uprising_1880": {
+      "title": "Divine Eagle Uprising",
+      "headline": "The Divine Eagle Army Rises in Ibashshou and Besieges Tinghe Port!",
+      "desc": "Organized by underground societies, the Divine Eagle Army launched an uprising in Ibashshou and closed in on Tinghe Port. Russia has dispatched roughly ten thousand troops to intervene.",
+      "summary": "The Divine Eagle Army rose in Ibashshou and besieged Tinghe Port, triggering a Russian intervention of roughly ten thousand soldiers.",
+      "options": {
+        "join_army": { "label": "Join the Divine Eagle Army", "hint": "Extreme risk · Possible Eagle Emblem heirloom, or severe injury and jail" },
+        "fund_uprising": { "label": "Fund the Uprising (50,000 {{symbol}})", "hint": "Risky · Gain reputation, risk asset seizure" },
+        "flee": { "label": "Flee with Family", "hint": "Safe · Spend cash to keep everyone safe" },
+        "watch": { "label": "Stay on the Sidelines", "hint": "Safe · Wait for the fighting to pass" }
+      },
+      "results": {
+        "join_army_success": "You fought through the siege of Ibashshou and escaped with honor (Reputation +10), earning the Divine Eagle Army Emblem heirloom.",
+        "join_army_fail_jail": "Russian forces crushed the uprising; you were badly wounded and captured (Health -40, imprisoned 12 months).",
+        "fund_uprising_success": "Your covert donation of 50,000 {{symbol}} reached the insurgents undetected (Reputation +5).",
+        "fund_uprising_fail_raid": "Your 50,000 {{symbol}} contribution brought Reputation +5, but leaked ledgers triggered a raid seizing an extra {{amount}} {{symbol}}.",
+        "flee_safe": "Taking your household away from the fighting cost {{amount}} {{symbol}}, keeping everyone unharmed.",
+        "watch_safe": "You remained indoors until the gunfire faded and avoided the turmoil."
+      }
+    },
+    "revolution_1905": {
+      "title": "1905 Re-Revolution Movement",
+      "headline": "Underground Societies Ignite the Re-Revolution Movement!",
+      "desc": "Emboldened by turmoil inside Russia, underground societies across Caronia launched another armed uprising against protectorate rule as imperial forces mobilize to crush them.",
+      "summary": "Underground Caronian societies rose again in 1905, only to be swiftly suppressed by authorities.",
+      "options": {
+        "join_revolt": { "label": "Join the Uprising", "hint": "Extreme risk · Possible fame, high chance of jail" },
+        "watch": { "label": "Stay on the Sidelines", "hint": "Safe · Lay low" }
+      },
+      "results": {
+        "join_revolt_success": "You covered comrades' retreat before troops closed the net, earning widespread renown (Reputation +8).",
+        "join_revolt_fail_jail": "Authorities swiftly crushed the revolt; police arrested you for 6 months in prison.",
+        "watch_safe": "You held back and watched another uprising fall silent under gunfire."
+      }
+    },
+    "ww1_conscription_1914": {
+      "title": "WWI Auxiliary Conscription",
+      "headline": "War Erupts — The Empire Drafts Auxiliaries to March with Russia!",
+      "desc": "World War I has engulfed the Eastern Front, and the Caronia Empire must muster auxiliary forces alongside the Russian army. Draft notices line every street; every male citizen aged 18 to 45 must decide immediately.",
+      "summary": "Caronian auxiliary forces marched alongside Russian armies to the Eastern Front during World War I.",
+      "options": {
+        "enlist": { "label": "Enlist for {{months}} Months", "hint": "No work and monthly health loss; discharge brings pay, reputation, and medal chance" },
+        "exempt": { "label": "Buy Exemption (10,000 {{symbol}})", "hint": "Safe · Pay to avoid conscription" },
+        "exempt_free": { "label": "Claim Noble Exemption", "hint": "Free exemption for nobles and royalty" },
+        "evade": { "label": "Evade the Draft", "hint": "Avoid deployment · Leaves criminal record and hurts reputation" }
+      },
+      "results": {
+        "enlist_safe": "You enlisted in the Caronian Auxiliary Army for {{months}} months of service and left civilian work behind.",
+        "exempt_exempt_free": "You exercised noble privilege for a free military exemption and remained safely at home.",
+        "exempt_exempt_paid": "You paid 10,000 {{symbol}} to draft officials and secured exemption from frontline service.",
+        "evade_safe": "You hid in the countryside to dodge the draft, leaving a 10-year draft-evasion record (Reputation -3)."
+      }
+    },
+    "deportation_1915": {
+      "title": "Forced Deportation Tragedy",
+      "headline": "Mass Forced Deportation of Ibashshou and Aminoac Civilians",
+      "desc": "As frontline battles intensified, authorities invoked wartime security to forcibly deport vast numbers of Ibashshou and Aminoac civilians from their homelands. The suffering along those marches left an enduring scar in collective memory.",
+      "summary": "Large numbers of Ibashshou and Aminoac civilians were forcibly deported during wartime, leaving a profound historical tragedy."
+    },
+    "independence_1917": {
+      "title": "Break from Russia & Regional Fragmentation",
+      "headline": "Khan Nitang Breaks from Tsarist Russia as Factions Divide the Land!",
+      "desc": "As Tsarist Russia collapsed, Khan Nitang declared Caronia free of Russian suzerainty. With royal authority spent, Divine Eagle remnants, workers' soviets, and regional warlords compete across the provinces for public backing.",
+      "summary": "Khan Nitang declared independence from Tsarist Russia as warlords, societies, and workers' councils fragmented the realm.",
+      "options": {
+        "support_eagle": { "label": "Support the Divine Eagle Army", "hint": "Safe · Declare allegiance for reputation" },
+        "support_soviet": { "label": "Support the Workers' Soviet", "hint": "Safe · Declare allegiance for reputation" },
+        "neutral": { "label": "Remain Neutral", "hint": "Safe · Stay clear of faction strife" }
+      },
+      "results": {
+        "support_eagle_safe": "You openly backed the Divine Eagle Army to restore order, earning Reputation +3 among nationalists.",
+        "support_soviet_safe": "You voiced support for the Workers' Soviet and social reform, earning Reputation +3 among workers and peasants.",
+        "neutral_safe": "Amidst shifting banners, you stayed neutral and avoided taking sides."
+      }
+    },
+    "provisional_soviet_1918": {
+      "title": "Provisional People's Soviet Formed",
+      "headline": "The Aminoac Provisional People's Soviet Is Proclaimed!",
+      "desc": "Workers' delegates and revolutionary groups convened amid the turmoil to proclaim the Aminoac Provisional People's Soviet. The old imperial order totters as a new political force steps onto the stage.",
+      "summary": "The Aminoac Provisional People's Soviet was established, setting up the final showdown with the old imperial crown."
+    },
+    "empire_fall_1920": {
+      "title": "Fall of the Empire & Founding of the Soviet",
+      "headline": "The Caronia Empire Falls — The Aminoac Soviet People's Republic Is Born!",
+      "desc": "In February 1920, the nearly three-century-old Caronia Empire came to an end and the Aminoac Soviet People's Republic was founded. The new regime abolished noble and royal privileges and liquidated Russian-linked banks, opening a new historical chapter.",
+      "summary": "The Caronia Empire fell and the Aminoac Soviet People's Republic was founded; nobles and royalty became commoners and Russian-linked banks were liquidated."
+    }
+  }
+}

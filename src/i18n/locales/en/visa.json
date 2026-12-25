@@ -1,0 +1,369 @@
+{
+  "toast": {
+    "notRegistered": "Please obtain citizenship at Birth Registry first",
+    "passportNoMoney": "Insufficient cash! Imperial passport fee is {{fee}} {{symbol}}",
+    "passportIssued": "Aminoac Empire Passport issued and embossed with the Royal Customs Seal!",
+    "needPassport": "Cannot apply! Please obtain your Imperial Passport under [Passport] first",
+    "alreadyHeld": "You already hold a valid visa for [{{country}}] ({{entries}} entries left)",
+    "visaNoMoney": "Insufficient funds! Total required: {{total}} {{symbol}} (Fee {{cost}} {{symbol}} + Expedite {{expedite}} {{symbol}})",
+    "assetsShort": "Asset verification failed! This visa requires {{amount}} {{symbol}} in personal assets",
+    "approved": "[{{country}} · {{type}}] approved! Official Consular Visa Certificate issued",
+    "invalid": "This visa has expired or has no remaining entries — please apply again",
+    "travelNoMoney": "Insufficient travel funds! First-class ocean liner ticket costs {{fee}} {{symbol}}"
+  },
+  "title": "Visa Office",
+  "tabs": {
+    "hall": "Visas",
+    "travel": "Voyages",
+    "passport": "Passport",
+    "customs": "Stamps",
+    "myVisas": "Held ({{count}})"
+  },
+  "noPassport": {
+    "title": "Imperial Passport Not Yet Issued",
+    "desc": "Before applying for foreign visas or boarding overseas liners, you must register and obtain a valid passport.",
+    "go": "Apply Now"
+  },
+  "search": "Search country, 3-letter code (GBR/USA/PRU), or visa keyword...",
+  "noMatch": "No matching countries or visas found",
+  "clearSearch": "Clear Search",
+  "granted": "Visa Held",
+  "visaCount": "{{count}} visas",
+  "consulate": "{{country}} Consulate",
+  "consulateCount": "Official visas: {{count}}",
+  "backToCountries": "Back",
+  "categories": {
+    "all": "All Types",
+    "business": "Trade & Business",
+    "tourism": "Cultural Travel",
+    "study": "Academic Study",
+    "investment": "Gold Investment",
+    "work": "Industrial Dispatch"
+  },
+  "sorts": {
+    "default": "Recommended",
+    "cost_asc": "Fee: Low to High",
+    "cost_desc": "Fee: High to Low",
+    "duration": "Longest Validity"
+  },
+  "listView": "List View",
+  "gridView": "Grid View",
+  "noVisaInType": "No visas available in this category",
+  "showAllTypes": "Show All Categories",
+  "heldBadge": "Approved & Held",
+  "listMeta": "Valid {{months}} mo · Min Assets {{amount}} {{symbol}}",
+  "detailButton": "Details",
+  "held": "Held",
+  "apply": "Apply",
+  "heldValid": "Active",
+  "validity": "Valid {{months}} months",
+  "requirements": "Eligibility & Requirements:",
+  "perks": "Visa Privileges & Perks:",
+  "heldValidVisa": "Valid Visa Held",
+  "applyNow": "Apply Now",
+  "mine": {
+    "title": "Active Entry & Exit Visas",
+    "count": "Active Visas: {{count}}",
+    "empty": "No valid visas issued yet",
+    "emptyDesc": "Browse [Applications] to submit visa requests; once approved, board a liner for overseas voyages and trade.",
+    "go": "Browse Visas →",
+    "valid": "Active",
+    "expired": "Expired",
+    "entriesLabel": "Entries Left: ",
+    "entries": "{{count}}",
+    "period": "Valid: {{from}} to {{to}}",
+    "travel": "Board Liner"
+  },
+  "travel": {
+    "title": "Imperial Ocean Liner Port (Departures)",
+    "ticket": "Passage: 400 {{symbol}} / voyage",
+    "noticeTitle": "Transoceanic Voyage Notice",
+    "notice": "Hold a valid visa for any destination to sail abroad. Voyages yield overseas trade deals, scholarly insights, foreign customs stamps, and full health recovery.",
+    "ports": "Available Destination Ports:",
+    "empty": "No valid visas available to board",
+    "emptyDesc": "You hold no active visas. Apply for a destination visa under [Applications].",
+    "go": "Apply for a Visa →",
+    "entries": "{{type}} · {{count}} entries remaining",
+    "board": "Board Now (400 {{symbol}})"
+  },
+  "passport": {
+    "authority": "Aminoac Empire Immigration Authority",
+    "valid": "Valid Document",
+    "unissued": "Unissued",
+    "number": "Passport No.",
+    "name": "Full Name",
+    "defaultName": "Imperial Citizen",
+    "nationality": "Nationality",
+    "nationalityValue": "Aminoac Empire (Aminoac)",
+    "rating": "Travel Credit Rating",
+    "ratingValue": "{{score}} (AAA Excellent)",
+    "issuedAt": "Issued: {{date}} · Security Seal Active",
+    "fee": "Issuance fee: 300 {{symbol}}",
+    "apply": "Apply for Passport (300 {{symbol}})",
+    "carried": "Passport Carried"
+  },
+  "customs": {
+    "title": "Customs Stamp Collection",
+    "count": "Stamps Collected: {{count}}",
+    "empty": "No customs stamps yet",
+    "emptyDesc": "Complete overseas voyages or trade trips with a visa to collect official border inspection stamps here."
+  },
+  "detail": {
+    "fee": "Official Fee:",
+    "validity": "Validity:",
+    "minAssets": "Asset Threshold:",
+    "expediteFee": "Expedite Fee:",
+    "months": "{{months}} months",
+    "perks": "Core Visa Privileges:",
+    "held": "You already hold this visa",
+    "applyNormal": "Standard ({{cost}} {{symbol}})",
+    "expedite": "Expedite (+{{fee}} {{symbol}})"
+  },
+  "expedited": "Expedited",
+  "review": {
+    "office": "{{country}} Consulate General · Visa Review Desk",
+    "checking": "Reviewing {{type}}",
+    "step1": "① Submitting travel record and asset proofs...",
+    "step2": "② Consular officer verifying credit (≥ {{amount}} {{symbol}})...",
+    "approved": "Approved",
+    "step3": "③ Issuing certificate with the red Imperial Consular Seal!",
+    "progress": "Consular Review Progress"
+  },
+  "cert": {
+    "title": "Aminoac Empire Immigration · Consular Visa Certificate",
+    "subtitle": "Official Visa Issuance for {{country}}",
+    "stamp": "[CONSULAR SEAL]",
+    "category": "Type: {{category}}",
+    "holder": "Citizen Name",
+    "passport": "Linked Passport",
+    "validity": "Validity & Issue",
+    "entries": "Permitted Entries",
+    "validityValue": "{{months}} mo (until {{date}})",
+    "entriesValue": "{{count}} entries",
+    "perks": "Official Privileges Granted:",
+    "collect": "Collect Certificate",
+    "travel": "Go to [Voyages] & Sail"
+  },
+  "trip": {
+    "title": "Voyage Completed Successfully",
+    "collect": "Claim Rewards & Customs Stamp",
+    "destination": "{{country}} · Overseas Voyage"
+  },
+  "countries": {
+    "GBR": "British Empire",
+    "PRU": "Kingdom of Prussia",
+    "FRA": "French Empire",
+    "USA": "United States of America",
+    "RUS": "Russian Empire",
+    "JPN": "Empire of Japan",
+    "AUT": "Austro-Hungarian Empire",
+    "QNG": "Qing Empire",
+    "ITA": "Kingdom of Italy",
+    "ESP": "Kingdom of Spain",
+    "NLD": "Kingdom of the Netherlands",
+    "CHE": "Swiss Confederation",
+    "SWE": "United Kingdoms of Sweden & Norway",
+    "TUR": "Ottoman Empire",
+    "BRA": "Empire of Brazil"
+  },
+  "visas": {
+    "gbr_london": {
+      "visaType": "City of London & Royal Society Study Visa",
+      "description": "Official British Empire diplomatic visa granting passage to the City of London, Thames ports, and the Royal Society.",
+      "requirements": ["Hold a valid Imperial Passport", "Liquid funds ≥ 4,000 {{symbol}}", "No diplomatic bars"],
+      "benefits": ["Visit the City of London, Oxford, and the Royal Society", "Broadens scholarly prestige and worldly insight", "Chance to acquire British industrial patent licenses"]
+    },
+    "pru_berlin": {
+      "visaType": "Berlin Works & Krupp Heavy Industry Visa",
+      "description": "North German & Prussian heavy-industry dispatch permit opening overseas prospects for engineers and craftsmen.",
+      "requirements": ["Hold a valid Imperial Passport", "Cash reserves ≥ 2,000 {{symbol}}", "Good physical health"],
+      "benefits": ["Postings at Berlin machine works and Ruhr metallurgy plants", "Earn generous engineering stipends +2,800–5,200 {{symbol}} per trip", "Access quotas for precision German lathes"]
+    },
+    "fra_paris": {
+      "visaType": "Paris Cultural & Fontainebleau Salon Visa",
+      "description": "Tourist pass to the capital of European art and fashion — stroll the Seine, Paris Opera, and aristocratic salons.",
+      "requirements": ["Hold a valid Imperial Passport", "Basic travel funds ≥ 1,200 {{symbol}}"],
+      "benefits": ["Walk the Champs-Élysées, Louvre, and Left Bank salons", "Rapidly restores health and vigor (Health +30)", "Collect fine European paintings and luxury curios"]
+    },
+    "usa_ny": {
+      "visaType": "Wall Street Gold & Pacific Railroad Investor Visa",
+      "description": "Gilded Age capital pass to the booming gold rush and transcontinental railway frontier.",
+      "requirements": ["Hold a valid Imperial Passport", "Verified net assets ≥ 20,000 {{symbol}}", "Subscribe to American railroad bonds"],
+      "benefits": ["Long-term stay privileges in New York and San Francisco with 99 entries", "Join Wall Street railroad equities and West Coast gold hedges", "Consular fast-track customs clearance"]
+    },
+    "rus_petersburg": {
+      "visaType": "St. Petersburg Winter Palace Trade Visa",
+      "description": "Official Romanov commercial permit along the Eurasian fur, timber, and bulk commodity corridors.",
+      "requirements": ["Hold a valid Imperial Passport", "Liquid funds ≥ 2,500 {{symbol}}", "No active warrants or pending charges"],
+      "benefits": ["Conduct major trade across St. Petersburg and Moscow", "Secure 2,000–4,500 {{symbol}} fur and bullion orders per voyage", "Boost commercial standing at the Imperial Court"]
+    },
+    "jpn_tokyo": {
+      "visaType": "Meiji Restoration Trade & Heritage Visa",
+      "description": "Foreign trade permit during Japan's Meiji opening, where ancient shogunate heritage meets modern industry.",
+      "requirements": ["Hold a valid Imperial Passport", "Liquid funds ≥ 5,000 {{symbol}}"],
+      "benefits": ["Explore Yokohama Treaty Port, Tokyo, and Kyoto", "High chance of acquiring ukiyo-e prints, antique blades, and curios", "Rejuvenate in Hakone hot springs (Health +35)"]
+    },
+    "aut_vienna": {
+      "visaType": "Vienna Imperial Music & Danube Trade Visa",
+      "description": "Habsburg Dual Monarchy pass to classical opera, waltzes, and the Central European Danube trade hub.",
+      "requirements": ["Hold a valid Imperial Passport", "Liquid funds ≥ 3,000 {{symbol}}"],
+      "benefits": ["Attend waltzes and royal operas at Vienna's Musikverein", "Sign Danube grain and craft contracts (+2,500–4,200 {{symbol}})", "Earn court distinction from the House of Habsburg"]
+    },
+    "qng_shanghai": {
+      "visaType": "Tongzhi Treaty Port Commerce Visa",
+      "description": "Self-Strengthening era commercial permit opening the golden silk, porcelain, and tea trade ports of the East.",
+      "requirements": ["Hold a valid Imperial Passport", "Liquid funds ≥ 3,500 {{symbol}}"],
+      "benefits": ["Inspect Shanghai Customs and Canton's Thirteen Factories", "Source fine silk, porcelain, and Wuyi tribute tea (+3,000–6,000 {{symbol}})", "Stamped by the Imperial Zongli Yamen"]
+    },
+    "ita_rome": {
+      "visaType": "Italian Unification Trade & Heritage Visa",
+      "description": "Diplomatic pass to the newly unified Kingdom of Italy, Mediterranean trade hub and cradle of the Renaissance.",
+      "requirements": ["Hold a valid Imperial Passport", "Liquid funds ≥ 2,800 {{symbol}}"],
+      "benefits": ["Tour the Colosseum, Venice canals, and Florentine halls", "Trade Tuscan olive oil and marble sculptures (+2,400–4,000 {{symbol}})", "Health +25"]
+    },
+    "esp_madrid": {
+      "visaType": "Madrid Royal Chamber & Atlantic Shipping Visa",
+      "description": "Iberian commercial charter linking Mediterranean ports with historic Atlantic maritime routes.",
+      "requirements": ["Hold a valid Imperial Passport", "Liquid funds ≥ 2,200 {{symbol}}"],
+      "benefits": ["Access Strait of Gibraltar and Cadiz ocean shipping lanes", "Contract Iberian cork, citrus, and sherry exports (+2,200–3,800 {{symbol}})"]
+    },
+    "nld_amsterdam": {
+      "visaType": "Amsterdam Bourse & East Indies Spice Visa",
+      "description": "Commercial permit to the historic Low Countries hub of maritime insurance, exchanges, and spice trading.",
+      "requirements": ["Hold a valid Imperial Passport", "Liquid funds ≥ 3,800 {{symbol}}"],
+      "benefits": ["Visit Rotterdam docks and the Amsterdam Diamond Exchange", "Settle Far Eastern nutmeg, clove, and tulip futures (+3,200–5,500 {{symbol}})"]
+    },
+    "che_geneva": {
+      "visaType": "Alpine Sanatorium & Geneva Watchmakers Visa",
+      "description": "Neutral pass to precision horology workshops, private banking, and alpine wellness resorts.",
+      "requirements": ["Hold a valid Imperial Passport", "Liquid funds ≥ 4,500 {{symbol}}"],
+      "benefits": ["Recuperate in alpine resorts for rapid vitality recovery (Health +40)", "Acquire bespoke Geneva watchmaking movement quotas (+3,500–6,000 {{symbol}})"]
+    },
+    "swe_stockholm": {
+      "visaType": "Scandinavian Forestry & Nobel Chemistry Visa",
+      "description": "Nordic industrial pass to premium iron ore, hardy timber, and modern chemical engineering.",
+      "requirements": ["Hold a valid Imperial Passport", "Cash reserves ≥ 2,600 {{symbol}}"],
+      "benefits": ["Survey Kiruna iron mines and Baltic shipbuilding timber", "Collaborate with Alfred Nobel's works on safety explosives (+2,900–4,800 {{symbol}})"]
+    },
+    "tur_istanbul": {
+      "visaType": "Istanbul Golden Horn Grand Bazaar Visa",
+      "description": "Sublime Porte trade permit during the Tanzimat reforms, bridging Europe, Asia, and Africa.",
+      "requirements": ["Hold a valid Imperial Passport", "Liquid funds ≥ 2,600 {{symbol}}"],
+      "benefits": ["Cross the Bosphorus and command Near Eastern caravan routes", "Trade Damascus steel, Persian carpets, and Syrian essences (+2,600–4,600 {{symbol}})"]
+    },
+    "bra_rio": {
+      "visaType": "Rio Coffee Estates & Tropical Rubber Visa",
+      "description": "South American Empire under Dom Pedro II — rich in coffee plantations, sugar, and Amazonian rubber.",
+      "requirements": ["Hold a valid Imperial Passport", "Liquid funds ≥ 12,000 {{symbol}}"],
+      "benefits": ["Invest in São Paulo coffee estates and Amazon rubber exports", "Earn tropical commodity dividends +5,500–9,000 {{symbol}} per trip"]
+    }
+  },
+  "stories": {
+    "GBR": {
+      "items": [
+        "Took afternoon tea with Barings Bank representatives at the London Stock Exchange and closed a major precision steam-parts export deal.",
+        "Invited to lecture at Trinity College, Cambridge, receiving a Victorian Silver Medal and honorarium from the Royal Society.",
+        "Walked the misty Thames docks, buying prime Welsh anthracite and fine pocket watches for a handsome profit."
+      ],
+      "reward": "Trade & academic payout +{{coins}} {{symbol}}, worldly insight, Health +{{health}}"
+    },
+    "PRU": {
+      "items": [
+        "Supervised steam-drill trials at Krupp's Essen foundry and received a generous technical bonus from the mining inspectorate.",
+        "Visited the Royal Berlin Machine Works, securing precision gear-lathe blueprints and a consulting fee."
+      ],
+      "reward": "Industrial engineering stipend +{{coins}} {{symbol}}, Health +{{health}}"
+    },
+    "FRA": {
+      "items": [
+        "Strolled the Champs-Élysées and Tuileries Gardens, sampling Bordeaux vintages with aristocratic artists and fully restoring your spirit.",
+        "Discovered an old master oil painting in a Montmartre gallery and resold it to Parisian collectors at a steep price."
+      ],
+      "reward": "Splendid retreat: Health +{{health}}, art windfall +{{coins}} {{symbol}}"
+    },
+    "USA": {
+      "items": [
+        "Joined the Union Pacific Railroad share issue on Wall Street and reaped hefty capital dividends.",
+        "Toured the California goldfields out of San Francisco, striking a lucrative bullion-refining partnership."
+      ],
+      "reward": "American capital dividends +{{coins}} {{symbol}}, Health +{{health}}"
+    },
+    "RUS": {
+      "items": [
+        "Closed a prime Siberian sable-fur contract with Imperial purveyors along Nevsky Prospekt in St. Petersburg.",
+        "Attended the All-Russian Industrial Exhibition in Moscow and earned an honorary Treasury trade prize."
+      ],
+      "reward": "Eurasian trade profit +{{coins}} {{symbol}}, Health +{{health}}"
+    },
+    "JPN": {
+      "items": [
+        "Signed a raw-silk trade agreement at Yokohama port before unwinding in the soothing hot springs of Hakone.",
+        "Found an heirloom antique blade and rare lacquerware near a Kyoto temple, earning a rich purse of gold."
+      ],
+      "reward": "Health surged +{{health}}, Eastern curios profit +{{coins}} {{symbol}}"
+    },
+    "AUT": {
+      "items": [
+        "Listened to Strauss waltzes at Vienna's Golden Hall and finalized Danube grain futures with Habsburg nobles.",
+        "Served as a guest lecturer at the Vienna School of Applied Arts, earning a royal cultural stipend."
+      ],
+      "reward": "Danube trade payout +{{coins}} {{symbol}}, Health +{{health}}"
+    },
+    "ITA": {
+      "items": [
+        "Explored the Colosseum and Pantheon before securing a Florentine marble sculpture export order.",
+        "Negotiated Mediterranean shipping agreements with Venetian shipyards for a rich commission."
+      ],
+      "reward": "Mediterranean trade payout +{{coins}} {{symbol}}, Health +{{health}}"
+    },
+    "ESP": {
+      "items": [
+        "Signed a wholesale contract for Andalusian sherry and olive oil at the Royal Chamber of Commerce in Madrid.",
+        "Visited historic Cadiz port and secured priority freight allocation on transatlantic steamers."
+      ],
+      "reward": "Spanish trade profit +{{coins}} {{symbol}}, Health +{{health}}"
+    },
+    "NLD": {
+      "items": [
+        "Settled East Indies spice futures on the Amsterdam Exchange at peak spread for a huge profit.",
+        "Toured Rotterdam's shipyards and forged lasting ties with the Royal Dutch Shipping Guild."
+      ],
+      "reward": "Low Countries financial gain +{{coins}} {{symbol}}, Health +{{health}}"
+    },
+    "CHE": {
+      "items": [
+        "Commissioned a tourbillon chronometer in Geneva and breathed crisp alpine air, thoroughly revitalized.",
+        "Met Swiss private banking partners and secured priority confidential bullion custody."
+      ],
+      "reward": "Swiss horology & banking gain +{{coins}} {{symbol}}, Health +{{health}}"
+    },
+    "SWE": {
+      "items": [
+        "Collaborated with Nobel laboratory engineers in Stockholm on improved safety detonators for licensing royalties.",
+        "Signed a long-term supply contract for top-grade Kiruna iron ore."
+      ],
+      "reward": "Nordic industrial dividend +{{coins}} {{symbol}}, Health +{{health}}"
+    },
+    "TUR": {
+      "items": [
+        "Navigated Istanbul's Grand Bazaar, sourcing prized Persian carpets and Damascus blades for a triumphant return.",
+        "Negotiated Silk Road tariff concessions across the Bosphorus with the Ottoman Customs Director."
+      ],
+      "reward": "Near East Silk Road deal +{{coins}} {{symbol}}, Health +{{health}}"
+    },
+    "BRA": {
+      "items": [
+        "Delivered a full shipload of Brazilian coffee beans and raw rubber at Rio de Janeiro harbor for hefty foreign exchange.",
+        "Awarded an Imperial Pioneer decoration and royal trade charter by Emperor Dom Pedro II."
+      ],
+      "reward": "South American commodity dividend +{{coins}} {{symbol}}, Health +{{health}}"
+    },
+    "QNG": {
+      "items": [
+        "Sourced fine Huzhou silk and Jingdezhen blue-and-white porcelain through Shanghai Customs for strong resale returns.",
+        "Toured Canton's Thirteen Factories and received a trade reward plus crates of tribute tea from imperial commissioners."
+      ],
+      "reward": "Eastern silk & tea trade profit +{{coins}} {{symbol}}, Health +{{health}}"
+    }
+  }
+}

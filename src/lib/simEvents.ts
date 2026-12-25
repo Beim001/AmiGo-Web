@@ -1,5 +1,6 @@
 import { CURRENCY } from '../data/seasons';
 import type { LawsuitOutcome } from './court';
+import i18n from '../i18n';
 // 推演系统（undefined.md 第 8–13、24 题）
 // - 每月 50% 概率出现一张事件卡；没抽到时显示「本月无事发生」
 // - 未处理的事件一直保留、不限数量
@@ -66,7 +67,31 @@ export interface SimEventDef {
   title: string;
   headline: string;
   desc: string;
-  icon: 'medal' | 'ring' | 'watch' | 'wallet' | 'snow' | 'herb' | 'alert' | 'water' | 'box' | 'bowl' | 'hand' | 'dice' | 'clock' | 'factory' | 'users' | 'bandage' | 'store' | 'pill' | 'baby';
+  icon:
+    | 'medal'
+    | 'ring'
+    | 'watch'
+    | 'gem'
+    | 'vase'
+    | 'map'
+    | 'scroll'
+    | 'book'
+    | 'wallet'
+    | 'snow'
+    | 'herb'
+    | 'alert'
+    | 'water'
+    | 'box'
+    | 'bowl'
+    | 'hand'
+    | 'dice'
+    | 'clock'
+    | 'factory'
+    | 'users'
+    | 'bandage'
+    | 'store'
+    | 'pill'
+    | 'baby';
   when: (ctx: SimContext) => boolean;
   options: [SimOption, SimOption];
 }
@@ -236,6 +261,69 @@ export const SIM_EVENTS: SimEventDef[] = [
     ],
   },
   {
+    id: 'kin_legacy', title: '机遇', headline: '远方老亲来信托付遗物', icon: 'gem',
+    desc: '一位早年迁往南方的远房老亲辞世，遗嘱中提及留有家族旧物待你亲自前往奔丧清点。',
+    when: (c) => c.age >= 18 && !c.ownedHeirlooms?.includes('kin_locket'),
+    options: [
+      { label: '寄信代为致意', hint: '稳妥', kind: 'safe', result: { text: '你寄去一份慰问信与香烛，此事就此作罢。' } },
+      { label: '亲自奔丧清点遗物', hint: '有风险 · 可能继承旧物', kind: 'risky', chance: 0.65, success: { heirloom: 'kin_locket', text: '老亲的管家把遗嘱中留给你的银质家族怀坠郑重交到你手中。' }, failure: { coins: -1200, text: `长途奔波花去 1,200 ${CURRENCY.symbol} 路费，遗物早已被旁支瓜分一空。` } },
+    ],
+  },
+  {
+    id: 'house_cache', title: '机遇', headline: '修缮老宅时发现中空夹墙', icon: 'vase',
+    desc: `泥瓦匠修补老宅地窖时敲出空响，怀疑墙后藏有旧朝窖藏，拆墙复原需工费 4,000 ${CURRENCY.symbol}。`,
+    when: (c) => c.age >= 20 && c.coins >= 4000 && !c.ownedHeirlooms?.includes('cellar_goblet'),
+    options: [
+      { label: '只做简单修补', hint: '稳妥', kind: 'safe', result: { text: '你让泥瓦匠糊好裂缝，省去一笔开销。' } },
+      { label: `花 4,000 ${CURRENCY.symbol} 拆墙深挖`, hint: '有风险 · 可能发现窖藏', kind: 'risky', requires: 4000, chance: 0.45, success: { coins: -4000, heirloom: 'cellar_goblet', text: '夹墙后藏着一只封存百年的古铜鎏金圣杯！' }, failure: { coins: -4000, text: '拆开后只有几块腐朽的旧木板，白花了一笔工钱。' } },
+    ],
+  },
+  {
+    id: 'caravan_trade', title: '机遇', headline: '过境商队暗中出售古星盘', icon: 'map',
+    desc: `一支来自里海南岸的商队在城郊歇脚，领队愿以 6,000 ${CURRENCY.symbol} 换出随行的一件波斯古星盘，真伪难辨。`,
+    when: (c) => c.age >= 18 && c.coins >= 6000 && !c.ownedHeirlooms?.includes('caravan_astrolabe'),
+    options: [
+      { label: '只看热闹不买', hint: '稳妥', kind: 'safe', result: { text: '你在商队营地逛了一圈便回去了。' } },
+      { label: `出价 6,000 ${CURRENCY.symbol} 换下星盘`, hint: '有风险 · 可能是稀世珍品', kind: 'risky', requires: 6000, chance: 0.5, success: { coins: -6000, heirloom: 'caravan_astrolabe', text: '行家验明这是真品丝路黄铜星盘，堪称稀世珍品！' }, failure: { coins: -6000, text: '仔细擦洗后发现只是近代仿铸的摆件，亏了一笔。' } },
+    ],
+  },
+  {
+    id: 'zhanguo_shuyi_find', title: '机遇', headline: '旧书肆密阁惊现古术伊语孤卷', icon: 'scroll',
+    desc: `一位没落古籍藏家私下拿出一匣以古术伊语书写的百国史卷，称系失传多年的《战国传》原初传本，索价 30,000 ${CURRENCY.symbol}。`,
+    when: (c) => c.age >= 20 && c.coins >= 30000 && !c.ownedHeirlooms?.includes('zhanguo_shuyi'),
+    options: [
+      { label: '婉拒离开', hint: '稳妥', kind: 'safe', result: { text: '你担心遇上赝品，谢绝了这笔交易。' } },
+      { label: `出资 30,000 ${CURRENCY.symbol} 收购古卷`, hint: '高风险 · 可能是传世孤本', kind: 'risky', requires: 30000, chance: 0.35, success: { coins: -30000, heirloom: 'zhanguo_shuyi', text: '经古文字学者考订，此匣确为稀世的《战国传》（古术伊语本）！' }, failure: { coins: -30000, text: '展开后发现只是近代仿写的残页拼凑本，白花了一大笔钱。' } },
+    ],
+  },
+  {
+    id: 'zhanguo_aminoac_find', title: '机遇', headline: '修道院藏书楼清理阿龙时期旧抄', icon: 'book',
+    desc: `城郊古修道院整理地下书库，发掘出一批阿龙帝国时期的古阿米诺斯语典籍，院长愿以 15,000 ${CURRENCY.symbol} 捐资换取整理与受赠资格。`,
+    when: (c) => c.age >= 18 && c.coins >= 15000 && !c.ownedHeirlooms?.includes('zhanguo_old_aminoac'),
+    options: [
+      { label: '只捐少量香火钱', hint: '稳妥', kind: 'safe', result: { text: '你礼貌致意后离开，没有参与旧籍整理。' } },
+      { label: `捐资 15,000 ${CURRENCY.symbol} 资助整理`, hint: '有风险 · 可能获赠古译本', kind: 'risky', requires: 15000, chance: 0.45, success: { coins: -15000, heirloom: 'zhanguo_old_aminoac', text: '书库深处竟藏有一册完整的《战国传》（古阿米诺斯语本），院长郑重赠予你的家族！' }, failure: { coins: -15000, text: '清理出的多为寻常账簿与残破赞美诗，没有寻得珍本。' } },
+    ],
+  },
+  {
+    id: 'dongtu_manual_find', title: '机遇', headline: '古教堂翻修时寻得羊皮营造残卷', icon: 'scroll',
+    desc: `老城教堂拆修钟楼梁柱时从砖匣里翻出一卷泛黄羊皮古籍，传闻记载着东土圣僧当年亲授的营造绝学，教区希望有人出资 12,000 ${CURRENCY.symbol} 协助修缮换取典藏权。`,
+    when: (c) => c.age >= 18 && c.coins >= 12000 && !c.ownedHeirlooms?.includes('dongtu_architecture'),
+    options: [
+      { label: '留给教区自行处置', hint: '稳妥', kind: 'safe', result: { text: '你没有插手此事，照常回家。' } },
+      { label: `捐资 12,000 ${CURRENCY.symbol} 协修换藏`, hint: '有风险 · 可能是东土营造法录', kind: 'risky', requires: 12000, chance: 0.45, success: { coins: -12000, heirloom: 'dongtu_architecture', text: '经工匠与学者共同查验，这正是失传已久的《东土圣僧亲传营造法录》！' }, failure: { coins: -12000, text: '羊皮卷受潮严重，字迹大多漫漶难辨，只得作罢。' } },
+    ],
+  },
+  {
+    id: 'yuantian_scripture_find', title: '机遇', headline: '卡拉库姆行脚学者暗中展示古经', icon: 'book',
+    desc: `一位自卡拉库姆山麓远道而来的行脚学者找上门，称手中有“神使”传下的天原教典籍原本，愿以 25,000 ${CURRENCY.symbol} 托付给重信守诺的家族珍藏。`,
+    when: (c) => c.age >= 20 && c.coins >= 25000 && !c.ownedHeirlooms?.includes('yuantian_scripture'),
+    options: [
+      { label: '谢绝来意', hint: '稳妥', kind: 'safe', result: { text: '你婉拒了行脚学者的请求，他背起行囊悄然离去。' } },
+      { label: `出资 25,000 ${CURRENCY.symbol} 迎请珍藏`, hint: '高风险 · 可能是天原教圣典', kind: 'risky', requires: 25000, chance: 0.35, success: { coins: -25000, heirloom: 'yuantian_scripture', text: '打开丝囊细读，字句古奥宏阔，确系天原教根本典籍《原天神经》！' }, failure: { coins: -25000, text: '学者收钱后连夜失踪，留下的只是一册民间杂抄故事。' } },
+    ],
+  },
+  {
     id: 'grandkids', title: '天伦', headline: '孙辈们来看望你了', icon: 'baby',
     desc: '孩子们带着小孙子小孙女回家，一屋子热热闹闹。',
     when: (c) => c.age >= 60 && c.hasChildren,
@@ -347,7 +435,8 @@ export const readSimRecent = (): Record<string, number> => {
   try {
     const v = JSON.parse(localStorage.getItem(SIM_RECENT_KEY) || '{}');
     return v && typeof v === 'object' ? v : {};
-  } catch {
+  } catch (err) {
+    console.warn('[推演] 读取事件冷却记录失败', err);
     return {};
   }
 };
@@ -355,7 +444,9 @@ export const readSimRecent = (): Record<string, number> => {
 export const recordSimRecent = (defId: string, year: number, month: number) => {
   try {
     localStorage.setItem(SIM_RECENT_KEY, JSON.stringify({ ...readSimRecent(), [defId]: year * 12 + month }));
-  } catch {}
+  } catch (err) {
+    console.warn('[推演] 保存事件冷却记录失败', err);
+  }
 };
 
 export const rollMonthlyEvent = (
@@ -383,11 +474,23 @@ export interface Resolution {
   text: string;
   /** 冒险选项是否成功（稳妥选项为 null） */
   succeeded: boolean | null;
+  /** 声望变动（历史大事件使用） */
+  reputation?: number;
   heirloom?: string;
   /** 入狱（已按概率判定） */
   jail?: { crime: string; months: number };
+  /** 仅记录前科不入狱（如逃避兵役） */
+  criminalRecord?: { crime: string };
   /** 可到法院起诉 */
   lawsuit?: LawsuitOutcome;
+  /** 1878 资助结社获得的秘密结社引荐资格 */
+  grantSecretSociety?: boolean;
+  /** 1914 一战征兵开始服役的月数 */
+  startMilitaryService?: number;
+  /** 历史大事件结构化结算信息 */
+  optionId?: string;
+  outcomeVariant?: string;
+  extraAmount?: number;
 }
 
 /** 按概率判定结果是否入狱，入狱时把说明接在结果文字后 */
@@ -410,4 +513,41 @@ export const resolveOption = (option: SimOption, rng: () => number = Math.random
 
 /** 选项是否因现金不足而不可选 */
 export const optionBlocked = (option: SimOption, coins: number): string | null =>
-  option.requires && coins < option.requires ? `现金不足（需 ${option.requires.toLocaleString()} ${CURRENCY.symbol}）` : null;
+  option.requires && coins < option.requires ? i18n.t('sim:blocked', { amount: option.requires.toLocaleString(), symbol: CURRENCY.symbol }) : null;
+
+/** 返回当前语言下的推演事件卡片文本 */
+export const simEventText = (def: SimEventDef): { title: string; headline: string; desc: string } => {
+  const translate = i18n.t.bind(i18n) as unknown as (key: string, opts?: Record<string, unknown>) => string;
+  const params = { symbol: CURRENCY.symbol };
+  return {
+    title: translate(`sim:events.${def.id}.title`, { ...params, defaultValue: def.title }),
+    headline: translate(`log:simEvents.${def.id}.headline`, { ...params, defaultValue: def.headline }),
+    desc: translate(`sim:events.${def.id}.desc`, { ...params, defaultValue: def.desc }),
+  };
+};
+
+/** 返回当前语言下的推演事件选项文案 */
+export const simOptionText = (def: SimEventDef, idx: number): { label: string; hint: string } => {
+  const translate = i18n.t.bind(i18n) as unknown as (key: string, opts?: Record<string, unknown>) => string;
+  const opt = def.options[idx];
+  const params = { symbol: CURRENCY.symbol };
+  return {
+    label: translate(`log:simEvents.${def.id}.opt${idx}`, { ...params, defaultValue: opt?.label ?? '' }),
+    hint: translate(`sim:events.${def.id}.hint${idx}`, { ...params, defaultValue: opt?.hint ?? '' }),
+  };
+};
+
+/** 返回当前语言下的推演事件结算叙述 */
+export const simResultText = (def: SimEventDef, idx: number, result: Resolution): string => {
+  const translate = i18n.t.bind(i18n) as unknown as (key: string, opts?: Record<string, unknown>) => string;
+  const params = { symbol: CURRENCY.symbol };
+  const key = idx === 0 ? `log:simEvents.${def.id}.r0` : result.succeeded ? `log:simEvents.${def.id}.r1s` : `log:simEvents.${def.id}.r1f`;
+  let text = translate(key, { ...params, defaultValue: result.text });
+  if (result.jail && idx === 1 && !result.succeeded) {
+    const extra = translate(`log:simEvents.${def.id}.r1j`, { ...params, defaultValue: '' });
+    if (extra) {
+      text = `${text}${extra}`;
+    }
+  }
+  return text;
+};

@@ -1,4 +1,6 @@
 import { CURRENCY } from '../data/seasons';
+import i18n from '../i18n';
+import { isSovietEra } from './historicalEvents';
 // 银行：银行列表、利率、历史大事件对贷款利率的影响，以及每月利息结算（纯函数，便于测试）
 //
 // 决定见 undefined.md 第 5 题：
@@ -8,6 +10,16 @@ import { CURRENCY } from '../data/seasons';
 // 理财基金已归档（第 7 题），旧存档中申购过的金额在读取账户时一次性退回存款。
 
 export const BANK_ACCOUNTS_KEY = 'amigo_multi_bank_accounts_v1';
+
+/** 1920 年帝国覆亡后随之停业清算的俄资关联银行 */
+export const RUSSIAN_BANK_IDS = ['russia_invest', 'joint_bank'] as const;
+
+export const isRussianBankId = (bankId: string): boolean =>
+  (RUSSIAN_BANK_IDS as readonly string[]).includes(bankId);
+
+/** 判断指定银行在当前游戏年月是否已因政局剧变停业清算 */
+export const isBankLiquidated = (bankId: string, year: number, month = 1): boolean =>
+  isRussianBankId(bankId) && isSovietEra(year, month);
 
 export interface BankInfo {
   id: string;
@@ -110,9 +122,191 @@ export const depositRateFor = (bank: BankInfo, rng: () => number = Math.random):
 
 export const formatRate = (rate: number) => `${(rate * 100).toFixed(1)}%`;
 
+/** 返回当前语言下的银行信息文本 */
+export const bankText = (bank: BankInfo) => {
+  const translate = i18n.t.bind(i18n) as unknown as (key: string, opts?: Record<string, unknown>) => string;
+  const base = `bank:banks.${bank.id}`;
+  return {
+    name: translate(`${base}.name`, { defaultValue: bank.name }),
+    shortName: translate(`${base}.shortName`, { defaultValue: bank.shortName }),
+    type: translate(`${base}.type`, { defaultValue: bank.type }),
+    rate: translate(`${base}.rate`, { defaultValue: bank.rate }),
+    badge: translate(`${base}.badge`, { defaultValue: bank.badge }),
+    desc: translate(`${base}.desc`, { defaultValue: bank.desc }),
+  };
+};
+
+/** 返回当前语言下的历史利率事件标题与说明 */
+export const rateEventText = (event: RateEvent) => {
+  const translate = i18n.t.bind(i18n) as unknown as (key: string, opts?: Record<string, unknown>) => string;
+  const base = `bank:rateEvents.${event.fromYear}`;
+  return {
+    title: translate(`${base}.title`, { defaultValue: event.title }),
+    desc: translate(`${base}.desc`, { defaultValue: event.desc }),
+  };
+};
+
+const parseBankTimeKey = (rawTime: string): BankTxTimeKey | undefined => {
+  if (rawTime === '刚才' || rawTime === '剛才' || rawTime === 'Just now') {
+    return 'justNow';
+  }
+  if (rawTime === '开户' || rawTime === '開戶' || rawTime === 'Opened') {
+    return 'open';
+  }
+  if (rawTime === '系统' || rawTime === '系統' || rawTime === 'System') {
+    return 'system';
+  }
+  return undefined;
+};
+
+/** 将旧存档纯文本银行流水迁移为结构化翻译键与参数，已具备结构化字段时原样返回 */
+export const migrateBankTransaction = (tx: BankTransaction, bankId: string): BankTransaction => {
+  const nextTimeKey = tx.timeKey ?? parseBankTimeKey(tx.time);
+  if (tx.txKey) {
+    if (nextTimeKey !== tx.timeKey) {
+      return { ...tx, timeKey: nextTimeKey };
+    }
+    return tx;
+  }
+
+  let txKey: BankTxKey | undefined;
+  let txParams: Record<string, string | number> | undefined;
+
+  if (
+    tx.id === 'init' ||
+    tx.title === '存入Bank Of Aminoac储蓄金' ||
+    tx.title === '存入 Bank Of Aminoac 储蓄金' ||
+    tx.title === '存入 Bank Of Aminoac 儲蓄金' ||
+    tx.title === 'Initial deposit at Bank Of Aminoac' ||
+    tx.title === 'Initial deposit to Bank Of Aminoac'
+  ) {
+    txKey = 'init';
+  } else if (tx.title === '存款利息结算' || tx.title === '存款利息結算' || tx.title === 'Deposit interest credited') {
+    txKey = 'interest';
+  } else if (
+    tx.title === '贷款利息扣款' ||
+    tx.title === '貸款利息扣款' ||
+    tx.title === 'Loan interest deducted' ||
+    tx.title === 'Loan interest payment'
+  ) {
+    txKey = 'loanInterest';
+  } else if (
+    tx.title === '理财基金停办，申购本金退回存款' ||
+    tx.title === '理財基金停辦，申購本金退回存款' ||
+    tx.title === 'Archived fund principal refunded to deposits'
+  ) {
+    txKey = 'refund';
+  } else if (
+    tx.title === '俄资银行停业清算' ||
+    tx.title === '俄資銀行停業清算' ||
+    tx.title === 'Russian bank liquidated and closed'
+  ) {
+    txKey = 'liquidated';
+  } else {
+    const capMatch =
+      tx.title.match(/^贷款利息（([^ ]+) ([^ ]+) 无力支付，计入本金）$/) ||
+      tx.title.match(/^貸款利息（([^ ]+) ([^ ]+) 無力支付，計入本金）$/) ||
+      tx.title.match(/^Loan interest \(([^ ]+) ([^ ]+) unpaid, (?:capitalized|added to principal)\)$/);
+    if (capMatch) {
+      txKey = 'loanInterestCap';
+      txParams = { amount: capMatch[1], symbol: capMatch[2] };
+    } else if (/^(?:在 \[.+\] 开立银行账户|在 \[.+\] 開立銀行帳戶|Opened account at \[.+\])$/.test(tx.title)) {
+      txKey = 'opened';
+      txParams = { bankId };
+    } else if (/^(?:存入 \[.+\]|Deposited (?:into|to) \[.+\])$/.test(tx.title)) {
+      txKey = 'deposit';
+      txParams = { bankId };
+    } else if (/^(?:从 \[.+\] 支取现金|從 \[.+\] (?:提領|支取)現金|Withdrew cash from \[.+\])$/.test(tx.title)) {
+      txKey = 'withdraw';
+      txParams = { bankId };
+    } else if (/^(?:申请 \[.+\] 信贷放款|申請 \[.+\] 信貸放款|(?:Borrowed loan|Loan disbursed) from \[.+\])$/.test(tx.title)) {
+      txKey = 'loan';
+      txParams = { bankId };
+    } else if (/^(?:归还 \[.+\] 信贷欠款|歸還 \[.+\] 信貸欠款|Repaid loan (?:at|to) \[.+\])$/.test(tx.title)) {
+      txKey = 'repay';
+      txParams = { bankId };
+    }
+  }
+
+  if (!txKey && nextTimeKey === tx.timeKey) {
+    return tx;
+  }
+  return {
+    ...tx,
+    ...(txKey ? { txKey } : {}),
+    ...(txParams ? { txParams } : {}),
+    ...(nextTimeKey ? { timeKey: nextTimeKey } : {}),
+  };
+};
+
+/** 迁移全部银行账户下的旧纯文本流水，返回新账户表及是否发生变更 */
+export const migrateBankAccounts = (accounts: BankAccounts): { accounts: BankAccounts; changed: boolean } => {
+  let changed = false;
+  const next: BankAccounts = {};
+  for (const [bankId, acc] of Object.entries(accounts)) {
+    if (!acc || !Array.isArray(acc.transactions)) {
+      next[bankId] = acc;
+      continue;
+    }
+    let accChanged = false;
+    const txs = acc.transactions.map((tx) => {
+      const migrated = migrateBankTransaction(tx, bankId);
+      if (migrated !== tx) {
+        accChanged = true;
+      }
+      return migrated;
+    });
+    if (accChanged) {
+      changed = true;
+      next[bankId] = { ...acc, transactions: txs };
+    } else {
+      next[bankId] = acc;
+    }
+  }
+  return { accounts: changed ? next : accounts, changed };
+};
+
+/** 返回当前语言下的银行流水标题与时间（优先使用结构化字段，自动兼容旧存档） */
+export const bankTxText = (tx: BankTransaction, bank: BankInfo): { title: string; time: string } => {
+  const normalized = migrateBankTransaction(tx, bank.id);
+  const targetBank =
+    typeof normalized.txParams?.bankId === 'string'
+      ? BANK_LIST.find((b) => b.id === normalized.txParams?.bankId) ?? bank
+      : bank;
+  const bName = bankText(targetBank).shortName;
+  const time = normalized.timeKey
+    ? (i18n.t(`bank:tx.${normalized.timeKey}` as never, { defaultValue: normalized.time }) as string)
+    : normalized.time;
+
+  if (normalized.txKey) {
+    const title = i18n.t(`bank:tx.${normalized.txKey}` as never, {
+      ...(normalized.txParams ?? {}),
+      bank: bName,
+      defaultValue: normalized.title,
+    }) as string;
+    return { title, time };
+  }
+  return { title: normalized.title, time };
+};
+
 // ---------- 账户数据 ----------
 
 export type BankTxType = 'deposit' | 'withdraw' | 'loan' | 'repay' | 'interest' | 'investment' | 'refund';
+
+export type BankTxKey =
+  | 'init'
+  | 'opened'
+  | 'deposit'
+  | 'withdraw'
+  | 'loan'
+  | 'repay'
+  | 'interest'
+  | 'loanInterest'
+  | 'loanInterestCap'
+  | 'refund'
+  | 'liquidated';
+
+export type BankTxTimeKey = 'justNow' | 'open' | 'system';
 
 export interface BankTransaction {
   id: string;
@@ -122,6 +316,12 @@ export interface BankTransaction {
   time: string;
   /** 理财基金归档时已退款 */
   refunded?: boolean;
+  /** 结构化流水键，随语言切换实时回译 */
+  txKey?: BankTxKey;
+  /** 流水键插值参数（如 bankId、amount、symbol） */
+  txParams?: Record<string, string | number>;
+  /** 结构化时间标记（非年月时间） */
+  timeKey?: BankTxTimeKey;
 }
 
 export interface BankAccountData {
@@ -130,6 +330,8 @@ export interface BankAccountData {
   deposit: number;
   loan: number;
   transactions: BankTransaction[];
+  /** 政局更迭后银行是否已停业清算 */
+  closed?: boolean;
 }
 
 export type BankAccounts = Record<string, BankAccountData>;
@@ -141,7 +343,20 @@ export const buildDefaultAccounts = (bankDeposit: number, bankLoan: number): Ban
     cardNo: 'AMN-8801-9214',
     deposit: bankDeposit,
     loan: bankLoan,
-    transactions: bankDeposit > 0 ? [{ id: 'init', type: 'deposit', title: '存入Bank Of Aminoac储蓄金', amount: bankDeposit, time: '开户' }] : [],
+    transactions:
+      bankDeposit > 0
+        ? [
+            {
+              id: 'init',
+              type: 'deposit',
+              title: '存入Bank Of Aminoac储蓄金',
+              amount: bankDeposit,
+              time: '开户',
+              txKey: 'init',
+              timeKey: 'open',
+            },
+          ]
+        : [],
   },
   aminoac_savings: { opened: false, cardNo: 'AMN-SAV-1029', deposit: 0, loan: 0, transactions: [] },
   russia_invest: { opened: false, cardNo: 'RUS-INV-7731', deposit: 0, loan: 0, transactions: [] },
@@ -164,7 +379,15 @@ export const refundArchivedFunds = (accounts: BankAccounts): { accounts: BankAcc
       ...acc,
       deposit: acc.deposit + amount,
       transactions: [
-        { id: `refund_${id}`, type: 'refund', title: '理财基金停办，申购本金退回存款', amount, time: '系统' },
+        {
+          id: `refund_${id}`,
+          type: 'refund',
+          title: '理财基金停办，申购本金退回存款',
+          amount,
+          time: '系统',
+          txKey: 'refund',
+          timeKey: 'system',
+        },
         ...acc.transactions.map((t) => (t.type === 'investment' ? { ...t, refunded: true } : t)),
       ],
     };
@@ -176,9 +399,18 @@ export const loadAccounts = (bankDeposit: number, bankLoan: number): BankAccount
   let accounts: BankAccounts | null = null;
   try {
     const saved = localStorage.getItem(BANK_ACCOUNTS_KEY);
-    if (saved) accounts = JSON.parse(saved);
-  } catch {}
-  return refundArchivedFunds(accounts ?? buildDefaultAccounts(bankDeposit, bankLoan)).accounts;
+    if (saved) {
+      accounts = JSON.parse(saved);
+    }
+  } catch (err) {
+    console.warn('[银行] 读取账户存档失败', err);
+  }
+  const refunded = refundArchivedFunds(accounts ?? buildDefaultAccounts(bankDeposit, bankLoan));
+  const migrated = migrateBankAccounts(refunded.accounts);
+  if (accounts && (refunded.refunded > 0 || migrated.changed)) {
+    saveAccounts(migrated.accounts);
+  }
+  return migrated.accounts;
 };
 
 export const totalsOf = (accounts: BankAccounts) =>
@@ -194,7 +426,9 @@ export const saveAccounts = (accounts: BankAccounts) => {
     localStorage.setItem(BANK_ACCOUNTS_KEY, JSON.stringify(accounts));
     localStorage.setItem('amigo_bank_deposit', String(totals.deposit));
     localStorage.setItem('amigo_bank_loan', String(totals.loan));
-  } catch {}
+  } catch (err) {
+    console.warn('[银行] 保存账户存档失败', err);
+  }
   return totals;
 };
 
@@ -210,6 +444,55 @@ export interface InterestSettlement {
   capitalized: number;
   event: RateEvent | null;
 }
+
+/** 清算俄资关联银行：存款归零、债务核销并标记停业，记录一笔清算流水 */
+export const liquidateRussianBanks = (
+  accounts: BankAccounts,
+  year: number,
+  month: number,
+): { accounts: BankAccounts; depositCleared: number; loanCleared: number; affectedBanks: string[] } => {
+  const time = `${year}.${month < 10 ? '0' + month : month}`;
+  let depositCleared = 0;
+  let loanCleared = 0;
+  const affectedBanks: string[] = [];
+  const next: BankAccounts = { ...accounts };
+
+  for (const bankId of RUSSIAN_BANK_IDS) {
+    const acc = next[bankId];
+    if (!acc) {
+      continue;
+    }
+    if (acc.closed && acc.deposit === 0 && acc.loan === 0) {
+      continue;
+    }
+    const hadDeposit = acc.opened ? acc.deposit : 0;
+    const hadLoan = acc.opened ? acc.loan : 0;
+    depositCleared += hadDeposit;
+    loanCleared += hadLoan;
+    if (acc.opened) {
+      affectedBanks.push(bankId);
+    }
+    const tx: BankTransaction | null = acc.opened
+      ? {
+          id: `liquidated_${bankId}_${time}`,
+          type: 'withdraw',
+          title: '俄资银行停业清算',
+          amount: hadDeposit > 0 ? -hadDeposit : 0,
+          time,
+          txKey: 'liquidated',
+        }
+      : null;
+    next[bankId] = {
+      ...acc,
+      deposit: 0,
+      loan: 0,
+      closed: true,
+      transactions: tx ? [tx, ...acc.transactions].slice(0, 200) : acc.transactions,
+    };
+  }
+
+  return { accounts: next, depositCleared, loanCleared, affectedBanks };
+};
 
 export const settleMonthlyInterest = (
   accounts: BankAccounts,
@@ -230,8 +513,10 @@ export const settleMonthlyInterest = (
 
   for (const bank of BANK_LIST) {
     const acc = accounts[bank.id];
-    if (!acc) continue;
-    if (!acc.opened) {
+    if (!acc) {
+      continue;
+    }
+    if (!acc.opened || acc.closed || isBankLiquidated(bank.id, year, month)) {
       next[bank.id] = acc;
       continue;
     }
@@ -243,7 +528,14 @@ export const settleMonthlyInterest = (
     if (dInt > 0) {
       deposit += dInt;
       depositInterest += dInt;
-      txs.push({ id: `int_${bank.id}_${time}`, type: 'interest', title: '存款利息结算', amount: dInt, time });
+      txs.push({
+        id: `int_${bank.id}_${time}`,
+        type: 'interest',
+        title: '存款利息结算',
+        amount: dInt,
+        time,
+        txKey: 'interest',
+      });
     }
 
     const lInt = Math.round((loan * loanRateFor(bank, year)) / 12);
@@ -265,6 +557,8 @@ export const settleMonthlyInterest = (
         title: remaining > 0 ? `贷款利息（${remaining.toLocaleString()} ${CURRENCY.symbol} 无力支付，计入本金）` : '贷款利息扣款',
         amount: -lInt,
         time,
+        txKey: remaining > 0 ? 'loanInterestCap' : 'loanInterest',
+        ...(remaining > 0 ? { txParams: { amount: remaining.toLocaleString(), symbol: CURRENCY.symbol } } : {}),
       });
     }
 

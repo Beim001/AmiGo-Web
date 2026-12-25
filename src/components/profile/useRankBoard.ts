@@ -6,34 +6,36 @@ import i18n from '../../i18n';
 // 状态由 ProfileModal 持有，切换标签页后仍保留所选榜单与周期；只在「排行榜」标签页打开时刷新。
 
 const getFallbackRankList = (boardNum: number, currentName: string, myCoins: number, simScore = 0) => {
+  const youSuffix = i18n.t('profile:rank.youSuffix');
+  const myNick = `${currentName}${youSuffix}`;
   if (boardNum === 1) {
     const baseList = [
-      { rank: 1, score: 9850000, nickname: '亚历山大·瓦伦丁', avatar: '' },
-      { rank: 2, score: 5200000, nickname: '维克多·工匠大师', avatar: '' },
-      { rank: 3, score: 3100000, nickname: '哔哩哔哩高级硬币官', avatar: '' },
-      { rank: 4, score: myCoins, nickname: currentName + ' (你)', avatar: '' },
-      { rank: 5, score: 890000, nickname: '罗兰船长', avatar: '' },
-      { rank: 6, score: 650000, nickname: '卡罗尼亚女伯爵', avatar: '' },
-      { rank: 7, score: 420000, nickname: '蒸汽机械师埃里克', avatar: '' },
+      { rank: 1, score: 9850000, nickname: i18n.t('profile:rank.fallback.wealth.n1'), avatar: '' },
+      { rank: 2, score: 5200000, nickname: i18n.t('profile:rank.fallback.wealth.n2'), avatar: '' },
+      { rank: 3, score: 3100000, nickname: i18n.t('profile:rank.fallback.wealth.n3'), avatar: '' },
+      { rank: 4, score: myCoins, nickname: myNick, avatar: '' },
+      { rank: 5, score: 890000, nickname: i18n.t('profile:rank.fallback.wealth.n4'), avatar: '' },
+      { rank: 6, score: 650000, nickname: i18n.t('profile:rank.fallback.wealth.n5'), avatar: '' },
+      { rank: 7, score: 420000, nickname: i18n.t('profile:rank.fallback.wealth.n6'), avatar: '' },
     ];
     baseList.sort((a, b) => b.score - a.score);
     const sortedList = baseList.map((item, idx) => ({ ...item, rank: idx + 1 }));
-    const myItem = sortedList.find((i) => i.nickname.includes('(你)'));
+    const myItem = sortedList.find((i) => i.nickname === myNick);
     return {
       list: sortedList,
       myRank: { ranked: true, rank: myItem ? myItem.rank : 4, score: myCoins },
     };
   } else {
     const baseList = [
-      { rank: 1, score: 25800, nickname: '皇家竞技场常胜皇', avatar: '' },
-      { rank: 2, score: 21000, nickname: '齿轮战术家', avatar: '' },
-      { rank: 3, score: simScore, nickname: currentName + ' (你)', avatar: '' },
-      { rank: 4, score: 15200, nickname: '卡罗尼亚突击兵', avatar: '' },
-      { rank: 5, score: 9800, nickname: '萌新机械师', avatar: '' },
+      { rank: 1, score: 25800, nickname: i18n.t('profile:rank.fallback.sim.n1'), avatar: '' },
+      { rank: 2, score: 21000, nickname: i18n.t('profile:rank.fallback.sim.n2'), avatar: '' },
+      { rank: 3, score: simScore, nickname: myNick, avatar: '' },
+      { rank: 4, score: 15200, nickname: i18n.t('profile:rank.fallback.sim.n3'), avatar: '' },
+      { rank: 5, score: 9800, nickname: i18n.t('profile:rank.fallback.sim.n4'), avatar: '' },
     ];
     baseList.sort((a, b) => b.score - a.score);
     const sortedList = baseList.map((item, idx) => ({ ...item, rank: idx + 1 }));
-    const myItem = sortedList.find((i) => i.nickname.includes('(你)'));
+    const myItem = sortedList.find((i) => i.nickname === myNick);
     return {
       list: sortedList,
       myRank: { ranked: true, rank: myItem ? myItem.rank : 3, score: simScore },

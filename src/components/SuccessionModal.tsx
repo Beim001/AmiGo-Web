@@ -2,6 +2,8 @@ import React, { useState } from 'react';
 import { Crown, RotateCcw, Users } from 'lucide-react';
 import { HeirCandidate, HEIR_MIN_AGE } from '../lib/family';
 import { useTranslation } from 'react-i18next';
+import { genderLabel } from '../i18n';
+import { relationLabel } from '../lib/kinship';
 
 export interface SuccessionModalProps {
   /** 去世的主角 */
@@ -37,7 +39,7 @@ export const SuccessionModal: React.FC<SuccessionModalProps> = ({ deceasedName, 
               </div>
               <div className="min-w-0">
                 <div className="text-white font-black text-xs truncate">{h.name}</div>
-                <div className="text-gray-400 text-[10px] font-bold">{t('heirMeta', { relation: h.relation, gender: h.gender, age: h.age })}</div>
+                <div className="text-gray-400 text-[10px] font-bold">{t('heirMeta', { relation: relationLabel(h.relation), gender: genderLabel(h.gender), age: h.age })}</div>
               </div>
             </div>
             <button
@@ -96,7 +98,7 @@ export const SuccessionModal: React.FC<SuccessionModalProps> = ({ deceasedName, 
         <div className="fixed inset-0 z-[120] bg-black/70 flex items-center justify-center p-4">
           <div className="bg-[#2d2f3d] border-4 border-black rounded-2xl p-4 max-w-xs w-full space-y-3 text-white">
             <p className="text-sm font-black text-center">
-              {confirm === 'restart' ? t('confirmRestart') : t('confirmHeir', { relation: confirm.relation, name: confirm.name })}
+              {confirm === 'restart' ? t('confirmRestart') : t('confirmHeir', { relation: relationLabel(confirm.relation), name: confirm.name })}
             </p>
             <div className="grid grid-cols-2 gap-2">
               <button onClick={() => setConfirm(null)} className="bg-gray-600 hover:bg-gray-500 text-white text-xs font-black py-2 rounded-xl border-2 border-black cursor-pointer">

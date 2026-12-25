@@ -9,6 +9,7 @@
 // - 服刑与前科都是个人的：传承后继承人不受影响；重置人生清空。
 
 import { loadStored, saveStored } from './storage';
+import i18n from '../i18n';
 
 export const JAIL_REPUTATION = -5;
 export const PRISON_HEALTH_LOSS = 5;
@@ -91,6 +92,18 @@ export const bribeMonths = (p: PrisonState, coins: number) => Math.min(p.monthsL
 
 /** 狱中禁止的行为提示 */
 export const PRISON_BLOCK_TEXT = '正在狱中服刑，出狱后才能办理';
+
+/** 返回当前语言下的狱中拦截提示 */
+export const prisonBlockText = (): string => i18n.t('prison:blocked');
+
+/** 返回当前语言下的罪名文案 */
+export const crimeLabel = (crime: string): string => {
+  const translate = i18n.t.bind(i18n) as unknown as (key: string, opts?: Record<string, unknown>) => string;
+  return translate(`prison:crimes.${crime}`, { defaultValue: crime });
+};
+
+/** 返回当前语言下的前科限制岗位类别名 */
+export const barredJobCategoryLabel = (): string => i18n.t('prison:barredCategory');
 
 /** 前科：是否被这个岗位拒绝 */
 export const barredByRecord = (job: { category: string }, record: boolean) => record && job.category === BARRED_JOB_CATEGORY;

@@ -2,6 +2,7 @@
 //
 import { rollGift, type GiftQuality } from './gifts';
 import { CURRENCY } from '../data/seasons';
+import i18n from '../i18n';
 
 // 规则：
 // - 每抽按概率出一个品质：限定 1%、稀有 6%、高级 13%（总出服饰概率 20%，与旧版一致）；
@@ -18,6 +19,9 @@ export const RARITY_LABEL: Record<Rarity, string> = {
   rare: '稀有',
   limited: '限定',
 };
+
+/** 返回当前语言下的抽卡稀有度标签 */
+export const rarityLabel = (rarity: Rarity): string => i18n.t(`shop:rarities.${rarity}`);
 
 export const GACHA_RATES: Record<Rarity, number> = {
   limited: 0.01,

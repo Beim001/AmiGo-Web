@@ -1,3 +1,4 @@
+import i18n from '../i18n';
 // 疾病（undefined.md 第 20 题）：每月按年龄段概率患病，患病期间每月额外扣健康，直到在医院治愈或自愈
 
 export type AgeGroup = 'child' | 'adult' | 'middle' | 'elder';
@@ -57,7 +58,15 @@ export const RECOVERY_IMMUNITY = 0.5;
 export const ANTIBODY_INHERIT = 0.3;
 
 export const diseaseById = (id: string) => DISEASES.find((d) => d.id === id);
-export const antibodyNames = (ids: string[] | undefined) => (ids ?? []).map((id) => diseaseById(id)?.name ?? id);
+
+/** 返回当前语言下的疾病名称 */
+export const diseaseLabel = (id: string): string => {
+  const fallback = diseaseById(id)?.name ?? id;
+  const translate = i18n.t.bind(i18n) as unknown as (key: string, opts?: Record<string, unknown>) => string;
+  return translate(`hospital:diseases.${id}`, { defaultValue: fallback });
+};
+
+export const antibodyNames = (ids: string[] | undefined) => (ids ?? []).map((id) => diseaseLabel(id));
 
 /** 当年已经问世的疫苗 */
 export const vaccinesAvailable = (year: number) => DISEASES.filter((d) => d.vaccineYear !== undefined && year >= d.vaccineYear);

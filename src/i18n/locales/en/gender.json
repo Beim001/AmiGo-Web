@@ -1,0 +1,28 @@
+{
+  "toast": {
+    "notRegistered": "❌ Please complete Birth Registration to obtain citizenship first",
+    "same": "Your legal gender is already [{{gender}}]; no change needed",
+    "noMoney": "❌ Insufficient cash! Fee is {{fee}} {{symbol}}, you have {{coins}} {{symbol}}",
+    "changed": "Legal gender updated to [{{gender}}]! Fee paid: {{fee}} {{symbol}}"
+  },
+  "title": "Gender Rights",
+  "unregistered": {
+    "title": "Birth Not Yet Registered",
+    "desc": "You have not registered as a citizen yet. Please complete Birth Registration before applying for a legal gender update.",
+    "go": "Go to Birth Registration"
+  },
+  "citizen": "Legal Citizen Status",
+  "age": "(Age {{age}})",
+  "legalFemale": "Legal Gender: Female",
+  "legalMale": "Legal Gender: Male",
+  "status": "Citizen Status",
+  "effective": "Active",
+  "fee": "Processing Fee",
+  "changeTitle": "Update Legal Gender",
+  "immediate": "Takes effect immediately upon confirmation",
+  "male": "Identify as Male",
+  "female": "Identify as Female",
+  "current": "Current Gender",
+  "alreadyIs": "Legal gender is already [{{gender}}]",
+  "confirm": "Confirm Change to [{{gender}}] (Pay {{fee}} {{symbol}})"
+}

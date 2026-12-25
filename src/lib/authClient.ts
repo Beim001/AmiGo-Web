@@ -154,6 +154,11 @@ export interface SeasonBoard {
 export const submitSeasonScore = (body: { season: string; score: number; completedMs: number | null; lazy: boolean; cheat: boolean }) =>
   call<{ score: number; completedMs: number | null }>('/season/score', { method: 'PUT', body: JSON.stringify(body) });
 
+/** 兑换测试码前向服务器永久登记当前赛季作弊标记，失败时不允许本地激活测试码 */
+export const markServerSeasonCheat = async (): Promise<void> => {
+  await post<{ ok: true }>('/season/cheat');
+};
+
 /** 读取赛季排行：score 积分榜，speed 全成就速通榜 */
 export const fetchSeasonBoard = (season: string, board: SeasonBoardId) =>
   call<SeasonBoard>(`/season/leaderboard?season=${encodeURIComponent(season)}&board=${board}`);

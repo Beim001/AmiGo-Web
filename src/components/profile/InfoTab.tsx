@@ -1,7 +1,7 @@
 import { Shield, Award, Sparkles, Ticket } from 'lucide-react';
-import { traitNames, traitById } from '../../lib/traits';
-import { reputationLevel } from '../../lib/reputation';
-import { JOB_POSITIONS } from '../JobModal';
+import { traitNames, traitText } from '../../lib/traits';
+import { reputationLevelLabel } from '../../lib/reputation';
+import { JOB_POSITIONS, jobText } from '../JobModal';
 import type { ProfileModalProps } from '../ProfileModal';
 import { CURRENCY } from '../../data/seasons';
 import { CLOTHING_COUPON_USES } from '../../lib/clothingCoupon';
@@ -42,7 +42,7 @@ export const InfoTab = ({ originLabel, currentJob, propertySummary, playerTraits
           <div className="flex justify-between items-center bg-[#21232e] p-2.5 rounded-xl border border-black">
             <span className="text-gray-400">{t('info.job')}</span>
             <span className={currentJob ? 'text-sky-300 font-black' : 'text-gray-500 font-black'}>
-              {currentJob ? t('info.jobValue', { department: currentJob.department, title: currentJob.title }) : t('info.unemployed')}
+              {currentJob ? t('info.jobValue', { department: jobText(currentJob).department, title: jobText(currentJob).title }) : t('info.unemployed')}
             </span>
           </div>
           <div className="flex justify-between items-center bg-[#21232e] p-2.5 rounded-xl border border-black">
@@ -63,7 +63,7 @@ export const InfoTab = ({ originLabel, currentJob, propertySummary, playerTraits
             playerTraits.map((id) => (
               <span key={id} className="bg-fuchsia-500/20 text-fuchsia-200 text-[11px] font-black px-2 py-1 rounded-lg border border-fuchsia-500/50">
                 ✦ {traitNames([id])[0]}
-                <span className="text-fuchsia-300/70 font-bold ml-1">{traitById(id)?.desc}</span>
+                <span className="text-fuchsia-300/70 font-bold ml-1">{traitText(id).desc}</span>
               </span>
             ))
           ) : (
@@ -73,7 +73,7 @@ export const InfoTab = ({ originLabel, currentJob, propertySummary, playerTraits
         <div className="bg-[#21232e] p-2.5 rounded-xl border border-black text-xs font-bold space-y-2">
           <div className="flex justify-between">
             <span className="text-gray-400">{t('info.reputation')}</span>
-            <span className="text-yellow-400 font-black">{reputation} / 100 · {reputationLevel(reputation)}</span>
+            <span className="text-yellow-400 font-black">{reputation} / 100 · {reputationLevelLabel(reputation)}</span>
           </div>
           <div className="text-[10px] text-gray-400">{t('info.charityRule', { symbol: CURRENCY.symbol })}</div>
           <div className="grid grid-cols-3 gap-1.5">

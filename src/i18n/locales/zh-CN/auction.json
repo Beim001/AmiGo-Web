@@ -17,6 +17,32 @@
   "customBid": "自定义出价，至少 {{min}}",
   "bid": "出价",
   "pass": "放弃",
+  "tabs": {
+    "buy": "竞拍拍品",
+    "consign": "委托拍卖 ({{count}})"
+  },
+  "curioBadge": "普通古玩",
+  "curioNote": "普通古玩计入家族资产，不计入传家宝收藏图鉴与声望。",
+  "viewOrigin": "查看由来",
+  "repBonus": "声望 +{{rep}}",
   "won": "🎉 以 {{paid}} {{symbol}} 拍得，已收入家族传家宝",
-  "lost": "已结束：被其他竞买人以 {{price}} {{symbol}} 拍走"
+  "wonCurio": "🎉 以 {{paid}} {{symbol}} 拍得，已计入家族普通古玩资产",
+  "lost": "已结束：被其他竞买人以 {{price}} {{symbol}} 拍走",
+  "consign": {
+    "rules": "可将家族已拥有的传家宝交由拍卖行委托出售：按估价 {{minPct}}%–{{maxPct}}% 随机成交，并扣除 {{feePct}}% 佣金。售出后将扣回该件传家宝对应的品质声望，拍品会回流拍卖池，日后仍可能再次拍回。瓦伦丁祖传三件不可出售。",
+    "empty": "家族目前没有可展示的传家宝。",
+    "estimate": "估价 {{value}} {{symbol}} · 预计扣佣实得 {{minNet}}–{{maxNet}} {{symbol}}",
+    "sourceMeta": "{{source}} · {{year}} 年获得",
+    "sellButton": "委托拍卖",
+    "confirmButton": "确认出售（声望 -{{rep}}）",
+    "confirmButtonNoRep": "确认出售",
+    "cancel": "取消",
+    "ancestralLocked": "祖传 · 不可出售"
+  },
+  "errors": {
+    "closed": "这件拍品已经结束竞拍",
+    "alreadyLeading": "你已经是最高出价者",
+    "tooLow": "出价不能低于 {{min}} {{symbol}}",
+    "belowStart": "出价不能低于起拍价 {{start}} {{symbol}}"
+  }
 }

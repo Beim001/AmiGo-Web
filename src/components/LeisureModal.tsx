@@ -1,8 +1,9 @@
-import React, { useState } from 'react';
+import React, { Suspense, lazy, useCallback, useState } from 'react';
 import { ChevronLeft, Gamepad2 } from 'lucide-react';
 import { CurrencyIcon } from './CurrencyIcon';
 import { CURRENCY } from '../data/seasons';
 import {
+  ELEGANT_REP,
   LEISURES,
   LeisureDef,
   LeisureId,
@@ -16,9 +17,11 @@ import {
   compete,
   competeBlocked,
   contendersFor,
+  leisureText,
   loadFightingCock,
   loadLeisureRecord,
   maxBet,
+  monthIndex,
   resolveBet,
   saveFightingCock,
   saveLeisureRecord,
@@ -28,9 +31,15 @@ import {
   COCKFIGHT_ENTRY_FEE,
 } from '../lib/leisure';
 import { loadVehicles } from '../lib/vehicles';
-import { addLifeLog } from '../lib/lifeLog';
-import { isInPrison, PRISON_BLOCK_TEXT, RAID_CHANCE } from '../lib/prison';
+import { unlockAchievement } from '../lib/achievements';
+import { addLifeLog, type LifeLogI18n } from '../lib/lifeLog';
+import { isInPrison, prisonBlockText, RAID_CHANCE } from '../lib/prison';
 import { useTranslation } from 'react-i18next';
+import { livingHorsesOf, loadStableState, syncVehiclesToStable } from '../features/horse-racing/horseStable';
+
+const HorseRacingModal = lazy(() =>
+  import('../features/horse-racing/HorseRacingModal').then((m) => ({ default: m.HorseRacingModal })),
+);
 
 // 文娱休闲（第 67.10 题）：剧院、赌场、赛马、斗鸡、斗牛、摔跤，每项每月一次；观赛下注或亲自上场
 
@@ -73,6 +82,7 @@ export const LeisureModal: React.FC<LeisureModalProps> = ({ onClose, coins, setC
   const [betInput, setBetInput] = useState(String(MIN_BET * 10));
   const [result, setResult] = useState<string | null>(null);
   const [toast, setToast] = useState<string | null>(null);
+  const [showHorseRacing, setShowHorseRacing] = useState(false);
   const showToast = (msg: string) => {
     setToast(msg);
     setTimeout(() => setToast((prev) => (prev === msg ? null : prev)), 2500);
@@ -80,78 +90,170 @@ export const LeisureModal: React.FC<LeisureModalProps> = ({ onClose, coins, setC
   const money = (n: number) => `${n.toLocaleString()} ${CURRENCY.symbol}`;
   const amount = Math.floor(Number(betInput));
   const vehicles = loadVehicles();
+  const stablePreview = syncVehiclesToStable(loadStableState(), vehicles, gameYear, gameMonth);
 
   /** 记下本月已参加，并结算雅俗声望；返回声望变化的说明 */
-  const markVisit = (id: LeisureId): string => {
-    const v = visitLeisure(record, id, gameYear, gameMonth);
-    setRecord(v.record);
-    saveLeisureRecord(v.record);
-    if (v.rep) changeReputation(v.rep);
-    return v.rep ? `，声望 ${v.rep > 0 ? '+' : ''}${v.rep}` : '';
-  };
+  const markVisit = useCallback(
+    (id: LeisureId): string => {
+      let repDelta = 0;
+      setRecord((prev) => {
+        const v = visitLeisure(prev, id, gameYear, gameMonth);
+        repDelta = v.rep;
+        saveLeisureRecord(v.record);
+        return v.record;
+      });
+      if (repDelta) {
+        changeReputation(repDelta);
+      }
+      return repDelta ? t('result.repDelta', { delta: `${repDelta > 0 ? '+' : ''}${repDelta}` }) : '';
+    },
+    [changeReputation, gameMonth, gameYear, t],
+  );
+
+  const handleMarkHorseRaceBetVisit = useCallback(() => markVisit('horse_race'), [markVisit]);
+
+  /** 赛马正式赛只结算每月一次的雅事声望，不封锁同月购票押注 */
+  const handleGrantElegantRep = useCallback(() => {
+    const m = monthIndex(gameYear, gameMonth);
+    let granted = false;
+    setRecord((prev) => {
+      if (prev.elegantRep === m) {
+        return prev;
+      }
+      granted = true;
+      const next: LeisureRecord = { ...prev, elegantRep: m };
+      saveLeisureRecord(next);
+      return next;
+    });
+    if (granted) {
+      changeReputation(ELEGANT_REP);
+    }
+  }, [changeReputation, gameMonth, gameYear]);
 
   /** 狱中不能去文娱场所（第 67.7 题） */
   const jailed = () => {
-    if (!isInPrison()) return false;
-    showToast(`⛓️ ${PRISON_BLOCK_TEXT}`);
+    if (!isInPrison()) {
+      return false;
+    }
+    showToast(`⛓️ ${prisonBlockText()}`);
     return true;
   };
 
   /** 赌场、斗鸡场遇上巡捕查抄：赌注没收，拘留 1 个月（第 67.7 题） */
   const raided = (def: LeisureDef, stake: number) => {
-    if ((def.id !== 'casino' && def.id !== 'cockfight') || Math.random() >= RAID_CHANCE) return false;
-    if (stake > 0) setCoins((prev) => prev - stake);
+    if ((def.id !== 'casino' && def.id !== 'cockfight') || Math.random() >= RAID_CHANCE) {
+      return false;
+    }
+    if (stake > 0) {
+      setCoins((prev) => prev - stake);
+    }
     markVisit(def.id);
     const msg = onJail('聚众赌博', 1);
-    finish(def, `巡捕突然查抄${def.venue}${stake > 0 ? `，${money(stake)} 赌注被没收` : ''}，${msg.replace('⛓️ ', '')}`, false);
+    const lt = leisureText(def);
+    const jailMsg = msg.replace('⛓️ ', '');
+    finish(
+      def,
+      stake > 0
+        ? t('result.raidedStake', { venue: lt.venue, stake: money(stake), jail: jailMsg })
+        : t('result.raided', { venue: lt.venue, jail: jailMsg }),
+      false,
+    );
     showToast(msg);
     return true;
   };
 
-  const finish = (def: LeisureDef, text: string, log: boolean) => {
-    setResult(`【${def.name}】${text}`);
-    if (log) addLifeLog('财富', `${def.name}：${text.split('，')[0]}`, text);
+  const finish = (def: LeisureDef, text: string, log: boolean, i18nMeta?: LifeLogI18n) => {
+    const lt = leisureText(def);
+    setResult(t('result.banner', { name: lt.name, text }));
+    if (log) {
+      addLifeLog('财富', `${def.name}：${text.split(/[，,]/)[0]}`, text, undefined, i18nMeta);
+    }
   };
 
   const watchTheater = (def: LeisureDef) => {
-    if (jailed()) return;
-    if (!isRegistered) return showToast(t('toast.notRegistered'));
-    if (coins < THEATER_COST) return showToast(t('toast.noMoney', { cost: money(THEATER_COST) }));
+    if (jailed()) {
+      return;
+    }
+    if (!isRegistered) {
+      return showToast(t('toast.notRegistered'));
+    }
+    if (coins < THEATER_COST) {
+      return showToast(t('toast.noMoney', { cost: money(THEATER_COST) }));
+    }
     setCoins((prev) => prev - THEATER_COST);
     setHealth((h) => Math.min(100, h + THEATER_HEALTH));
-    finish(def, `在${def.venue}看了一场戏，健康 +${THEATER_HEALTH}${markVisit(def.id)}`, false);
+    const lt = leisureText(def);
+    finish(def, t('result.theaterDone', { venue: lt.venue, health: THEATER_HEALTH, rep: markVisit(def.id) }), false);
   };
 
   const bet = (def: LeisureDef, pick: number) => {
-    if (jailed()) return;
+    if (jailed()) {
+      return;
+    }
     const blocked = betBlocked({ isRegistered, age, coins, amount });
-    if (blocked) return showToast(blocked);
-    if (raided(def, amount)) return;
+    if (blocked) {
+      return showToast(blocked);
+    }
+    if (raided(def, amount)) {
+      return;
+    }
     const contenders = contendersFor(def.id, gameYear, gameMonth);
     const r = resolveBet(contenders, pick, amount);
     setCoins((prev) => prev - amount + r.payout);
     const repText = markVisit(def.id);
-    const outcome = r.payout > 0 ? `押中「${contenders[pick].name}」，赢回 ${money(r.payout)}` : `押「${contenders[pick].name}」，开出「${contenders[r.winner].name}」，输掉 ${money(amount)}`;
-    finish(def, `${outcome}${repText}`, amount >= 10_000);
+    const outcome =
+      r.payout > 0
+        ? t('result.betWon', { pick: contenders[pick].name, payout: money(r.payout), rep: repText })
+        : t('result.betLost', { pick: contenders[pick].name, winner: contenders[r.winner].name, amount: money(amount), rep: repText });
+    finish(
+      def,
+      outcome,
+      amount >= 10_000,
+      r.payout > 0
+        ? { key: 'leisureBetWon', params: { leisureId: def.id, venue: def.name, pick: contenders[pick].name, payout: money(r.payout) } }
+        : { key: 'leisureBetLost', params: { leisureId: def.id, venue: def.name, pick: contenders[pick].name, winner: contenders[r.winner].name, amount: money(amount) } },
+    );
   };
 
   const enter = (def: LeisureDef) => {
     const ctx = { isRegistered, age, health, coins, vehicles, hasCock };
-    if (jailed()) return;
+    if (jailed()) {
+      return;
+    }
     const blocked = competeBlocked(def.id, ctx);
-    if (blocked) return showToast(blocked);
-    if (raided(def, 0)) return;
+    if (blocked) {
+      return showToast(blocked);
+    }
+    if (raided(def, 0)) {
+      return;
+    }
     const r = compete(def.id, ctx);
-    if (r.coins) setCoins((prev) => prev + r.coins);
-    if (r.health) setHealth((h) => Math.max(0, Math.min(100, h + r.health)));
-    if (r.rep) changeReputation(r.rep);
+    if (r.won) {
+      unlockAchievement('leisure_champion');
+    }
+    if (r.coins) {
+      setCoins((prev) => prev + r.coins);
+    }
+    if (r.health) {
+      setHealth((h) => Math.max(0, Math.min(100, h + r.health)));
+    }
+    if (r.rep) {
+      changeReputation(r.rep);
+    }
     if (r.lostCock) {
       setHasCock(false);
       saveFightingCock(false);
     }
     const repText = markVisit(def.id);
-    const extra = [r.health ? `健康 ${r.health}` : '', r.rep ? `声望 +${r.rep}` : ''].filter(Boolean).join('，');
-    finish(def, `${r.text}${extra ? `，${extra}` : ''}${repText}`, true);
+    const sep = t('listSeparator', { ns: 'common' });
+    const extra = [
+      r.health ? t('result.healthDelta', { delta: r.health }) : '',
+      r.rep ? t('result.repGain', { rep: r.rep }) : '',
+    ]
+      .filter(Boolean)
+      .join(sep);
+    const fullText = `${r.text}${extra ? `${sep}${extra}` : ''}${repText}`;
+    finish(def, fullText, true, { key: 'leisureCompete', params: { leisureId: def.id, venue: def.name, headline: fullText.split(/[，,]/)[0], text: fullText } });
   };
 
   const buyCock = () => {
@@ -170,6 +272,24 @@ export const LeisureModal: React.FC<LeisureModalProps> = ({ onClose, coins, setC
 
   return (
     <div className="absolute inset-0 bg-[#161822] flex flex-col z-50 animate-in slide-in-from-bottom-4 duration-200 overflow-hidden font-sans text-white">
+      {showHorseRacing && (
+        <Suspense fallback={null}>
+          <HorseRacingModal
+            onClose={() => setShowHorseRacing(false)}
+            coins={coins}
+            setCoins={setCoins}
+            changeReputation={changeReputation}
+            isRegistered={isRegistered}
+            age={age}
+            gameYear={gameYear}
+            gameMonth={gameMonth}
+            vehicles={vehicles}
+            leisureRecord={record}
+            onMarkHorseRaceBetVisit={handleMarkHorseRaceBetVisit}
+            onGrantElegantRep={handleGrantElegantRep}
+          />
+        </Suspense>
+      )}
       {toast && (
         <div className="absolute top-16 left-1/2 -translate-x-1/2 z-50 bg-black/95 text-amber-300 border-2 border-amber-500 text-xs font-black px-4 py-2 rounded-xl shadow-[0_4px_12px_rgba(0,0,0,0.8)] text-center max-w-[85%]">
           {toast}
@@ -216,27 +336,49 @@ export const LeisureModal: React.FC<LeisureModalProps> = ({ onClose, coins, setC
         </div>
 
         {LEISURES.map((def) => {
+          const lt = leisureText(def);
           const visited = visitedThisMonth(record, def.id, gameYear, gameMonth);
           const [tasteKey, tasteColor] = TASTE_LABEL[def.taste];
           const tasteText = t(tasteKey);
           const competeHint = def.id in COMPETE_HINT ? t(COMPETE_HINT[def.id as keyof typeof COMPETE_HINT], { fee: COMPETE_FEE[def.id]?.toLocaleString() }) : '';
-          const contenders = def.id === 'theater' ? [] : contendersFor(def.id, gameYear, gameMonth);
-          const canCompete = def.id !== 'theater' && def.id !== 'casino';
+          const contenders = def.id === 'theater' || def.id === 'horse_race' ? [] : contendersFor(def.id, gameYear, gameMonth);
+          const canCompete = def.id !== 'theater' && def.id !== 'casino' && def.id !== 'horse_race';
           const competeReason = canCompete ? competeBlocked(def.id, { isRegistered, age, health, coins, vehicles, hasCock }) : null;
           return (
-            <div key={def.id} className={`bg-[#21232e] border-2 border-black rounded-xl p-3 shadow-[0_2px_0_#000] space-y-2 ${visited ? 'opacity-60' : ''}`}>
+            <div key={def.id} className={`bg-[#21232e] border-2 border-black rounded-xl p-3 shadow-[0_2px_0_#000] space-y-2 ${visited && def.id !== 'horse_race' ? 'opacity-60' : ''}`}>
               <div>
                 <div className="flex items-center justify-between gap-2">
                   <div className="text-white font-black text-sm">
-                    {def.name} <span className="text-[10px] text-gray-400 font-bold">· {def.venue}</span>
+                    {lt.name} <span className="text-[10px] text-gray-400 font-bold">· {lt.venue}</span>
                   </div>
-                  {visited && <span className="text-[10px] text-gray-300 font-black shrink-0">{t('visited')}</span>}
+                  {visited && def.id !== 'horse_race' && <span className="text-[10px] text-gray-300 font-black shrink-0">{t('visited')}</span>}
                 </div>
-                <div className="text-[10px] text-gray-400 font-bold mt-0.5">{def.desc}</div>
+                <div className="text-[10px] text-gray-400 font-bold mt-0.5">{lt.desc}</div>
                 <div className={`text-[10px] font-black mt-0.5 ${tasteColor}`}>{tasteText}</div>
               </div>
 
-              {def.id === 'theater' ? (
+              {def.id === 'horse_race' ? (
+                <div className="space-y-2 pt-1">
+                  <div className="text-[10px] text-amber-200 font-bold bg-[#181a24] px-2.5 py-1.5 rounded-xl border border-black">
+                    {t('horseRacingSummary', {
+                      horses: livingHorsesOf(stablePreview).length,
+                      attempts: stablePreview.savedAttempts,
+                      max: stablePreview.maxAttempts,
+                    })}
+                  </div>
+                  <button
+                    onClick={() => {
+                      if (jailed()) {
+                        return;
+                      }
+                      setShowHorseRacing(true);
+                    }}
+                    className={btn}
+                  >
+                    {t('enterHorseRacing')}
+                  </button>
+                </div>
+              ) : def.id === 'theater' ? (
                 <button onClick={() => watchTheater(def)} disabled={visited} className={btn}>
                   {t('theater', { cost: money(THEATER_COST), health: THEATER_HEALTH })}
                 </button>

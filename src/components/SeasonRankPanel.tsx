@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Timer, Trophy, RefreshCw, Flag, ShieldAlert } from 'lucide-react';
 import { currentSeason, pastSeasons, SeasonDef } from '../data/seasons';
+import { seasonText } from '../i18n';
 import {
   AuthError,
   fetchSeasonBoard,
@@ -116,19 +117,19 @@ export const SeasonRankPanel: React.FC<SeasonRankPanelProps> = ({ mode, mine, ca
             >
               {past.map((s) => (
                 <option key={s.id} value={s.id}>
-                  {s.name}
+                  {seasonText(s).name}
                 </option>
               ))}
             </select>
           ) : (
-            <span className="text-white font-black text-sm">{season.name}</span>
+            <span className="text-white font-black text-sm">{seasonText(season).name}</span>
           )}
           <button onClick={load} className="text-gray-300 hover:text-white flex items-center gap-1 text-[10px] font-black cursor-pointer">
             <RefreshCw size={12} className={loading ? 'animate-spin text-yellow-400' : ''} /> {t('refresh')}
           </button>
         </div>
         <div className="text-[10px] text-gray-400 font-bold">
-          {t('meta', { version: season.version, start: season.startAt.slice(0, 10), desc: season.desc })}
+          {t('meta', { version: season.version, start: season.startAt.slice(0, 10), desc: seasonText(season).desc })}
         </div>
       </div>
 

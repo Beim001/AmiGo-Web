@@ -1,19 +1,12 @@
 import React from 'react';
 import { useTranslation } from 'react-i18next';
-import type { Game } from '../hooks/useGameState';
-import type { Overlays } from '../hooks/useOverlays';
-import type { useSimpleMode } from '../hooks/useSimpleMode';
-import type { AppUser } from '../lib/bilibiliToy';
-import type { SocialClass } from '../lib/lineage';
-import type { FamilyOrigin } from '../lib/family';
-import type { DiseaseInfo } from '../lib/disease';
-import type { Resolution } from '../lib/simEvents';
-import type { rankFamilies } from '../lib/familyRank';
-import { getHeirlooms } from '../lib/family';
-import { readChildJob } from '../lib/lineage';
-import { readLifeLog } from '../lib/lifeLog';
+import { useGameApp } from '../contexts/GameAppContext';
+import { childJobText, classLabel, readChildJob } from '../lib/lineage';
+import { diseaseLabel } from '../lib/disease';
+import { getCurios, getHeirlooms } from '../lib/family';
+import { readLifeLog, resolveLifeLogText } from '../lib/lifeLog';
 import { MAINTENANCE_COST } from '../lib/traits';
-import { JOB_POSITIONS, readCurrentJobId } from './JobModal';
+import { JOB_POSITIONS, jobText, readCurrentJobId } from './JobModal';
 import { SimpleModeView } from './SimpleModeView';
 import { TopBar } from './TopBar';
 import { RoleTab } from './RoleTab';
@@ -25,43 +18,56 @@ import { BottomNav } from './BottomNav';
 
 /**
  * 游戏主界面：简洁模式下是一屏视图，完整模式下是顶部栏、当前标签页与底部导航。
- * 打开弹窗都经由 overlays；推进月份、处理推演、传位等会改动多处状态的操作由 App 以回调传入。
  */
-export interface GameWorkspaceProps {
-  game: Game;
-  overlays: Overlays;
-  simple: ReturnType<typeof useSimpleMode>;
-  simpleMode: boolean;
-  setSimpleMode: React.Dispatch<React.SetStateAction<boolean>>;
-  activeTab: string;
-  setActiveTab: (tab: string) => void;
-  authUser: AppUser | null;
-  avatarContent: React.ReactNode;
-  currentAge: number;
-  playerOccupation: string;
-  familyClass: SocialClass;
-  familyOrigin: FamilyOrigin;
-  currentDisease: DiseaseInfo | null;
-  familyRanking: ReturnType<typeof rankFamilies>;
-  familyCohesion: number;
-  familyWealth: number;
-  showToast: (msg: string) => void;
-  onOpenSuccession: () => void;
-  handleNextMonth: () => void;
-  handleResetLife: () => void;
-  handleSimResolve: (uid: string, optionIndex: number) => Resolution | null;
-  handleRetire: (heirId: string) => string | null;
-}
-
-export const GameWorkspace: React.FC<GameWorkspaceProps> = (props) => {
+export const GameWorkspace: React.FC = () => {
   const { t } = useTranslation('app');
-  const { game, overlays, simple, currentAge, familyClass, familyOrigin, currentDisease, showToast, onOpenSuccession, handleNextMonth } = props;
-  const { isRegistered, gender, playerName, coins, health, gameYear, gameMonth, equippedClothing, bankDeposit, family, playerTraits, reputation, guardianship, simEvents, simScore, simQuiet, auction, appearance, giftInventory, antibodies } = game.state;
+  const { t: tLog } = useTranslation('log');
+  const {
+    game,
+    derived,
+    overlays,
+    authUser,
+    avatar,
+    simple,
+    maintenance,
+    simpleMode,
+    setSimpleMode,
+    activeTab,
+    setActiveTab,
+    showToast,
+    actions,
+  } = useGameApp();
+
+  const {
+    isRegistered,
+    gender,
+    playerName,
+    coins,
+    health,
+    gameYear,
+    gameMonth,
+    equippedClothing,
+    bankDeposit,
+    family,
+    playerTraits,
+    reputation,
+    guardianship,
+    simEvents,
+    simScore,
+    simQuiet,
+    militaryService,
+    auction,
+    appearance,
+    giftInventory,
+    antibodies,
+  } = game.state;
   const { setCoins, setHealth, setFamily, setGiftInventory } = game.setters;
+  const { currentAge, playerOccupation, familyClass, familyOrigin, currentDisease, familyRanking, familyCohesion, familyWealth, familyInfluence } =
+    derived;
   const { open } = overlays;
   const auctionOpen = !!auction && auction.year === gameYear && auction.month === gameMonth;
 
-  if (props.simpleMode) {
+  if (simpleMode) {
     return (
       <SimpleModeView
         isRegistered={isRegistered}
@@ -72,16 +78,32 @@ export const GameWorkspace: React.FC<GameWorkspaceProps> = (props) => {
         deposit={bankDeposit}
         year={gameYear}
         month={gameMonth}
-        familyLabel={isRegistered ? t('familyLabel', { surname: familyOrigin.surname, classLabel: familyClass.label }) : ''}
-        diseaseName={currentDisease?.name ?? null}
+        familyLabel={
+          isRegistered ? t('familyLabel', { surname: familyOrigin.surname, classLabel: classLabel(familyClass.id) }) : ''
+        }
+        diseaseName={currentDisease ? diseaseLabel(currentDisease.id) : null}
+        militaryMonthsLeft={militaryService?.monthsLeft}
         jobTitle={(() => {
+          if (militaryService) {
+            return playerOccupation;
+          }
           const id = readCurrentJobId();
-          const j = id ? JOB_POSITIONS.find((x) => x.id === id) : null;
-          return j ? j.title : readChildJob()?.title ?? null;
+          const job = id ? JOB_POSITIONS.find((x) => x.id === id) : null;
+          if (job) {
+            return jobText(job).title;
+          }
+          const cj = readChildJob();
+          return cj ? childJobText(cj).title : null;
         })()}
         spouseName={family.spouse?.name ?? null}
         childrenCount={family.children.length}
-        recent={readLifeLog().slice(-6).reverse().map((e) => ({ title: `${e.year}.${e.month} ${e.title}`, detail: e.desc }))}
+        recent={readLifeLog()
+          .slice(-6)
+          .reverse()
+          .map((e) => {
+            const resolved = resolveLifeLogText(e, tLog);
+            return { title: `${e.year}.${e.month} ${resolved.title}`, detail: resolved.desc };
+          })}
         lastSummary={[...simple.simpleAutoNotes, ...simple.simpleMonthNotes]}
         card={simple.simpleCard}
         onChoose={simple.handleSimpleChoose}
@@ -94,14 +116,14 @@ export const GameWorkspace: React.FC<GameWorkspaceProps> = (props) => {
         onRegister={() => open('birth')}
         onExit={() => {
           simple.setSimpleRemaining(0);
-          props.setSimpleMode(false);
+          setSimpleMode(false);
         }}
         advanceRemaining={simple.simpleRemaining}
         onAdvance={(n) => simple.setSimpleRemaining(n)}
         onStopAdvance={() => simple.setSimpleRemaining(0)}
         maintenanceCost={MAINTENANCE_COST}
-        fertilityText={simple.fertilityText}
-        onMaintenance={() => showToast(simple.handleMaintenance('self'))}
+        fertilityText={maintenance.fertilityText}
+        onMaintenance={() => showToast(maintenance.handleMaintenance('self'))}
       />
     );
   }
@@ -115,11 +137,11 @@ export const GameWorkspace: React.FC<GameWorkspaceProps> = (props) => {
         onOpenBank={() => open('bank')}
         onOpenWealthChart={() => open('wealthChart')}
         onOpenAuth={() => open('auth')}
-        authUser={props.authUser}
-        avatarContent={props.avatarContent}
+        authUser={authUser}
+        avatarContent={avatar.renderAvatarContent()}
       />
 
-      {props.activeTab === 'role' && (
+      {activeTab === 'role' && (
         <RoleTab
           onOpenShop={() => open('shop')}
           onOpenBank={() => open('bank')}
@@ -127,7 +149,7 @@ export const GameWorkspace: React.FC<GameWorkspaceProps> = (props) => {
           onOpenHospital={() => open('hospital')}
           onOpenGender={() => open('gender')}
           onOpenCalendar={() => open('calendar')}
-          onNextMonth={handleNextMonth}
+          onNextMonth={actions.handleNextMonth}
           onGoToBirthRegistration={() => open('birth')}
           equippedClothing={equippedClothing}
           coins={coins}
@@ -139,11 +161,12 @@ export const GameWorkspace: React.FC<GameWorkspaceProps> = (props) => {
           age={currentAge}
           appearance={appearance}
           childrenCount={family.children.length}
-          diseaseName={currentDisease?.name}
-          onOpenSuccession={onOpenSuccession}
+          diseaseName={currentDisease ? diseaseLabel(currentDisease.id) : undefined}
+          militaryService={militaryService}
+          onOpenSuccession={actions.openSuccession}
         />
       )}
-      {props.activeTab === 'bag' && (
+      {activeTab === 'bag' && (
         <FunctTab
           onOpenBank={() => open('bank')}
           onOpenStock={() => open('stock')}
@@ -154,6 +177,7 @@ export const GameWorkspace: React.FC<GameWorkspaceProps> = (props) => {
           onOpenLeisure={() => open('leisure')}
           onOpenPrison={() => open('prison')}
           onOpenCourt={() => open('court')}
+          onOpenMovement={() => open('movement')}
           onOpenBirth={() => open('birth')}
           onOpenGender={() => open('gender')}
           onOpenHousing={() => open('housing')}
@@ -162,34 +186,38 @@ export const GameWorkspace: React.FC<GameWorkspaceProps> = (props) => {
           onOpenMarriage={() => open('marriage')}
         />
       )}
-      {props.activeTab === 'combat' && (
+      {activeTab === 'combat' && (
         <SimTab
           isRegistered={isRegistered}
           health={health}
           age={currentAge}
+          gender={gender}
+          classId={familyClass.id}
           playerName={playerName}
           gameYear={gameYear}
           gameMonth={gameMonth}
+          militaryService={militaryService}
           onGoToBirthRegistration={() => open('birth')}
-          onResetLife={props.handleResetLife}
-          onOpenSuccession={onOpenSuccession}
+          onResetLife={actions.handleResetLife}
+          onOpenSuccession={actions.openSuccession}
           events={simEvents}
           coins={coins}
           simScore={simScore}
           quietMessage={simQuiet}
-          onResolve={props.handleSimResolve}
+          onResolve={actions.handleSimResolve}
           auctionOpen={auctionOpen}
           onOpenAuction={() => open('auction')}
+          onOpenMovement={() => open('movement')}
         />
       )}
-      {props.activeTab === 'log' && <LogTab isRegistered={isRegistered} />}
-      {props.activeTab === 'map' && (
+      {activeTab === 'log' && <LogTab isRegistered={isRegistered} authUser={authUser} />}
+      {activeTab === 'map' && (
         <FamilyTab
           isRegistered={isRegistered}
           playerName={playerName}
           gender={gender}
           age={currentAge}
-          playerOccupation={props.playerOccupation}
+          playerOccupation={playerOccupation}
           gameYear={gameYear}
           gameMonth={gameMonth}
           coins={coins}
@@ -201,15 +229,17 @@ export const GameWorkspace: React.FC<GameWorkspaceProps> = (props) => {
           onGoToBirthRegistration={() => open('birth')}
           playerTraits={playerTraits}
           reputation={reputation}
-          ranking={props.familyRanking}
-          cohesion={props.familyCohesion}
-          wealth={props.familyWealth}
+          familyInfluence={familyInfluence}
+          ranking={familyRanking}
+          cohesion={familyCohesion}
+          wealth={familyWealth}
           guardianship={guardianship}
           heirlooms={getHeirlooms(family)}
+          curios={getCurios(family)}
           giftInventory={giftInventory}
           lazy={simple.usedSimpleMode}
           playerAntibodies={antibodies}
-          onRetireTo={props.handleRetire}
+          onRetireTo={actions.handleRetire}
           playerAppearance={appearance}
           equippedClothing={equippedClothing}
           setGiftInventory={setGiftInventory}
@@ -218,7 +248,7 @@ export const GameWorkspace: React.FC<GameWorkspaceProps> = (props) => {
         />
       )}
 
-      <BottomNav activeTab={props.activeTab} setActiveTab={props.setActiveTab} />
+      <BottomNav activeTab={activeTab} setActiveTab={setActiveTab} />
     </>
   );
 };

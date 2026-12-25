@@ -1,5 +1,17 @@
-import { describe, expect, it } from 'vitest';
-import { BANK_LIST, BankAccounts, buildDefaultAccounts, loanRateFor, refundArchivedFunds, settleMonthlyInterest } from './bank';
+import { afterEach, describe, expect, it } from 'vitest';
+import { DEFAULT_LANGUAGE, changeLanguage } from '../i18n';
+import {
+  BANK_ACCOUNTS_KEY,
+  BANK_LIST,
+  BankAccounts,
+  bankTxText,
+  buildDefaultAccounts,
+  loadAccounts,
+  loanRateFor,
+  migrateBankTransaction,
+  refundArchivedFunds,
+  settleMonthlyInterest,
+} from './bank';
 
 const MAIN = BANK_LIST[0];
 const QUIET_YEAR = 1870;
@@ -73,5 +85,51 @@ describe('理财基金归档退款', () => {
     expect(once.accounts[MAIN.id].deposit).toBe(6000);
     expect(twice.refunded).toBe(0);
     expect(twice.accounts[MAIN.id].deposit).toBe(6000);
+  });
+});
+
+describe('银行流水结构化翻译键与旧存档迁移', () => {
+  afterEach(async () => {
+    localStorage.clear();
+    await changeLanguage(DEFAULT_LANGUAGE);
+  });
+
+  it('旧存档纯文本流水自动迁移为结构化键并在三语间实时切换', async () => {
+    const legacyAccounts = buildDefaultAccounts(0, 0);
+    legacyAccounts.aminoac_savings = {
+      opened: true,
+      cardNo: 'AMN-SAV-1029',
+      deposit: 5000,
+      loan: 1000,
+      transactions: [
+        { id: 't1', type: 'deposit', title: '存入 [阿米诺斯储蓄银行]', amount: 5000, time: '刚才' },
+        { id: 't2', type: 'repay', title: '贷款利息（120 ₽ 无力支付，计入本金）', amount: -120, time: '1872.03' },
+        { id: 't3', type: 'loan', title: 'Borrowed loan from [Aminoac Savings Bank]', amount: 1000, time: 'Just now' },
+      ],
+    };
+    localStorage.setItem(BANK_ACCOUNTS_KEY, JSON.stringify(legacyAccounts));
+
+    const loaded = loadAccounts(0, 0);
+    const txs = loaded.aminoac_savings.transactions;
+    expect(txs[0]).toMatchObject({ txKey: 'deposit', timeKey: 'justNow' });
+    expect(txs[1]).toMatchObject({ txKey: 'loanInterestCap', txParams: { amount: '120', symbol: '₽' } });
+    expect(txs[2]).toMatchObject({ txKey: 'loan', timeKey: 'justNow' });
+
+    const savingsBank = BANK_LIST.find((b) => b.id === 'aminoac_savings')!;
+    await changeLanguage('en');
+    expect(bankTxText(txs[0], savingsBank)).toEqual({ title: 'Deposited into [Aminoac Savings Bank]', time: 'Just now' });
+    expect(bankTxText(txs[1], savingsBank).title).toContain('120 ₽');
+    expect(bankTxText(txs[1], savingsBank).title).not.toMatch(/[\u4e00-\u9fff]/);
+
+    await changeLanguage('zh-TW');
+    expect(bankTxText(txs[0], savingsBank)).toEqual({ title: '存入 [阿米諾斯儲蓄銀行]', time: '剛才' });
+    expect(bankTxText(txs[2], savingsBank).title).toBe('申請 [阿米諾斯儲蓄銀行] 信貸放款');
+  });
+
+  it('利息结算自动写入结构化键', () => {
+    const r = settleMonthlyInterest(withLoan(120_000, 100_000), 100_000, QUIET_YEAR, 5);
+    const interestTx = r.accounts[MAIN.id].transactions.find((t) => t.type === 'interest');
+    expect(interestTx?.txKey).toBe('interest');
+    expect(migrateBankTransaction(interestTx!, MAIN.id)).toBe(interestTx);
   });
 });

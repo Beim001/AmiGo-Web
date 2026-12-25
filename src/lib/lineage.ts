@@ -3,6 +3,8 @@
 import { FamilyMemberDef, FamilyOrigin, Gender, Kin, VALENTINE_MEMBERS, pick, relationFor } from './family';
 import { randomFullName } from './names';
 import { familiesActiveIn } from '../data/fixedFamilies';
+import { isSovietEra } from './historicalEvents';
+import i18n from '../i18n';
 
 export type ClassId = 'beggar' | 'commoner' | 'modest' | 'middle' | 'merchant' | 'noble' | 'royal';
 
@@ -111,10 +113,22 @@ export const PROMOTIONS: Promotion[] = [
 
 export const nextPromotion = (classId: string): Promotion | undefined => PROMOTIONS.find((p) => p.from === classId);
 
-/** 满足门槛时返回晋升信息，否则 undefined */
-export const checkPromotion = (classId: string, netWorth: number, reputation: number): Promotion | undefined => {
+/** 满足门槛时返回晋升信息，否则 undefined；进入阿苏时期后不再允许受封贵族爵位 */
+export const checkPromotion = (
+  classId: string,
+  netWorth: number,
+  reputation: number,
+  year?: number,
+  month = 1,
+): Promotion | undefined => {
   const p = nextPromotion(classId);
-  return p && netWorth >= p.minNetWorth && reputation >= p.minReputation ? p : undefined;
+  if (!p) {
+    return undefined;
+  }
+  if (p.to === 'noble' && year !== undefined && isSovietEra(year, month)) {
+    return undefined;
+  }
+  return netWorth >= p.minNetWorth && reputation >= p.minReputation ? p : undefined;
 };
 
 // ---------- 主角寿命（第 51 题，默认值） ----------
@@ -157,6 +171,36 @@ export const checkDemotion = (classId: string, netWorth: number, streak: number,
 
 export const classById = (id: string | undefined): SocialClass =>
   SOCIAL_CLASSES.find((c) => c.id === id) ?? SOCIAL_CLASSES.find((c) => c.id === 'noble')!;
+
+/** 返回当前语言下的家族阶层名（兼容传入阶层 id 或中文名） */
+export const classLabel = (idOrLabel: string | undefined): string => {
+  const cls = SOCIAL_CLASSES.find((c) => c.id === idOrLabel || c.label === idOrLabel) ?? classById(idOrLabel);
+  const translate = i18n.t.bind(i18n) as unknown as (key: string, opts?: Record<string, unknown>) => string;
+  return translate(`game:classes.${cls.id}`, { defaultValue: cls.label });
+};
+
+/** 返回当前语言下的阶层晋升说明 */
+export const promotionReason = (from: ClassId, fallback = ''): string => {
+  const translate = i18n.t.bind(i18n) as unknown as (key: string, opts?: Record<string, unknown>) => string;
+  return translate(`game:promotions.${from}`, { defaultValue: fallback });
+};
+
+/** 返回当前语言下的童工标题与描述 */
+export const childJobText = (job: ChildJob): { title: string; desc: string } => {
+  const translate = i18n.t.bind(i18n) as unknown as (key: string, opts?: Record<string, unknown>) => string;
+  return {
+    title: translate(`game:childJobs.${job.id}.title`, { defaultValue: job.title }),
+    desc: translate(`game:childJobs.${job.id}.desc`, { defaultValue: job.desc }),
+  };
+};
+
+/** 返回当前语言下的无业身份名 */
+export const idleOccupationLabel = (classId: string, age: number): string => {
+  if (classId === 'beggar') {
+    return age < BEGGAR_CHILD_UNTIL ? i18n.t('game:idleOccupation.beggarChild') : i18n.t('game:idleOccupation.unemployed');
+  }
+  return age < 18 ? i18n.t('game:idleOccupation.student') : i18n.t('game:idleOccupation.unemployed');
+};
 
 export const rollClass = (rng: () => number = Math.random): SocialClass => {
   let r = rng();

@@ -45,5 +45,38 @@
   "hire": "雇佣",
   "slaveMarket": "奴隶市场",
   "slaveMarketDesc": "身价 {{price}}，每月口粮 {{food}}；声望 {{rep}}，可能逃跑；{{year}} 年帝国灭亡后废除。",
-  "buySlave": "买下"
+  "buySlave": "买下",
+  "licenses": {
+    "carriage": "马车执照",
+    "car": "汽车执照"
+  },
+  "kinds": {
+    "horse": "马匹",
+    "vehicle": "车辆",
+    "special": "游艇与特种",
+    "estate": "产业"
+  },
+  "vehicles": {
+    "draft_horses": { "name": "挽马（一对）", "desc": "壮实耐劳的挽马，套上马车才能出行。" },
+    "riding_horse": { "name": "骑乘马", "desc": "温顺的骑乘马，不用马车也能代步。" },
+    "thoroughbred": { "name": "名驹", "desc": "血统纯正的阿哈尔捷金名驹，权贵竞相收藏。" },
+    "carriage": { "name": "四轮马车", "desc": "轻便四轮马车，需配挽马，由持照的本人或车夫驾驶。" },
+    "car": { "name": "汽车", "desc": "从欧洲进口的内燃机汽车，需持汽车执照驾驶。" },
+    "yacht": { "name": "蒸汽游艇", "desc": "停泊在厅和港的私人蒸汽游艇，宴请宾客的排场。" },
+    "tank": { "name": "坦克", "desc": "大战中出现的履带装甲车，退役后流入私人收藏。" },
+    "helicopter": { "name": "直升飞机", "desc": "能垂直起降的旋翼飞机。" },
+    "ranch": { "name": "马场", "desc": "城郊的家族马场，繁育幼马出售，战乱年份军马抢手。" }
+  },
+  "blocked": {
+    "notRegistered": "请先完成出生登记",
+    "alreadyLicensed": "已持有{{name}}",
+    "licenseYear": "{{year}} 年后才开设{{name}}考试",
+    "licenseAge": "年满 {{min}} 岁才能报考（当前 {{age}} 岁）",
+    "examFeeShort": "考试费不足：需要 {{fee}}",
+    "alreadyOwned": "家里已有{{name}}",
+    "vehicleYear": "{{year}} 年后才有{{name}}出售",
+    "cashShort": "现金不足：需要 {{price}}",
+    "hasCoachman": "家里已经有车夫",
+    "slaveAbolished": "帝国灭亡后奴隶买卖已被废除"
+  }
 }

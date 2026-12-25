@@ -1,0 +1,82 @@
+{
+  "toast": {
+    "licensed": "🪪 Obtained {{name}}",
+    "boughtRep": "Purchased {{name}}, Reputation +{{rep}}",
+    "bought": "Purchased {{name}}",
+    "sold": "Sold {{name}}, received +{{amount}}",
+    "notRegistered": "Please complete Birth Registration first",
+    "hasCoachman": "You already have a coachman",
+    "hired": "Hired coachman {{name}}, monthly wage {{wage}}",
+    "boughtSlave": "Bought coachman {{name}}, Reputation {{rep}}",
+    "freed": "Freed {{name}}, Reputation +{{rep}}",
+    "fired": "Dismissed coachman {{name}}"
+  },
+  "tabs": {
+    "license": "Licenses",
+    "market": "Stables",
+    "coachman": "Coachman"
+  },
+  "title": "Licenses & Stables",
+  "travelling": "🐎 Travelling by carriage or mount: Health +{{bonus}} in months upkeep is paid",
+  "walking": "🚶 Currently travelling on foot",
+  "rules": "Carriages require draft horses and either your own license or a coachman; automobiles require an automobile license; riding horses and thoroughbreds can be ridden directly. Horses and vehicles cost 1% of their price in monthly upkeep. Mounts, vehicles, and coachmen belong to the family across generations; licenses are personal and heirs must retake exams.",
+  "examAge": "Eligible from age {{age}}. A carriage license qualifies you for the Coachman job.",
+  "examFee": "Exam fee {{fee}}",
+  "examFrom": " · Available from {{year}}",
+  "owned": "✅ Licensed",
+  "takeExam": "Take Exam",
+  "resale": "Resale {{price}}",
+  "reputation": " · Reputation +{{rep}}",
+  "ranch": " · Monthly horse-breeding dividends (×1.5 in wartime); {{chance}}% chance of equine plague (vet fee {{fee}})",
+  "upkeep": " · Upkeep {{fee}}/mo",
+  "locked": "Unavailable in this era (from {{year}})",
+  "sell": "Sell",
+  "buy": "Buy",
+  "coachmanHired": "Hired Coachman: {{name}}",
+  "coachmanSlave": "Enslaved Coachman: {{name}}",
+  "noCoachman": "No coachman in the household",
+  "hiredDesc": "Wage {{wage}}/mo; quits if unpaid",
+  "slaveDesc": "Rations {{food}}/mo; may escape each month, higher risk during unrest or missed rations",
+  "coachmanHint": "A coachman can drive your carriage even if you do not hold a carriage license",
+  "free": "Grant Freedom",
+  "fire": "Dismiss",
+  "hireTitle": "Hire a Coachman",
+  "hireDesc": "Hire an experienced driver from the carriage guild at {{wage}}/mo.",
+  "hire": "Hire",
+  "slaveMarket": "Slave Market",
+  "slaveMarketDesc": "Price {{price}}, rations {{food}}/mo; Reputation {{rep}}, escape risk; abolished after the empire falls in {{year}}.",
+  "buySlave": "Purchase",
+  "licenses": {
+    "carriage": "Carriage License",
+    "car": "Automobile License"
+  },
+  "kinds": {
+    "horse": "Horses",
+    "vehicle": "Vehicles",
+    "special": "Yachts & Special",
+    "estate": "Estates"
+  },
+  "vehicles": {
+    "draft_horses": { "name": "Draft Horses (Pair)", "desc": "Sturdy workhorses required to pull a carriage." },
+    "riding_horse": { "name": "Riding Horse", "desc": "A gentle saddle horse for direct travel without a carriage." },
+    "thoroughbred": { "name": "Thoroughbred", "desc": "A purebred Akhal-Teke steed coveted by nobles and dignitaries." },
+    "carriage": { "name": "Four-Wheel Carriage", "desc": "Light four-wheel carriage requiring draft horses and a licensed driver or coachman." },
+    "car": { "name": "Automobile", "desc": "Internal-combustion motorcar imported from Europe; requires an automobile license." },
+    "yacht": { "name": "Steam Yacht", "desc": "Private steam yacht moored at Tinghe Harbor, a symbol of grand hospitality." },
+    "tank": { "name": "Armored Tank", "desc": "Tracked armored vehicle from the Great War, retired into private collections." },
+    "helicopter": { "name": "Helicopter", "desc": "Rotorcraft capable of vertical takeoff and landing." },
+    "ranch": { "name": "Horse Ranch", "desc": "Suburban family stud farm breeding colts for sale; wartime demand boosts returns." }
+  },
+  "blocked": {
+    "notRegistered": "Please complete Birth Registration first",
+    "alreadyLicensed": "Already hold {{name}}",
+    "licenseYear": "{{name}} exams open from {{year}}",
+    "licenseAge": "Must be at least age {{min}} to apply (currently {{age}})",
+    "examFeeShort": "Insufficient exam fee: {{fee}} required",
+    "alreadyOwned": "Household already owns {{name}}",
+    "vehicleYear": "{{name}} available for purchase from {{year}}",
+    "cashShort": "Insufficient cash: {{price}} required",
+    "hasCoachman": "Household already has a coachman",
+    "slaveAbolished": "Slave trade was abolished after the fall of the empire"
+  }
+}

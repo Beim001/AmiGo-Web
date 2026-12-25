@@ -1,0 +1,800 @@
+{
+  "title": "Life Log",
+  "all": "All",
+  "age": "Age {{age}}",
+  "sampleHint": "Sample entries shown below. Complete Birth Registration to automatically record your life milestones.",
+  "emptyLife": "Your life story has only just begun.",
+  "emptyCategory": "No entries in this category yet.",
+  "self": "You",
+  "gender": {
+    "male": "Male",
+    "female": "Female"
+  },
+  "simFormat": "{{option}}: {{result}}",
+  "categories": {
+    "growth": "Growth",
+    "career": "Career",
+    "wealth": "Wealth",
+    "travel": "Travel",
+    "health": "Health",
+    "milestone": "Milestone",
+    "achievement": "Achievement",
+    "turning": "Turning Point"
+  },
+  "samples": {
+    "s1": {
+      "title": "Born into the World",
+      "desc": "You were born to an ordinary family in the capital of the Caronia Empire, your clear cry piercing the brisk morning air.",
+      "tag": "Childhood"
+    },
+    "s2": {
+      "title": "First Day at School",
+      "desc": "Your parents enrolled you in a local public school, where you showed a keen curiosity for clockwork mechanisms and arithmetic.",
+      "tag": "Schooling"
+    },
+    "s3": {
+      "title": "Invention Contest Winner",
+      "desc": "Built an automatic timer alarm clock from scrap gears and springs, winning second prize in the youth technology division.",
+      "tag": "Honor"
+    },
+    "s4": {
+      "title": "Admitted to Imperial Polytech",
+      "desc": "Entered the Engineering Department of Imperial Polytechnic with top marks, embarking on an independent path of science and discovery.",
+      "tag": "Turning Point"
+    },
+    "s5": {
+      "title": "First Career Role",
+      "desc": "Joined Caronia Heavy Industries after graduation as an assistant mechanical engineer and earned your first paycheck.",
+      "tag": "Career"
+    },
+    "s6": {
+      "title": "Tied the Knot",
+      "desc": "Celebrated a warm wedding at the Capital Cathedral with your beloved and built a happy home together.",
+      "tag": "Marriage"
+    },
+    "s7": {
+      "title": "Founded Mechanical Works",
+      "desc": "Pooled years of savings with a close friend to launch Future Mechanical Works, beginning your entrepreneurial journey.",
+      "tag": "Venture"
+    },
+    "s8": {
+      "title": "Turn-of-the-Century Breakthrough",
+      "desc": "Your new clockwork engine earned a Royal Patent, bringing massive orders to your workshop and surging your fortune!",
+      "tag": "Milestone"
+    }
+  },
+  "simEvents": {
+    "wallet": {
+      "headline": "Found a Fat Wallet on the Street!",
+      "opt0": "Turn it in to the police",
+      "opt1": "Keep it quietly",
+      "r0": "The owner came to thank you and rewarded you with 100 {{symbol}}.",
+      "r1s": "No one noticed; you gained 800 {{symbol}}.",
+      "r1f": "Caught red-handed by constables and fined 300 {{symbol}}.",
+      "r1j": " You were also detained at the station for a month."
+    },
+    "cold": {
+      "headline": "Siberian Cold Wave Strikes!",
+      "opt0": "Buy a winter coat",
+      "opt1": "Tough it out",
+      "r0": "Your new padded coat kept you warm and safe through winter.",
+      "r1s": "You gritted your teeth and made it through unscathed.",
+      "r1f": "Caught a severe chill and fell seriously ill."
+    },
+    "tonic": {
+      "headline": "Tonic Peddler Visits the Market",
+      "opt0": "Buy proper tonics",
+      "opt1": "Try the cheap folk remedy",
+      "r0": "The tonic worked well and restored your vigor.",
+      "r1s": "The remedy surprisingly worked wonders!",
+      "r1f": "The remedy upset your stomach for days."
+    },
+    "cholera_rumor": {
+      "headline": "Rumors of a New Cholera Outbreak",
+      "opt0": "Stay indoors for a while",
+      "opt1": "Go out as usual",
+      "r0": "Holed up for half a month — earned less, but stayed safe.",
+      "r1s": "It turned out to be a false alarm.",
+      "r1f": "Unfortunately caught an acute illness."
+    },
+    "swim": {
+      "headline": "Friends Invite You to Swim in the River",
+      "opt0": "Decline",
+      "opt1": "Join them",
+      "r0": "You stayed home and nothing happened.",
+      "r1s": "Had a blast and grew stronger.",
+      "r1f": "Swallowed water and nearly drowned before being pulled out."
+    },
+    "delivery": {
+      "headline": "Neighbor Asks for Help Delivering Goods",
+      "opt0": "Politely decline",
+      "opt1": "Deliver the goods",
+      "r0": "You politely turned down the errand.",
+      "r1s": "Delivered the goods and earned 200 {{symbol}}.",
+      "r1f": "Tripped along the way and scraped your knee badly."
+    },
+    "soup": {
+      "headline": "Church Opens a Soup Kitchen by the Docks",
+      "opt0": "Line up for soup",
+      "opt1": "Take dock labor",
+      "r0": "A warm bowl of porridge restored your warmth.",
+      "r1s": "Hauled cargo all day and earned 300 {{symbol}}.",
+      "r1f": "A heavy crate injured your shoulder."
+    },
+    "lend": {
+      "headline": "Old Friend Asks for a Loan",
+      "opt0": "Decline politely",
+      "opt1": "Lend the money",
+      "r0": "Your friend left somewhat disappointed.",
+      "r1s": "Repaid on time with 500 {{symbol}} in interest.",
+      "r1f": "Your friend vanished — 5,000 {{symbol}} lost."
+    },
+    "gamble": {
+      "headline": "Invited to an Underground Gambling Den",
+      "opt0": "Stay away",
+      "opt1": "Bet 2,000 {{symbol}}",
+      "r0": "You took a detour straight home.",
+      "r1s": "Lady Luck smiled — you won 4,000 {{symbol}}!",
+      "r1f": "Lost everything — 2,000 {{symbol}} gone.",
+      "r1j": " Caught in a police raid on the way out and detained for a month."
+    },
+    "overtime": {
+      "headline": "Foreman Demands Overnight Shifts",
+      "opt0": "Leave on time",
+      "opt1": "Work overtime",
+      "r0": "You went home on schedule to rest.",
+      "r1s": "Pulled several all-nighters and earned an extra 1,500 {{symbol}}.",
+      "r1f": "Earned an extra 1,500 {{symbol}}, but collapsed from exhaustion."
+    },
+    "mine_invest": {
+      "headline": "Steam Mining Venture Raises Capital!",
+      "opt0": "Pass",
+      "opt1": "Invest 20,000 {{symbol}}",
+      "r0": "You decided to keep your cash safe.",
+      "r1s": "Struck rich ore veins — received 45,000 {{symbol}} in dividends!",
+      "r1f": "Prospecting failed; 20,000 {{symbol}} wiped out."
+    },
+    "relatives": {
+      "headline": "Distant Relatives Drop By",
+      "opt0": "Host a banquet",
+      "opt1": "Claim to be busy",
+      "r0": "Everyone enjoyed the feast and left happy.",
+      "r1s": "They took the hint and left.",
+      "r1f": "They overstayed and borrowed 2,000 {{symbol}} before leaving."
+    },
+    "old_injury": {
+      "headline": "An Old Injury Flares Up",
+      "opt0": "Consult a doctor",
+      "opt1": "Endure it",
+      "r0": "The doctor prescribed medicine and eased the pain.",
+      "r1s": "It subsided on its own after a few days.",
+      "r1f": "It worsened and left you bedridden for half a month."
+    },
+    "partner_shop": {
+      "headline": "Acquaintance Proposes a Joint Shop",
+      "opt0": "Decline",
+      "opt1": "Invest 50,000 {{symbol}}",
+      "r0": "You politely declined the partnership.",
+      "r1s": "Business boomed — your share was 90,000 {{symbol}}.",
+      "r1f": "The shop went bust; 50,000 {{symbol}} lost."
+    },
+    "elixir": {
+      "headline": "Peddler Sells a \"Longevity Elixir\"",
+      "opt0": "Don't buy",
+      "opt1": "Buy one pill",
+      "r0": "You shook your head and walked away.",
+      "r1s": "Surprisingly, you felt genuinely revitalized.",
+      "r1f": "The pill was laced with lead — your health declined."
+    },
+    "army": {
+      "headline": "Imperial Army Conscription Posters Everywhere",
+      "opt0": "Don't enlist",
+      "opt1": "Enlist",
+      "r0": "You continued your quiet civilian life.",
+      "r1s": "Earned distinction on the border, received the Imperial War Medal and 3,000 {{symbol}} upon discharge.",
+      "r1f": "Wounded in a skirmish and discharged early."
+    },
+    "rescue": {
+      "headline": "Someone Fell into the River!",
+      "opt0": "Shout for help",
+      "opt1": "Dive in to rescue",
+      "r0": "Constables arrived and pulled her out.",
+      "r1s": "You brought her safely ashore. Her family gifted you a Crest Ring and 2,000 {{symbol}}.",
+      "r1f": "Swept far downstream by the current and fell gravely ill."
+    },
+    "antique": {
+      "headline": "Dusty Pocket Watch at a Junk Stall",
+      "opt0": "Pass",
+      "opt1": "Buy for 3,000 {{symbol}}",
+      "r0": "You shook your head and moved on.",
+      "r1s": "Appraised as a genuine antique nautical pocket watch!",
+      "r1f": "Turned out to be a counterfeit upon inspection."
+    },
+    "kin_legacy": {
+      "headline": "Letter About a Distant Relative's Bequest",
+      "opt0": "Send condolences by post",
+      "opt1": "Travel to attend and claim keepsake",
+      "r0": "You sent a condolence letter and incense, letting the matter rest.",
+      "r1s": "The estate steward solemnly handed you the Silver Family Locket named in the will.",
+      "r1f": "The long journey cost 1,200 {{symbol}}, and distant kin had already divided everything."
+    },
+    "house_cache": {
+      "headline": "Hollow Wall Found During Cellar Repairs",
+      "opt0": "Patch it simply",
+      "opt1": "Spend 4,000 {{symbol}} to open the wall",
+      "r0": "You had the masons seal the crack and saved the expense.",
+      "r1s": "Behind the wall sat a centuries-old Gilded Bronze Chalice!",
+      "r1f": "Only rotted timber lay behind the masonry — a wasted outlay."
+    },
+    "caravan_trade": {
+      "headline": "Passing Caravan Offers an Old Astrolabe",
+      "opt0": "Browse without buying",
+      "opt1": "Pay 6,000 {{symbol}} for the astrolabe",
+      "r0": "You strolled through the caravan camp and headed home.",
+      "r1s": "An appraiser confirmed it as a genuine Silk Road Brass Astrolabe!",
+      "r1f": "A closer polish revealed a modern imitation — money lost."
+    },
+    "zhanguo_shuyi_find": {
+      "headline": "Rare Old Shuyi Scrolls Surface in a Bookshop Vault",
+      "opt0": "Decline and leave",
+      "opt1": "Pay 30,000 {{symbol}} for the scrolls",
+      "r0": "Fearing a forgery, you declined the deal.",
+      "r1s": "Paleographers confirmed it as an authentic Chronicles of the Warring States (Old Shuyi Edition)!",
+      "r1f": "Unrolling them revealed a stitched modern imitation — a steep loss."
+    },
+    "zhanguo_aminoac_find": {
+      "headline": "Monastery Library Catalogs Along-Era Manuscripts",
+      "opt0": "Leave a modest alms gift",
+      "opt1": "Donate 15,000 {{symbol}} to fund cataloging",
+      "r0": "You offered polite regards and passed on the cataloging project.",
+      "r1s": "Deep in the stacks lay a complete Chronicles of the Warring States (Old Aminoac Edition), presented to your family by the abbot!",
+      "r1f": "Only routine ledgers and damaged hymnals turned up — no rare codex."
+    },
+    "dongtu_manual_find": {
+      "headline": "Parchment Building Scroll Found During Church Repairs",
+      "opt0": "Leave it to the parish",
+      "opt1": "Donate 12,000 {{symbol}} to aid repairs",
+      "r0": "You stayed out of parish affairs and returned home.",
+      "r1s": "Master builders and scholars verified it as the long-lost Treatise on Architecture by the Eastern Monks!",
+      "r1f": "Dampness had blurred most of the ink beyond reading — a wasted outlay."
+    },
+    "yuantian_scripture_find": {
+      "headline": "Wandering Karakum Scholar Reveals an Ancient Scripture",
+      "opt0": "Turn him away",
+      "opt1": "Pay 25,000 {{symbol}} to enshrine it",
+      "r0": "You declined his offer, and the scholar shouldered his pack and departed.",
+      "r1s": "Unwrapping the silk pouch revealed solemn archaic verses — the authentic Canon of Primordial Heaven!",
+      "r1f": "The scholar vanished overnight after taking payment, leaving only a folk miscellany."
+    },
+    "grandkids": {
+      "headline": "Grandchildren Come to Visit",
+      "opt0": "Give gift money",
+      "opt1": "Skip gifts",
+      "r0": "Seeing the children overjoyed lifted your spirits.",
+      "r1s": "The family shared a warm reunion dinner.",
+      "r1f": "The family shared a warm reunion dinner."
+    },
+    "smuggle": {
+      "headline": "Dock Smuggler Offers Contraband Deal",
+      "opt0": "Refuse",
+      "opt1": "Smuggle one crate",
+      "r0": "You shook your head and walked away.",
+      "r1s": "Sold the cargo smoothly and pocketed 6,000 {{symbol}}.",
+      "r1f": "Caught on the spot by customs officers."
+    },
+    "theft": {
+      "headline": "Wealthy Merchant's Loose Coin Purse",
+      "opt0": "Walk away",
+      "opt1": "Pickpocket it",
+      "r0": "You slipped through the crowd without looking back.",
+      "r1s": "Pulled it off — 1,500 {{symbol}} inside.",
+      "r1f": "Pinned down immediately by the merchant's guards."
+    },
+    "brawl": {
+      "headline": "Drunkard Insults Your Family in a Tavern",
+      "opt0": "Hold your temper",
+      "opt1": "Teach him a lesson",
+      "r0": "You set down your glass and left the tavern.",
+      "r1s": "Knocked him down in a few blows and defended your honor.",
+      "r1f": "Bloody brawl — constables hauled you away."
+    },
+    "forgery": {
+      "headline": "Colleague Proposes Forging Freight Bills",
+      "opt0": "Decline",
+      "opt1": "Join the scheme",
+      "r0": "You pretended not to understand.",
+      "r1s": "The books passed audit — your cut was 10,000 {{symbol}}.",
+      "r1f": "Inspectors spotted the discrepancy during reconciliation."
+    },
+    "noble_clash": {
+      "headline": "Bumped into a Noble's Carriage",
+      "opt0": "Kneel and apologize",
+      "opt1": "Stand your ground",
+      "r0": "Took a few lashes before the lord left cursing. You can sue him for assault in court.",
+      "r1s": "Bystanders spoke up for you and the lord backed off.",
+      "r1f": "Constables jailed you for offending a noble."
+    },
+    "swindled": {
+      "headline": "Peddler Offers Railway Stock Certificates",
+      "opt0": "Decline",
+      "opt1": "Buy for 5,000 {{symbol}}",
+      "r0": "You ignored him.",
+      "r1s": "The certificates surged — net profit 5,000 {{symbol}}.",
+      "r1f": "They were forged and the man vanished. You can sue for fraud in court."
+    },
+    "wage_theft": {
+      "headline": "Employer Withholds Two Months of Wages",
+      "opt0": "Sue in court",
+      "opt1": "Demand payment in person",
+      "r0": "You filed a complaint with the court and await trial.",
+      "r1s": "Fearing scandal, the employer paid 4,000 {{symbol}} on the spot.",
+      "r1f": "Thrown out by hired thugs. You can still sue in court."
+    },
+    "robbery": {
+      "headline": "Ambushed by Robbers at Night",
+      "opt0": "Hand over wallet",
+      "opt1": "Fight back",
+      "r0": "They fled with your money. Constables caught them later — you can sue for restitution.",
+      "r1s": "You charged shouting and scared them off.",
+      "r1f": "Stabbed in the arm and robbed. Constables caught them later — you can sue for restitution."
+    }
+  },
+  "entries": {
+    "bankOpen": {
+      "title": "Opened Account at {{bank}}",
+      "desc": "Card No.: {{card}}."
+    },
+    "bankLoan": {
+      "title": "Borrowed from {{bank}}",
+      "desc": "Took out a loan of {{amount}} {{symbol}}."
+    },
+    "courtWon": {
+      "title": "Won Case: {{title}}",
+      "desc": "{{text}} (Cost: {{cost}})."
+    },
+    "courtLost": {
+      "title": "Lost Case: {{title}}",
+      "desc": "{{text}} (Cost: {{cost}})."
+    },
+    "courtWonLawyer": {
+      "title": "Won Case: {{title}}",
+      "desc": "{{text}} (Cost: {{cost}}, with barrister)."
+    },
+    "courtLostLawyer": {
+      "title": "Lost Case: {{title}}",
+      "desc": "{{text}} (Cost: {{cost}}, with barrister)."
+    },
+    "arrangedMarriage": {
+      "title": "Arranged Marriage for {{member}}",
+      "desc": "{{member}} married {{spouse}} ({{occupation}}) by family decree."
+    },
+    "genderChanged": {
+      "title": "Updated Legal Gender",
+      "desc": "Legal gender changed from {{fromGender}} to {{toGender}}."
+    },
+    "hospitalRecovery": {
+      "title": "Recovered from Critical Health",
+      "desc": "Received \"{{treatment}}\" at {{hospital}}; Health {{from}} → {{to}}."
+    },
+    "diseaseCured": {
+      "title": "Cured of {{disease}}",
+      "desc": "Treated and cured at {{hospital}}."
+    },
+    "diseaseCuredSimple": {
+      "title": "Cured of {{disease}}",
+      "desc": "Auto-treated in Simple Mode."
+    },
+    "propertyBought": {
+      "title": "Bought Property \"{{title}}\"",
+      "desc": "Located in {{district}}, paid {{price}} {{symbol}}."
+    },
+    "propertySold": {
+      "title": "Sold Property \"{{title}}\"",
+      "desc": "Received {{refund}} {{symbol}} after transfer tax."
+    },
+    "propertySoldWithArrears": {
+      "title": "Sold Property \"{{title}}\"",
+      "desc": "Received {{refund}} {{symbol}} after transfer tax and {{arrears}} {{symbol}} in arrears."
+    },
+    "propertyArrearsPaid": {
+      "title": "Settled Arrears for \"{{title}}\"",
+      "desc": "Paid {{arrears}} {{symbol}} in overdue home upkeep."
+    },
+    "propertyRented": {
+      "title": "Leased \"{{title}}\"",
+      "desc": "Located in {{district}}, rent {{rent}} {{symbol}}/mo."
+    },
+    "propertyRepossessed": {
+      "title": "Property \"{{title}}\" Foreclosed",
+      "desc": "Upkeep overdue for more than {{months}} months ({{arrears}} {{symbol}} total); property seized."
+    },
+    "residencyGranted": {
+      "title": "Granted {{country}} Permanent Residency",
+      "desc": "{{cardName}}, Card No. {{cardNo}}."
+    },
+    "naturalized": {
+      "title": "Naturalized in {{country}}",
+      "desc": "Took the oath and became a citizen of {{country}}."
+    },
+    "jobHired": {
+      "title": "Joined as \"{{job}}\"",
+      "desc": "Employed at {{department}}, daily wage {{salary}} {{symbol}}."
+    },
+    "jobResigned": {
+      "title": "Resigned from \"{{job}}\"",
+      "desc": "Left {{department}} and currently unemployed."
+    },
+    "childJobStarted": {
+      "title": "Started Child Labor: {{job}}",
+      "desc": "{{desc}}"
+    },
+    "childJobEnded": {
+      "title": "Ended Child Labor",
+      "desc": "Finished working as \"{{job}}\"; now eligible for formal jobs."
+    },
+    "leisureBetWon": {
+      "title": "{{venue}}: Won Bet on \"{{pick}}\"",
+      "desc": "Bet on \"{{pick}}\" at {{venue}} and won {{payout}}."
+    },
+    "leisureBetLost": {
+      "title": "{{venue}}: Lost Bet on \"{{pick}}\"",
+      "desc": "Bet on \"{{pick}}\" at {{venue}}, winner was \"{{winner}}\" — lost {{amount}}."
+    },
+    "leisureCompete": {
+      "title": "{{venue}}: {{headline}}",
+      "desc": "{{text}}"
+    },
+    "licensePassed": {
+      "title": "Obtained {{name}}",
+      "desc": "Paid {{fee}} exam fee and earned {{name}}."
+    },
+    "vehicleBought": {
+      "title": "Purchased {{name}}",
+      "desc": "Paid {{price}}."
+    },
+    "vehicleBoughtRep": {
+      "title": "Purchased {{name}}",
+      "desc": "Paid {{price}}, Reputation +{{rep}}."
+    },
+    "vehicleSold": {
+      "title": "Sold {{name}}",
+      "desc": "Received {{refund}} from resale."
+    },
+    "coachmanHired": {
+      "title": "Hired Coachman {{name}}",
+      "desc": "Monthly wage {{wage}}."
+    },
+    "coachmanBought": {
+      "title": "Bought Coachman {{name}}",
+      "desc": "Purchased {{name}} at the slave market for {{price}}, Reputation {{rep}}."
+    },
+    "coachmanFreed": {
+      "title": "Freed Coachman {{name}}",
+      "desc": "Granted {{name}} freedom, Reputation +{{rep}}."
+    },
+    "coachmanFired": {
+      "title": "Dismissed Coachman {{name}}",
+      "desc": "Ended coachman's employment."
+    },
+    "ranchPlague": {
+      "title": "Equine Plague at Ranch",
+      "desc": "Horses fell ill — no sales this month, plus {{fee}} in vet fees."
+    },
+    "coachmanQuit": {
+      "title": "Coachman {{name}} Quit",
+      "desc": "Unable to pay wages; hired coachman resigned."
+    },
+    "coachmanEscapedStarved": {
+      "title": "Coachman {{name}} Escaped",
+      "desc": "Rations ran out; enslaved coachman fled in the night."
+    },
+    "coachmanEscapedUnrest": {
+      "title": "Coachman {{name}} Escaped",
+      "desc": "Fled during the unrest of {{event}}."
+    },
+    "coachmanEscaped": {
+      "title": "Coachman {{name}} Escaped",
+      "desc": "Enslaved coachman fled in the night."
+    },
+    "marry": {
+      "title": "Married {{name}}",
+      "desc": "{{gender}} · Age {{age}} · {{occupation}} — registered at the Imperial Civil Office."
+    },
+    "divorce": {
+      "title": "Divorced {{name}}",
+      "desc": "Completed divorce formalities at the Imperial Civil Office."
+    },
+    "adoptGirl": {
+      "title": "Adopted {{child}}",
+      "desc": "After years without children with {{spouse}}, adopted a {{age}}-year-old girl."
+    },
+    "adoptBoy": {
+      "title": "Adopted {{child}}",
+      "desc": "After years without children with {{spouse}}, adopted a {{age}}-year-old boy."
+    },
+    "auctionBuyout": {
+      "title": "Won Heirloom: {{name}}",
+      "desc": "Bought out at North City Auction House for {{paid}} {{symbol}}."
+    },
+    "auctionWon": {
+      "title": "Won Heirloom: {{name}}",
+      "desc": "Won at North City Auction House for {{paid}} {{symbol}}."
+    },
+    "auctionCurioBuyout": {
+      "title": "Won Curio: {{name}}",
+      "desc": "Bought out at North City Auction House for {{paid}} {{symbol}}; added to family assets."
+    },
+    "auctionCurioWon": {
+      "title": "Won Curio: {{name}}",
+      "desc": "Won at North City Auction House for {{paid}} {{symbol}}; added to family assets."
+    },
+    "heirloomConsigned": {
+      "title": "Consigned Heirloom: {{name}}",
+      "desc": "Sold at North City Auction House for {{hammer}} {{symbol}} (fee {{commission}} {{symbol}}); net {{net}} {{symbol}}, Reputation -{{rep}}."
+    },
+    "heirloomGained": {
+      "title": "Obtained Heirloom: {{name}}",
+      "desc": "{{desc}}"
+    },
+    "prisonReleasedEarly": {
+      "title": "Bribed Way Out of Prison",
+      "desc": "Paid {{cost}} to guards for early release; criminal record remains for {{years}} years."
+    },
+    "prisonReduced": {
+      "title": "Bribed Prison Guards",
+      "desc": "Paid {{cost}} to reduce sentence by {{months}} months."
+    },
+    "prisonCompleted": {
+      "title": "Released After Serving Sentence",
+      "desc": "Completed {{sentence}}-month sentence for {{crime}}; criminal record remains for {{years}} years."
+    },
+    "jailed": {
+      "title": "Imprisoned for {{crime}}",
+      "desc": "Sentenced to {{months}} months, lost job, Reputation {{rep}}. You may appeal in court."
+    },
+    "stockBigProfit": {
+      "title": "Big Stock Gain: {{stock}}",
+      "desc": "Sold {{shares}} shares for a profit of {{amount}} {{symbol}}."
+    },
+    "stockBigLoss": {
+      "title": "Heavy Stock Loss: {{stock}}",
+      "desc": "Sold {{shares}} shares at a loss of {{amount}} {{symbol}}."
+    },
+    "stockOpened": {
+      "title": "Opened Brokerage Account",
+      "desc": "Eligibility: {{background}}."
+    },
+    "stockQuickBuy": {
+      "title": "Quick-Bought Stocks",
+      "desc": "{{summary}} — total {{cost}} {{symbol}}."
+    },
+    "stockQuickSellProfit": {
+      "title": "Sold All Stocks",
+      "desc": "Proceeds {{revenue}} {{symbol}}, profit {{amount}} {{symbol}}."
+    },
+    "stockQuickSellLoss": {
+      "title": "Sold All Stocks",
+      "desc": "Proceeds {{revenue}} {{symbol}}, loss {{amount}} {{symbol}}."
+    },
+    "passportIssued": {
+      "title": "Obtained Passport",
+      "desc": "Passport No.: {{passportNo}}."
+    },
+    "visaGranted": {
+      "title": "Granted {{country}} Visa",
+      "desc": "{{visaType}}, valid until {{expire}}."
+    },
+    "travelAbroad": {
+      "title": "Visited {{country}}",
+      "desc": "{{story}}"
+    },
+    "welfareCash": {
+      "title": "Claimed {{name}}",
+      "desc": "In financial hardship, received {{name}} (+{{amount}} {{symbol}})."
+    },
+    "welfareHealth": {
+      "title": "Claimed {{name}}",
+      "desc": "In hardship, received {{name}} (Health +{{amount}})."
+    },
+    "renamed": {
+      "title": "Changed Name",
+      "desc": "Changed name to \"{{name}}\"."
+    },
+    "immunityGained": {
+      "title": "Gained Immunity to {{disease}}",
+      "desc": "Developed lasting immunity after recovery."
+    },
+    "vaccineSuccess": {
+      "title": "Vaccinated Against {{disease}}",
+      "desc": "Vaccination succeeded and conferred immunity."
+    },
+    "vaccineSuccessSimple": {
+      "title": "Vaccinated Against {{disease}}",
+      "desc": "Auto-vaccinated in Simple Mode and gained immunity."
+    },
+    "vaccineFailed": {
+      "title": "Vaccinated Against {{disease}}",
+      "desc": "No immunity developed from this vaccination."
+    },
+    "vaccineKids": {
+      "title": "Children Vaccinated Against {{disease}}",
+      "desc": "Vaccinated {{count}} children for {{total}} {{symbol}}."
+    },
+    "birthRegistered": {
+      "title": "Birth Registered",
+      "desc": "Born into a {{classLabel}} family (House {{surname}}), Gender: {{gender}}, Traits: {{traits}}."
+    },
+    "charityDonated": {
+      "title": "Generous Donation",
+      "desc": "Donated {{amount}} {{symbol}} to charity."
+    },
+    "died": {
+      "title": "Passed Away",
+      "desc": "{{name}} passed away at age {{age}}."
+    },
+    "maintenanceNoEffect": {
+      "title": "Wellness Care",
+      "desc": "Wellness session for {{who}} — no noticeable effect this time."
+    },
+    "maintenanceGained": {
+      "title": "Gained \"{{trait}}\" via Care",
+      "desc": "{{who}} gained \"{{trait}}\" through wellness care, extending fertility age."
+    },
+    "maintenanceGainedSimple": {
+      "title": "{{who}} Gained \"{{trait}}\"",
+      "desc": "Auto wellness care in Simple Mode."
+    },
+    "guardianshipStart": {
+      "title": "Guardianship Trust",
+      "desc": "{{guardian}} holds half the estate ({{held}} {{symbol}}) in trust until adulthood."
+    },
+    "guardianshipReturned": {
+      "title": "Trust Estate Returned",
+      "desc": "Came of age! {{guardian}} returned {{held}} {{symbol}} held in trust."
+    },
+    "guardianshipEnded": {
+      "title": "Guardian Support Ended",
+      "desc": "Your support obligation to {{guardian}} has ended."
+    },
+    "inheritCoup": {
+      "title": "Inherited Family Estate",
+      "desc": "Staged a coup with clan members, forcing {{player}} to abdicate."
+    },
+    "inheritRetire": {
+      "title": "Inherited Family Estate",
+      "desc": "{{player}} stepped down; took over the family as {{relation}}."
+    },
+    "inheritDeath": {
+      "title": "Inherited Family Estate",
+      "desc": "After {{player}} passed away, inherited the estate as {{relation}}."
+    },
+    "diseaseContractedNoHeal": {
+      "title": "Contracted {{disease}}",
+      "desc": "Will not heal on its own — seek medical care promptly."
+    },
+    "diseaseContractedSelfHeal": {
+      "title": "Contracted {{disease}}",
+      "desc": "Expected to heal naturally in about {{months}} months."
+    },
+    "diseaseRecovered": {
+      "title": "Recovered from {{disease}}",
+      "desc": "Weathered the illness and gradually recovered."
+    },
+    "twinsBorn": {
+      "title": "Welcomed Twins",
+      "desc": "{{names}} were born."
+    },
+    "daughterBorn": {
+      "title": "Welcomed a Daughter",
+      "desc": "{{names}} was born."
+    },
+    "sonBorn": {
+      "title": "Welcomed a Son",
+      "desc": "{{names}} was born."
+    },
+    "illegitimateDaughter": {
+      "title": "Illegitimate Daughter Born",
+      "desc": "{{name}}, born with {{parent}}, arrived."
+    },
+    "illegitimateSon": {
+      "title": "Illegitimate Son Born",
+      "desc": "{{name}}, born with {{parent}}, arrived."
+    },
+    "spouseDied": {
+      "title": "{{name}} Passed Away",
+      "desc": "Spouse {{name}} lived to age {{age}}."
+    },
+    "childMarried": {
+      "title": "{{name}} Married",
+      "desc": "{{name}} married {{spouse}} ({{occupation}})."
+    },
+    "childArrangedContent": {
+      "title": "{{name}}'s Marriage Harmonious",
+      "desc": "{{name}} and {{spouse}} grew fond of each other over time."
+    },
+    "childArrangedDivorce": {
+      "title": "{{name}} Divorced",
+      "desc": "Unhappy with the arranged match, {{name}} divorced {{spouse}}."
+    },
+    "childArrangedEstranged": {
+      "title": "{{name}} Estranged from Family",
+      "desc": "Influenced by {{spouse}}, {{name}} grew increasingly distant from the family."
+    },
+    "grandchildTwins": {
+      "title": "{{parent}} Welcomed Twins",
+      "desc": "{{names}} were born ({{relations}})."
+    },
+    "grandchildDaughter": {
+      "title": "{{parent}} Welcomed a Daughter",
+      "desc": "{{names}} was born ({{relations}})."
+    },
+    "grandchildSon": {
+      "title": "{{parent}} Welcomed a Son",
+      "desc": "{{names}} was born ({{relations}})."
+    },
+    "familySplit": {
+      "title": "{{relation}} {{name}} Split Off",
+      "desc": "Long discontented with the head, split off with a branch taking {{share}} {{symbol}}."
+    },
+    "classPromoted": {
+      "title": "Family Rose to {{classLabel}}",
+      "desc": "{{reason}}"
+    },
+    "classDemoted": {
+      "title": "Family Fell Back to {{classLabel}}",
+      "desc": "Family assets shrank over an extended period."
+    },
+    "decadeBirthday": {
+      "title": "Age {{age}}",
+      "desc": "Celebrated your {{age}}th birthday."
+    },
+    "healthCritical": {
+      "title": "Health Critical",
+      "desc": "Health dropped to {{health}} — rest or seek medical care soon."
+    },
+    "crisisEntered": {
+      "title": "Crisis: {{title}}",
+      "desc": "{{desc}}"
+    },
+    "militaryDischarged": {
+      "title": "Discharged from Frontline Service",
+      "desc": "Completed {{months}} months in the Caronian Auxiliary Army, receiving {{coins}} {{symbol}} in discharge pay and Reputation +{{rep}}."
+    },
+    "militaryDischargedMedal": {
+      "title": "Discharged from Frontline Service",
+      "desc": "Completed {{months}} months in the Caronian Auxiliary Army, receiving {{coins}} {{symbol}} in discharge pay, Reputation +{{rep}}, and the Imperial War Medal."
+    },
+    "horseRaceWon": {
+      "title": "Racecourse Champion: {{horse}}",
+      "desc": "Rode \"{{horse}}\" to first place and won {{prize}} in race purse."
+    },
+    "horseBred": {
+      "title": "Bred Foal \"{{name}}\"",
+      "desc": "Welcomed Generation {{gen}} foal \"{{name}}\" with {{potential}} potential."
+    },
+    "horsePassed": {
+      "title": "Farewell to \"{{name}}\"",
+      "desc": "Family racehorse \"{{name}}\" passed away peacefully at age {{age}} with {{wins}} wins in {{races}} races."
+    },
+    "stableInherited": {
+      "title": "Inherited Family Stable",
+      "desc": "Took stewardship of {{count}} living family horses ({{names}}) to carry on the stable legacy."
+    },
+    "horseFractured": {
+      "title": "Track Fracture: \"{{name}}\"",
+      "desc": "\"{{name}}\" suffered a severe fracture on the track. Visit the stable to decide on veterinary treatment or euthanasia."
+    },
+    "horseFractureCured": {
+      "title": "Miraculous Recovery: \"{{name}}\"",
+      "desc": "After costly veterinary care, \"{{name}}\" survived the fracture and transitioned into retirement."
+    },
+    "horseEuthanized": {
+      "title": "Farewell to \"{{name}}\"",
+      "desc": "Following an unrecoverable fracture, \"{{name}}\" was humanely euthanized and remembered in the Stable Memorial."
+    },
+    "horseStudSold": {
+      "title": "Stud Fee Earned: {{name}}",
+      "desc": "Sold one breeding service for stallion \"{{name}}\", earning {{fee}}."
+    }
+  }
+}

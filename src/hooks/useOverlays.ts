@@ -19,6 +19,7 @@ export type OverlayId =
   | 'leisure'
   | 'prison'
   | 'court'
+  | 'movement'
   | 'job'
   | 'housing'
   | 'visa'

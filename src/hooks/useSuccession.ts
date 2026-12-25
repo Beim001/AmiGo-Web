@@ -10,12 +10,15 @@ import { addLifeLog, readLifeLog, clearLifeLog } from '../lib/lifeLog';
 import { LAST_WORK_MONTH_KEY } from '../lib/monthly';
 import { LICENSES_KEY } from '../lib/vehicles';
 import { PRISON_KEY, CRIMINAL_RECORD_KEY } from '../lib/prison';
+import { MILITARY_SERVICE_KEY } from '../lib/historicalEvents';
 import { COURT_CASES_KEY, COURT_HISTORY_KEY } from '../lib/court';
 import { loadAccounts, saveAccounts as persistBankAccounts, currentRateEvent } from '../lib/bank';
 import { CURRENT_JOB_KEY, JOB_HISTORY_KEY } from '../components/JobModal';
 import type { Game } from './useGameState';
 import { CURRENCY } from '../data/seasons';
 import i18n from '../i18n';
+import { relationLabel } from '../lib/kinship';
+import { inheritStableOnSuccession, loadStableState, saveStableState } from '../features/horse-racing/horseStable';
 
 // 家族传承：角色去世后由子嗣或兄弟姐妹继承（第 21 题），50 岁后主动传位（第 58 题），子嗣逼宫（第 59 题）。
 // 未成年继承时一半家产交由监护人托管（第 25 题）。
@@ -29,7 +32,7 @@ export const useSuccession = ({ game, currentAge, playerOccupation, setShowSucce
   showToast: (msg: string) => void;
 }) => {
   const { isRegistered, gender, playerName, coins, health, gameYear, gameMonth, bankDeposit, bankLoan, family, playerTraits, appearance, playerLifespan } = game.state;
-  const { setGender, setBirthRegisteredYear, setPlayerName, setCoins, setHealth, setBankDeposit, setBankLoan, setFamily, setDisease, setPlayerTraits, setReputation, setGuardianship, setSimEvents, setAppearance, setPlayerLifespan, setAntibodies } = game.setters;
+  const { setGender, setBirthRegisteredYear, setPlayerName, setCoins, setHealth, setBankDeposit, setBankLoan, setFamily, setDisease, setPlayerTraits, setReputation, setGuardianship, setSimEvents, setMilitaryService, setAppearance, setPlayerLifespan, setAntibodies } = game.setters;
   /** 由子嗣或兄弟姐妹继承：资产保留，身份、年龄、家族世系换成继承人（undefined.md 第 21 题） */
   /** 主动传位（第 58 题）：主角年满 RETIRE_MIN_AGE 岁，可把家业传给年满 18 岁的在世子女或孙辈（第 73 题） */
   const RETIRE_MIN_AGE = 50;
@@ -67,6 +70,7 @@ export const useSuccession = ({ game, currentAge, playerOccupation, setShowSucce
       : [];
     setFamily({ ...nextFamily, startHealth, events: [...nextFamily.events.slice(0, -1), ...records, ...nextFamily.events.slice(-1)] });
     setSimEvents([]);
+    setMilitaryService(null);
     setPlayerName(heir.name);
     setGender(heir.gender);
     setBirthRegisteredYear(newRegYear);
@@ -84,8 +88,9 @@ export const useSuccession = ({ game, currentAge, playerOccupation, setShowSucce
       localStorage.removeItem(LAST_WORK_MONTH_KEY);
       // 执照是个人证件，继承人要重新考；车辆属于家族，保留（第 67.4 题）
       localStorage.removeItem(LICENSES_KEY);
-      // 服刑与前科是个人的，继承人不受影响（第 67.7 题）
+      // 服刑、兵役与前科是个人的，继承人不受影响
       localStorage.removeItem(PRISON_KEY);
+      localStorage.removeItem(MILITARY_SERVICE_KEY);
       localStorage.removeItem(CRIMINAL_RECORD_KEY);
       localStorage.removeItem(COURT_CASES_KEY);
       localStorage.removeItem(COURT_HISTORY_KEY);
@@ -117,7 +122,13 @@ export const useSuccession = ({ game, currentAge, playerOccupation, setShowSucce
       setBankDeposit(totals.deposit);
       setBankLoan(totals.loan);
       setGuardianship({ guardianName, held: custody.held, phase: 'holding', supportPerMonth: 0, supportMonthsLeft: 0 });
-      addLifeLog('财富', '监护托管', `${guardianName}代为管理一半家产 ${custody.held.toLocaleString()} ${CURRENCY.symbol}，成年后返还。`, { year: gameYear, month: gameMonth, age: heir.age });
+      addLifeLog(
+        '财富',
+        '监护托管',
+        `${guardianName}代为管理一半家产 ${custody.held.toLocaleString()} ${CURRENCY.symbol}，成年后返还。`,
+        { year: gameYear, month: gameMonth, age: heir.age },
+        { key: 'guardianshipStart', params: { guardian: guardianName, held: custody.held.toLocaleString(), symbol: CURRENCY.symbol } },
+      );
     } else {
       setGuardianship(null);
     }
@@ -128,8 +139,25 @@ export const useSuccession = ({ game, currentAge, playerOccupation, setShowSucce
       '继承家业',
       coup ? `联合族人逼宫，迫使 ${playerName} 退位，接过了家业。` : retire ? `${playerName} 退居幕后，作为${heir.relation}接过了家业。` : `${playerName} 辞世后，作为${heir.relation}继承了家业。`,
       { year: gameYear, month: gameMonth, age: heir.age },
+      { key: coup ? 'inheritCoup' : retire ? 'inheritRetire' : 'inheritDeath', params: { player: playerName, relation: heir.relation } },
     );
-    showToast(i18n.t(coup ? 'game:succession.coup' : retire ? 'game:succession.retire' : 'game:succession.inherit', { relation: heir.relation, heir: heir.name, player: playerName, age: heir.age, health: startHealth }));
+    // 家族马厩中的在世赛马随家业一并传承给继承人，上代剩余正式赛次数清空
+    const inheritedStable = inheritStableOnSuccession(loadStableState());
+    saveStableState(inheritedStable.state);
+    if (inheritedStable.inheritedNames.length > 0) {
+      const namesText = inheritedStable.inheritedNames.join(i18n.t('listSeparator', { ns: 'common' }));
+      addLifeLog(
+        '财富',
+        '继承家族马厩',
+        `接手家族在世赛马共 ${inheritedStable.inheritedNames.length} 匹（${namesText}），继续续写马厩传奇。`,
+        { year: gameYear, month: gameMonth, age: heir.age },
+        {
+          key: 'stableInherited',
+          params: { count: inheritedStable.inheritedNames.length, names: namesText },
+        },
+      );
+    }
+    showToast(i18n.t(coup ? 'game:succession.coup' : retire ? 'game:succession.retire' : 'game:succession.inherit', { relation: relationLabel(heir.relation), heir: heir.name, player: playerName, age: heir.age, health: startHealth }));
   };
   const [pendingCoup, setPendingCoup] = useState<string | null>(null);
   React.useEffect(() => {

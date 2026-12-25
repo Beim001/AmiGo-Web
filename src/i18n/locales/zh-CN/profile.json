@@ -69,7 +69,42 @@
     "unlocked": "已解锁",
     "locked": "未解锁",
     "achievedAt": "{{time}} 达成",
-    "notAchieved": "尚未达成"
+    "notAchieved": "尚未达成",
+    "futureSeason": "{{season}} 赛季开放",
+    "futureSeasonHint": "将于 {{season}} 赛季开放解锁",
+    "items": {
+      "born": { "title": "呱呱坠地", "desc": "完成出生登记" },
+      "first_salary": { "title": "自食其力", "desc": "第一次领到月薪或童工薪水" },
+      "home": { "title": "安家立业", "desc": "购入第一套房产" },
+      "married": { "title": "喜结连理", "desc": "结婚" },
+      "big_family": { "title": "儿孙满堂", "desc": "子嗣达到 4 人" },
+      "twins": { "title": "双喜临门", "desc": "生下双胞胎" },
+      "rich": { "title": "腰缠万贯", "desc": "现金 + 存款 ≥ 1,000,000 {{symbol}}" },
+      "tycoon": { "title": "富可敌国", "desc": "现金 + 存款 ≥ 100,000,000 {{symbol}}" },
+      "stock": { "title": "证券入市", "desc": "开立证券账户" },
+      "traveler": { "title": "周游列国", "desc": "完成 3 次出国旅行" },
+      "resident": { "title": "落地生根", "desc": "获得一项海外永久居留" },
+      "cured": { "title": "妙手回春", "desc": "在医院治愈一次疾病" },
+      "eighty": { "title": "寿比南山", "desc": "活到 80 岁" },
+      "succession": { "title": "薪火相传", "desc": "完成一次家族传承" },
+      "sim_master": { "title": "推演大师", "desc": "推演积分达到 100" },
+      "witness": { "title": "时代见证者", "desc": "经历一次历史大事件年份（如 1878 格纳提斯运动）" },
+      "gift_10": { "title": "兄友弟恭", "desc": "累计向家人赠送 10 次礼物" },
+      "gift_100": { "title": "手有余香", "desc": "累计向家人赠送 100 次礼物" },
+      "pity_limited": { "title": "大非酋", "desc": "连抽 98 次都没出限定，第 99 次靠保底才抽到限定服饰" },
+      "fashion_show": { "title": "时装秀", "desc": "集齐商城内的全部服饰" },
+      "makeover": { "title": "变装", "desc": "在理发店理一次发" },
+      "beggar_king": { "title": "丐帮帮主", "desc": "连续 4 个季度领取教会救济，期间没有工作，只靠救济活过一年" },
+      "neet": { "title": "啃老族", "desc": "活到 {{minAge}} 岁以上去世，一辈子没领过月薪或童工收入" },
+      "auction_win": { "title": "拍场折桂", "desc": "在北城拍卖会成功拍得 1 件传家宝" },
+      "heirloom_collector": { "title": "传世珍藏", "desc": "家族同时藏有至少 {{heirloomCount}} 件传家宝" },
+      "zhanguo_bilingual": { "title": "双语互证", "desc": "同时藏有《战国传》（古术伊语本）与《战国传》（古阿米诺斯语本）" },
+      "ancient_codex": { "title": "百代藏书", "desc": "集齐《战国传》两版本、《东土圣僧亲传营造法录》与《原天神经》全部 4 部典籍" },
+      "licensed_driver": { "title": "御驾有道", "desc": "取得马车或汽车驾驶执照，并购置至少 1 项车马座驾" },
+      "leisure_champion": { "title": "场间桂冠", "desc": "在赛马、斗鸡、斗牛或摔跤中亲自上场夺冠一次" },
+      "court_victory": { "title": "胜诉公堂", "desc": "在帝国法院打赢一次上诉或起诉官司" },
+      "jail_survivor": { "title": "铁窗重生", "desc": "经历入狱服刑并重获自由（刑满、打点出狱或上诉无罪释放）" }
+    }
   },
   "cdkey": {
     "title": "兑换官方礼包码",
@@ -82,6 +117,8 @@
   },
   "settings": {
     "title": "音效与画面设置",
+    "language": "界面语言",
+    "languageDesc": "切换菜单、按钮与提示的显示语言（保存在本机）",
     "simpleMode": "简洁模式",
     "simpleModeDesc": "一个大界面、大按钮，只管人生里最重要的事（与完整模式共用存档）",
     "simpleModeToggle": "切换简洁模式",
@@ -114,7 +151,46 @@
     "logoutConfirm": "确认退出当前账号吗？",
     "logoutSyncFailed": "⚠️ 无法同步存档到云端，请检查网络后再退出",
     "logoutConfirmButton": "确认退出",
-    "logout": "退出登录"
+    "logout": "退出登录",
+    "cloudStatus": {
+      "disabled": "本机存档模式",
+      "syncing": "正在与云端同步...",
+      "synced": "云端已同步（版本 v{{version}}）",
+      "offline": "离线模式：进度已暂存本机，联网后自动同步",
+      "conflict": "发现多设备存档冲突，请先处理冲突窗口",
+      "paused": "云端存档已删除（仅保留本机进度，点击保存进度可重新上传）"
+    },
+    "syncScopeNote": "同步范围：仅同步角色进度、家族与人生日志；音量、语言等本机偏好不上传。云端自动保留最近 {{limit}} 份历史快照。",
+    "exportSave": "导出备份 JSON",
+    "importSave": "导入备份恢复",
+    "exportDone": "已导出存档备份文件",
+    "exportFailed": "导出存档失败，请稍后重试",
+    "importInvalid": "备份文件格式无效或包含不受支持的键",
+    "importTooLarge": "备份文件超过允许的最大大小上限",
+    "importConfirm": "确认使用备份（{{summary}}）覆盖当前本机进度吗？",
+    "confirmImport": "确认导入",
+    "importConflict": "云端存档已更新，请在冲突窗口中确认保留哪一份",
+    "historyButton": "云端历史快照",
+    "expand": "展开",
+    "collapse": "收起",
+    "historyLoading": "正在读取历史快照...",
+    "historyEmpty": "暂无历史快照（每次新保存会自动归档上一版本）",
+    "historyUnnamed": "未命名角色",
+    "historyUnregistered": "未出生登记",
+    "historyRestore": "恢复此版本",
+    "historyLoadFailed": "读取历史快照失败",
+    "historyRestoreFailed": "恢复历史快照失败，请检查网络或先处理冲突",
+    "deleteCloudSave": "删除云端存档与历史",
+    "deleteCloudConfirm": "确认删除云端存档及全部历史快照吗？账号本身与当前本机数据会保留。",
+    "deleteCloudDone": "已删除云端存档与历史快照",
+    "deleteCloudFailed": "删除云端存档失败，请稍后重试",
+    "deleteAccount": "永久注销账号并删除服务器数据",
+    "deleteAccountWarning": "此操作不可撤销：将永久删除你的账号、云端存档、历史快照、赛季成绩、动态与好友关系。请输入当前密码确认：",
+    "deleteAccountPasswordPlaceholder": "输入当前账号密码",
+    "deleteAccountConfirm": "确认永久注销",
+    "deleteAccountWrongPassword": "密码不正确，无法注销账号",
+    "deleteAccountRateLimited": "尝试过于频繁，请稍后再试",
+    "deleteAccountFailed": "注销账号失败，请稍后重试"
   },
   "rank": {
     "title": "全服帝国荣耀榜",
@@ -148,7 +224,25 @@
     "valid": "排名有效",
     "submitted": "⚡ 成绩已成功上报并同步! 最高分: {{score}} {{mock}}",
     "mockMode": "(Mock 模式)",
-    "submittedPlain": "⚡ 分数提交成功！获得最新战报分: {{score}}"
+    "submittedPlain": "⚡ 分数提交成功！获得最新战报分: {{score}}",
+    "sdkFooter": "* 排行榜数据通过 B站 Toy SDK 实时接入 · 跨终端同步",
+    "youSuffix": " (你)",
+    "fallback": {
+      "wealth": {
+        "n1": "亚历山大·瓦伦丁",
+        "n2": "维克多·工匠大师",
+        "n3": "哔哩哔哩高级硬币官",
+        "n4": "罗兰船长",
+        "n5": "卡罗尼亚女伯爵",
+        "n6": "蒸汽机械师埃里克"
+      },
+      "sim": {
+        "n1": "皇家竞技场常胜皇",
+        "n2": "齿轮战术家",
+        "n3": "卡罗尼亚突击兵",
+        "n4": "萌新机械师"
+      }
+    }
   },
   "freeze": {
     "frozenTitle": "角色改名冻结管制",
@@ -179,6 +273,8 @@
   "cdkeyToast": {
     "empty": "请输入有效的礼包兑换码！",
     "betaOnly": "❌ 该兑换码只能在测试版本中使用",
+    "testCodeLoginRequired": "❌ 兑换测试码需要先登录已验证的邮箱账号",
+    "testCodeOffline": "❌ 无法连接服务器记录测试码状态，请联网后再试",
     "used": "该兑换码已被使用过！",
     "coupon": "🎟️ 兑换成功！接下来 {{uses}} 次购买服饰享 7 折",
     "coins": "🎉 兑换成功！获得 50,000 {{currency}}！",
@@ -237,7 +333,16 @@
     "replay": "重播",
     "close": "关闭",
     "skip": "跳过",
-    "loadingRank": "正在查询你的名次……"
+    "loadingRank": "正在查询你的名次……",
+    "headlineWithRank": "恭喜你成为第 {{rank}} 名获得本游戏全部成就的玩家",
+    "headlineNoRank": "恭喜你获得本游戏全部成就",
+    "intro0": "感谢游玩本游戏",
+    "intro1": "如果感兴趣，欢迎搜索阿米诺斯联邦共和国并加入我们",
+    "sections": {
+      "founder": "项目发起人",
+      "tech": "技术支持",
+      "worldbuilding": "世界观编写"
+    }
   },
   "avatar": {
     "title": "更换头像设置",

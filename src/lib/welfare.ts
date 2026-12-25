@@ -3,6 +3,7 @@
 // 每个季度可以领一次（不限阶层，富人家道中落也能领）。失业救济、养老金到联邦时代再开放。
 
 import { CURRENCY } from '../data/seasons';
+import i18n from '../i18n';
 
 export const RELIEF_WEALTH_LIMIT = 500;
 export const RELIEF_HEALTH_LIMIT = 30;
@@ -38,11 +39,26 @@ export const RELIEFS: ReliefDef[] = [
   { id: 'alms', name: '东正教会救济金', desc: '东正教会向贫苦人家发放救济金。', coins: 300 },
 ];
 
+/** 返回当前语言下的救济项目名称与描述 */
+export const reliefText = (relief: ReliefDef): { name: string; desc: string } => {
+  const translate = i18n.t.bind(i18n) as unknown as (key: string, opts?: Record<string, unknown>) => string;
+  return {
+    name: translate(`welfare:reliefs.${relief.id}.name`, { defaultValue: relief.name }),
+    desc: translate(`welfare:reliefs.${relief.id}.desc`, { defaultValue: relief.desc }),
+  };
+};
+
 /** 帝国时期尚未建立、联邦时代再开放的福利 */
 export const FUTURE_WELFARE = [
-  { name: '失业救济', note: '维基中失业救济是联邦时代工党的主张，帝国时期没有' },
-  { name: '养老金', note: '帝国时期没有官方养老制度' },
-];
+  { id: 'unemployment', name: '失业救济', note: '维基中失业救济是联邦时代工党的主张，帝国时期没有' },
+  { id: 'pension', name: '养老金', note: '帝国时期没有官方养老制度' },
+] as const;
+
+/** 返回当前语言下的未开放福利名称与说明 */
+export const futureWelfareText = (item: (typeof FUTURE_WELFARE)[number]): { name: string; note: string } => ({
+  name: i18n.t(`welfare:future.${item.id}.name`),
+  note: i18n.t(`welfare:future.${item.id}.note`),
+});
 
 export const quarterIndex = (year: number, month: number) => year * 4 + Math.ceil(month / 3) - 1;
 /** 某个季度第一个月的月份序号（年 × 12 + 月） */
@@ -71,10 +87,18 @@ export interface ReliefContext {
 
 /** 能否领取救济；可以时返回 null，否则返回原因 */
 export const reliefBlocked = (ctx: ReliefContext): string | null => {
-  if (!ctx.isRegistered) return '请先完成出生登记';
-  if (ctx.record?.quarter === quarterIndex(ctx.year, ctx.month)) return '本季度已经领过救济了，下个季度再来';
+  if (!ctx.isRegistered) {
+    return i18n.t('welfare:blocked.notRegistered');
+  }
+  if (ctx.record?.quarter === quarterIndex(ctx.year, ctx.month)) {
+    return i18n.t('welfare:blocked.alreadyClaimed');
+  }
   if (ctx.wealth >= RELIEF_WEALTH_LIMIT && ctx.health >= RELIEF_HEALTH_LIMIT) {
-    return `只有家里现金加存款不足 ${RELIEF_WEALTH_LIMIT.toLocaleString()} ${CURRENCY.symbol}，或健康低于 ${RELIEF_HEALTH_LIMIT} 时才能领`;
+    return i18n.t('welfare:blocked.ineligible', {
+      wealth: RELIEF_WEALTH_LIMIT.toLocaleString(),
+      symbol: CURRENCY.symbol,
+      health: RELIEF_HEALTH_LIMIT,
+    });
   }
   return null;
 };

@@ -4,7 +4,7 @@
 // - 换赛季时，上一赛季的成就记录归档，本赛季重新开始；用过简洁模式的玩家标「偷懒」
 
 import { currentSeason } from '../data/seasons';
-import { ACHIEVEMENTS, ACHIEVEMENTS_KEY, CREDITS_SEEN_KEY, GIFTS_GIVEN_KEY, AchievementRecord } from './achievements';
+import { ACHIEVEMENTS_KEY, CREDITS_SEEN_KEY, GIFTS_GIVEN_KEY, AchievementRecord, activeAchievementsForSeason } from './achievements';
 import { classRank } from './lineage';
 import i18n from '../i18n';
 
@@ -62,10 +62,13 @@ export const ensureSeason = (now: number = Date.now()): number => {
 export const markSeasonCheat = () => localStorage.setItem(SEASON_CHEAT_KEY, 'true');
 export const isSeasonCheat = () => localStorage.getItem(SEASON_CHEAT_KEY) === 'true';
 
-/** 本赛季解锁的成就（解锁时间不早于赛季开始） */
+/** 本赛季解锁的成就（仅计入当前赛季生效且解锁时间不早于赛季开始的成就） */
 export const seasonAchievements = (record: AchievementRecord): string[] => {
-  const start = Date.parse(currentSeason().startAt);
-  return ACHIEVEMENTS.filter((a) => (record[a.id] ?? 0) >= start).map((a) => a.id);
+  const season = currentSeason();
+  const start = Date.parse(season.startAt);
+  return activeAchievementsForSeason(season.id)
+    .filter((a) => (record[a.id] ?? 0) >= start)
+    .map((a) => a.id);
 };
 
 export const addSeasonSimPoints = (delta: number) => {
@@ -83,7 +86,10 @@ export const seasonScore = (record: AchievementRecord, simPoints: number, classI
 /** 全成就用时（毫秒）；本赛季还没集齐时为 null */
 export const completionMs = (record: AchievementRecord, joinedAt: number): number | null => {
   const ids = seasonAchievements(record);
-  if (ids.length < ACHIEVEMENTS.length) return null;
+  const activeTotal = activeAchievementsForSeason().length;
+  if (ids.length < activeTotal) {
+    return null;
+  }
   return Math.max(0, Math.max(...ids.map((id) => record[id])) - joinedAt);
 };
 

@@ -3,6 +3,7 @@ import { ChevronLeft, Trophy } from 'lucide-react';
 import { AvatarSelectModal } from './AvatarSelectModal';
 import { AboutUs } from './AboutUs';
 import { JOB_POSITIONS, readCurrentJobId } from './JobModal';
+import { propertyText } from './HousingModal';
 import { AppUser } from '../lib/bilibiliToy';
 import { ProfileHeader } from './profile/ProfileHeader';
 import { InfoTab } from './profile/InfoTab';
@@ -15,6 +16,7 @@ import { useNameChange } from './profile/useNameChange';
 import { useRankBoard } from './profile/useRankBoard';
 import { useCdkey } from './profile/useCdkey';
 import { useTranslation } from 'react-i18next';
+import type { useCloudSave } from '../lib/cloudSave';
 
 // 个人中心：名片资料、帝国排行榜与赛季排行、成就与致谢名单、系统设置、礼包兑换、关于我们。
 // 各标签页的界面在 profile/ 目录下；需要跨标签页保留的状态由这里持有（改名、排行榜、礼包兑换的状态逻辑见 profile/use*.ts）。
@@ -31,6 +33,8 @@ export interface ProfileModalProps {
   onResetLife?: () => void;
   /** 云端存档：返回 true 表示已保存；undefined 表示当前账号不支持云存档 */
   onSaveProgress?: () => Promise<boolean>;
+  /** 云端存档完整控制句柄（同步状态、历史快照、导出导入、删除云存档与注销账号） */
+  cloud?: ReturnType<typeof useCloudSave>;
   authUser?: AppUser | null;
   avatarSource: string;
   setAvatarSource: (source: string) => void;
@@ -56,8 +60,8 @@ export interface ProfileModalProps {
   onToggleSimpleMode: () => void;
   /** 这一世用过简洁模式：排行榜上标「偷懒」 */
   lazy?: boolean;
-  /** 测试兑换码（第 57 题），返回提示文字 */
-  onRedeemTestCode?: () => string;
+  /** 测试兑换码，返回提示文字 */
+  onRedeemTestCode?: () => string | Promise<string>;
   /** 本赛季成绩（第 55 题） */
   seasonMine?: { score: number; completedMs: number | null; lazy: boolean; achieved: number; total: number };
   canRankSeason?: boolean;
@@ -74,6 +78,7 @@ export const ProfileModal = ({
   onLogout,
   onResetLife,
   onSaveProgress,
+  cloud,
   authUser,
   avatarSource,
   setAvatarSource,
@@ -109,10 +114,14 @@ export const ProfileModal = ({
       const props = JSON.parse(localStorage.getItem('amigo_owned_properties') || '[]');
       if (Array.isArray(props) && props.length > 0) {
         const primary = props.find((p: any) => p.isPrimaryResidence) || props[0];
-        return props.length > 1 ? t('propertyMany', { title: primary.title, count: props.length }) : primary.title;
+        const title = propertyText({ id: primary.propertyId || '', title: primary.title, district: primary.district || '' }).title;
+        return props.length > 1 ? t('propertyMany', { title, count: props.length }) : title;
       }
       const rental = JSON.parse(localStorage.getItem('amigo_current_rental') || 'null');
-      if (rental?.title) return t('renting', { title: rental.title });
+      if (rental?.title) {
+        const title = propertyText({ id: rental.propertyId || '', title: rental.title, district: rental.district || '' }).title;
+        return t('renting', { title });
+      }
     } catch (e) {}
     return null;
   })();
@@ -214,10 +223,10 @@ export const ProfileModal = ({
         />
 
         {/* Navigation Tabs */}
-        <div className="grid grid-cols-6 bg-[#21232e] p-1 rounded-xl border-2 border-black gap-1 shadow-[0_2px_0_#000]">
+        <div className="grid grid-cols-3 sm:grid-cols-6 bg-[#21232e] p-1 rounded-xl border-2 border-black gap-1 shadow-[0_2px_0_#000]">
           <button
             onClick={() => setSubTab('info')}
-            className={`py-2 text-[11px] font-black rounded-lg border transition-all cursor-pointer truncate ${
+            className={`py-2 px-1.5 text-[11px] font-black rounded-lg border transition-all cursor-pointer leading-tight ${
               subTab === 'info'
                 ? 'bg-yellow-400 text-black border-black shadow-[0_1px_0_#000]'
                 : 'text-gray-400 border-transparent hover:text-white'
@@ -227,18 +236,18 @@ export const ProfileModal = ({
           </button>
           <button
             onClick={() => setSubTab('rank')}
-            className={`py-2 text-[11px] font-black rounded-lg border transition-all cursor-pointer truncate flex items-center justify-center gap-0.5 ${
+            className={`py-2 px-1.5 text-[11px] font-black rounded-lg border transition-all cursor-pointer leading-tight flex items-center justify-center gap-1 ${
               subTab === 'rank'
                 ? 'bg-yellow-400 text-black border-black shadow-[0_1px_0_#000]'
                 : 'text-gray-400 border-transparent hover:text-white'
             }`}
           >
-            <Trophy size={11} className={subTab === 'rank' ? 'text-black' : 'text-yellow-400'} />
+            <Trophy size={11} className={`shrink-0 ${subTab === 'rank' ? 'text-black' : 'text-yellow-400'}`} />
             <span>{t('tabs.rank')}</span>
           </button>
           <button
             onClick={() => setSubTab('achievement')}
-            className={`py-2 text-[11px] font-black rounded-lg border transition-all cursor-pointer truncate ${
+            className={`py-2 px-1.5 text-[11px] font-black rounded-lg border transition-all cursor-pointer leading-tight ${
               subTab === 'achievement'
                 ? 'bg-yellow-400 text-black border-black shadow-[0_1px_0_#000]'
                 : 'text-gray-400 border-transparent hover:text-white'
@@ -248,7 +257,7 @@ export const ProfileModal = ({
           </button>
           <button
             onClick={() => setSubTab('settings')}
-            className={`py-2 text-[11px] font-black rounded-lg border transition-all cursor-pointer truncate ${
+            className={`py-2 px-1.5 text-[11px] font-black rounded-lg border transition-all cursor-pointer leading-tight ${
               subTab === 'settings'
                 ? 'bg-yellow-400 text-black border-black shadow-[0_1px_0_#000]'
                 : 'text-gray-400 border-transparent hover:text-white'
@@ -258,7 +267,7 @@ export const ProfileModal = ({
           </button>
           <button
             onClick={() => setSubTab('cdkey')}
-            className={`py-2 text-[11px] font-black rounded-lg border transition-all cursor-pointer truncate ${
+            className={`py-2 px-1.5 text-[11px] font-black rounded-lg border transition-all cursor-pointer leading-tight ${
               subTab === 'cdkey'
                 ? 'bg-yellow-400 text-black border-black shadow-[0_1px_0_#000]'
                 : 'text-gray-400 border-transparent hover:text-white'
@@ -268,7 +277,7 @@ export const ProfileModal = ({
           </button>
           <button
             onClick={() => setSubTab('about')}
-            className={`py-2 text-[11px] font-black rounded-lg border transition-all cursor-pointer truncate ${
+            className={`py-2 px-1.5 text-[11px] font-black rounded-lg border transition-all cursor-pointer leading-tight ${
               subTab === 'about'
                 ? 'bg-yellow-400 text-black border-black shadow-[0_1px_0_#000]'
                 : 'text-gray-400 border-transparent hover:text-white'
@@ -317,6 +326,7 @@ export const ProfileModal = ({
             simpleMode={simpleMode}
             onToggleSimpleMode={onToggleSimpleMode}
             onSaveProgress={onSaveProgress}
+            cloud={cloud}
             onResetLife={onResetLife}
             setCoins={setCoins}
             onClose={onClose}

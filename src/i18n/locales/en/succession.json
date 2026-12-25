@@ -1,0 +1,18 @@
+{
+  "heirMeta": "{{relation}} · {{gender}} · Age {{age}}",
+  "choose": "Choose Heir",
+  "title": "Family Succession",
+  "intro": "{{name}} has passed away at age {{age}}. Choose who will carry on the family legacy.",
+  "rules": "The heir inherits all cash, deposits, loans, properties, and stocks, plus half of your reputation. If the heir is under 18, half of the cash and deposits are held in trust by a guardian until adulthood.",
+  "keepRecords": "Inscribe {{name}}'s major life events ({{count}} entries) permanently into the Family Chronicle",
+  "children": "Children",
+  "descendants": "Grandchildren & Descendants (may skip a generation)",
+  "siblings": "Siblings",
+  "noHeirs": "No living descendants or siblings aged {{age}}+ are available; you must start a new life.",
+  "restart": "Start New Life (Re-register Birth)",
+  "later": "Decide Later",
+  "confirmRestart": "Start a new life? All current progress and assets will be cleared.",
+  "confirmHeir": "Confirm {{relation}} {{name}} as the next head of the family?",
+  "cancel": "Cancel",
+  "confirm": "Confirm"
+}

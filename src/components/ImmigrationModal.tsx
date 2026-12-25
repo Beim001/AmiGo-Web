@@ -311,6 +311,33 @@ export const ImmigrationModal: React.FC<ImmigrationModalProps> = ({
   onOpenBirth,
 }) => {
   const { t } = useTranslation('immigration');
+  const translate = t as unknown as (key: string, opts?: Record<string, unknown>) => unknown;
+  const countryName = (code: string, fallback: string) =>
+    String(translate(`countries.${code}`, { defaultValue: fallback }));
+  const programText = (prog: ResidencyProgram) => {
+    const base = `programs.${prog.id}`;
+    const rawReqs = translate(`${base}.requirements`, { returnObjects: true, symbol: CURRENCY.symbol });
+    const rawBenefits = translate(`${base}.benefits`, { returnObjects: true, symbol: CURRENCY.symbol });
+    return {
+      country: countryName(prog.countryCode, prog.country),
+      title: String(translate(`${base}.title`, { defaultValue: prog.title })),
+      cardName: String(translate(`${base}.cardName`, { defaultValue: prog.cardName })),
+      categoryLabel: String(translate(`${base}.categoryLabel`, { defaultValue: prog.categoryLabel })),
+      perkDescription: String(translate(`${base}.perkDescription`, { defaultValue: prog.perkDescription })),
+      lore: String(translate(`${base}.lore`, { defaultValue: prog.lore })),
+      requirements: Array.isArray(rawReqs) ? (rawReqs as string[]) : prog.requirements,
+      benefits: Array.isArray(rawBenefits) ? (rawBenefits as string[]) : prog.benefits,
+    };
+  };
+  const residencyDisplay = (res: OwnedResidency) => {
+    const matchedProg = IMMIGRATION_COUNTRIES.flatMap((g) => g.programs).find((p) => p.id === res.programId);
+    const pt = matchedProg ? programText(matchedProg) : null;
+    return {
+      country: countryName(res.countryCode, res.country),
+      cardName: pt?.cardName ?? res.cardName,
+      categoryLabel: pt?.categoryLabel ?? res.categoryLabel,
+    };
+  };
   const [activeSubTab, setActiveSubTab] = useState<'countries' | 'dossier' | 'naturalize'>('countries');
   const [searchFilter, setSearchFilter] = useState('');
   const [toastMsg, setToastMsg] = useState<string | null>(null);
@@ -353,9 +380,10 @@ export const ImmigrationModal: React.FC<ImmigrationModalProps> = ({
       return;
     }
 
+    const pt = programText(prog);
     const alreadyOwned = ownedResidencies.some((r) => r.programId === prog.id);
     if (alreadyOwned) {
-      showToast(t('toast.alreadyHas', { country: prog.country }));
+      showToast(t('toast.alreadyHas', { country: pt.country }));
       return;
     }
 
@@ -365,7 +393,7 @@ export const ImmigrationModal: React.FC<ImmigrationModalProps> = ({
     }
 
     if (coins < prog.minAssets) {
-      showToast(t('toast.assetsShort', { country: prog.country, amount: prog.minAssets.toLocaleString(), symbol: CURRENCY.symbol }));
+      showToast(t('toast.assetsShort', { country: pt.country, amount: prog.minAssets.toLocaleString(), symbol: CURRENCY.symbol }));
       return;
     }
 
@@ -397,8 +425,11 @@ export const ImmigrationModal: React.FC<ImmigrationModalProps> = ({
     saveResidencies(updated);
 
     setSelectedProgram(null);
-    addLifeLog('出行', `获得${prog.country}永久居留`, `${prog.cardName}，卡号 ${randomCardNo}。`);
-    showToast(t('toast.granted', { country: prog.country, cost: prog.cost.toLocaleString(), symbol: CURRENCY.symbol }));
+    addLifeLog('出行', `获得${prog.country}永久居留`, `${prog.cardName}，卡号 ${randomCardNo}。`, undefined, {
+      key: 'residencyGranted',
+      params: { immCountryCode: prog.countryCode, programId: prog.id, country: prog.country, cardName: prog.cardName, cardNo: randomCardNo },
+    });
+    showToast(t('toast.granted', { country: pt.country, cost: prog.cost.toLocaleString(), symbol: CURRENCY.symbol }));
     setActiveSubTab('dossier');
   };
 
@@ -425,12 +456,24 @@ export const ImmigrationModal: React.FC<ImmigrationModalProps> = ({
 
     saveResidencies(updated);
     setOathProgram(null);
-    addLifeLog('大事', `入籍${res.country}`, `完成宣誓，正式加入${res.country}国籍。`);
-    showToast(t('toast.naturalized', { country: res.country }));
+    const localizedCountry = countryName(res.countryCode, res.country);
+    addLifeLog('大事', `入籍${res.country}`, `完成宣誓，正式加入${res.country}国籍。`, undefined, {
+      key: 'naturalized',
+      params: { immCountryCode: res.countryCode, country: res.country },
+    });
+    showToast(t('toast.naturalized', { country: localizedCountry }));
   };
 
   const filteredCountries = IMMIGRATION_COUNTRIES.filter((c) => {
-    return c.country.includes(searchFilter);
+    const q = searchFilter.trim().toLowerCase();
+    if (!q) {
+      return true;
+    }
+    return (
+      countryName(c.countryCode, c.country).toLowerCase().includes(q) ||
+      c.country.toLowerCase().includes(q) ||
+      c.countryCode.toLowerCase().includes(q)
+    );
   });
 
   return (
@@ -461,7 +504,7 @@ export const ImmigrationModal: React.FC<ImmigrationModalProps> = ({
           <div className="bg-[#2a2d3e] border-2 border-purple-500/80 px-4 sm:px-5 py-1.5 rounded-xl shadow-[0_3px_0_#000] flex items-center gap-2">
             <Globe size={18} className="text-purple-400 flex-shrink-0" />
             <span className="text-purple-200 text-sm font-black tracking-wider">
-              {selectedCountryGroup ? t('countryTitle', { country: selectedCountryGroup.country }) : t('title')}
+              {selectedCountryGroup ? t('countryTitle', { country: countryName(selectedCountryGroup.countryCode, selectedCountryGroup.country) }) : t('title')}
             </span>
           </div>
         </div>
@@ -479,13 +522,13 @@ export const ImmigrationModal: React.FC<ImmigrationModalProps> = ({
             setSelectedCountryGroup(null);
             setActiveSubTab('countries');
           }}
-          className={`flex-1 py-2 px-1 text-center font-black text-xs rounded-xl border-2 border-black transition-all flex items-center justify-center gap-1.5 cursor-pointer ${
+          className={`flex-1 py-2 px-1.5 text-center font-black text-xs rounded-xl border-2 border-black transition-all flex items-center justify-center gap-1 cursor-pointer whitespace-nowrap ${
             activeSubTab === 'countries'
               ? 'bg-[#6a518a] text-white shadow-[0_3px_0_#000]'
               : 'bg-[#232635] text-gray-400 hover:text-white'
           }`}
         >
-          <Globe size={14} />
+          <Globe size={14} className="shrink-0" />
           <span>{t('tabs.offices')}</span>
         </button>
 
@@ -494,13 +537,13 @@ export const ImmigrationModal: React.FC<ImmigrationModalProps> = ({
             setSelectedCountryGroup(null);
             setActiveSubTab('dossier');
           }}
-          className={`flex-1 py-2 px-1 text-center font-black text-xs rounded-xl border-2 border-black transition-all flex items-center justify-center gap-1.5 cursor-pointer relative ${
+          className={`flex-1 py-2 px-1.5 text-center font-black text-xs rounded-xl border-2 border-black transition-all flex items-center justify-center gap-1 cursor-pointer whitespace-nowrap relative ${
             activeSubTab === 'dossier'
               ? 'bg-[#6a518a] text-white shadow-[0_3px_0_#000]'
               : 'bg-[#232635] text-gray-400 hover:text-white'
           }`}
         >
-          <BadgeCheck size={14} />
+          <BadgeCheck size={14} className="shrink-0" />
           <span>{t('tabs.residencies')}</span>
           {ownedResidencies.length > 0 && (
             <span className="bg-amber-400 text-black text-[10px] font-black px-1.5 py-0.2 rounded-full border border-black">
@@ -514,13 +557,13 @@ export const ImmigrationModal: React.FC<ImmigrationModalProps> = ({
             setSelectedCountryGroup(null);
             setActiveSubTab('naturalize');
           }}
-          className={`flex-1 py-2 px-1 text-center font-black text-xs rounded-xl border-2 border-black transition-all flex items-center justify-center gap-1.5 cursor-pointer ${
+          className={`flex-1 py-2 px-1.5 text-center font-black text-xs rounded-xl border-2 border-black transition-all flex items-center justify-center gap-1 cursor-pointer whitespace-nowrap ${
             activeSubTab === 'naturalize'
               ? 'bg-[#6a518a] text-white shadow-[0_3px_0_#000]'
               : 'bg-[#232635] text-gray-400 hover:text-white'
           }`}
         >
-          <Crown size={14} />
+          <Crown size={14} className="shrink-0" />
           <span>{t('tabs.naturalize')}</span>
         </button>
       </div>
@@ -595,7 +638,7 @@ export const ImmigrationModal: React.FC<ImmigrationModalProps> = ({
                               />
                               <div className="flex items-center gap-2 truncate">
                                 <span className="text-white font-black text-sm tracking-wide group-hover:text-purple-300 transition-colors">
-                                  {countryGroup.country}
+                                  {countryName(countryGroup.countryCode, countryGroup.country)}
                                 </span>
                                 {hasPR && (
                                   <span className="bg-emerald-950 text-emerald-300 border border-emerald-500/50 text-[10px] font-black px-2 py-0.5 rounded-full flex items-center gap-1 flex-shrink-0">
@@ -622,24 +665,24 @@ export const ImmigrationModal: React.FC<ImmigrationModalProps> = ({
                   /* 视图 2：点开具体国家后的居留方式详情（列表风格） */
                   <div className="space-y-3">
                     {/* Back Banner */}
-                    <div className="bg-[#1a1c28] border-2 border-black rounded-2xl p-3 shadow-[0_3px_0_#000] flex items-center justify-between">
-                      <div className="flex items-center gap-2.5">
+                    <div className="bg-[#1a1c28] border-2 border-black rounded-2xl p-3 shadow-[0_3px_0_#000] flex items-center justify-between gap-2.5">
+                      <div className="flex items-center gap-2.5 min-w-0">
                         <HistoricalFlag
                           code={selectedCountryGroup.countryCode}
                           width={34}
                           height={22}
-                          className="shadow-sm"
+                          className="shadow-sm shrink-0"
                         />
-                        <span className="text-white font-black text-sm">
-                          {t('office', { country: selectedCountryGroup.country })}
+                        <span className="text-white font-black text-sm leading-snug">
+                          {t('office', { country: countryName(selectedCountryGroup.countryCode, selectedCountryGroup.country) })}
                         </span>
                       </div>
 
                       <button
                         onClick={() => setSelectedCountryGroup(null)}
-                        className="bg-[#2a2d3e] hover:bg-[#363a50] text-xs text-gray-200 font-bold px-3 py-1.5 rounded-xl border border-black cursor-pointer active:translate-y-0.5 transition-all flex items-center gap-1"
+                        className="bg-[#2a2d3e] hover:bg-[#363a50] text-xs text-gray-200 font-bold px-2.5 py-1.5 rounded-xl border border-black cursor-pointer active:translate-y-0.5 transition-all flex items-center gap-1 whitespace-nowrap shrink-0"
                       >
-                        <ChevronLeft size={14} />
+                        <ChevronLeft size={14} className="shrink-0" />
                         <span>{t('backToList')}</span>
                       </button>
                     </div>
@@ -649,6 +692,7 @@ export const ImmigrationModal: React.FC<ImmigrationModalProps> = ({
                       {selectedCountryGroup.programs.map((prog) => {
                         const isOwned = ownedResidencies.some((r) => r.programId === prog.id);
                         const canAfford = coins >= prog.cost && coins >= prog.minAssets;
+                        const pt = programText(prog);
 
                         return (
                           <div
@@ -660,12 +704,12 @@ export const ImmigrationModal: React.FC<ImmigrationModalProps> = ({
                               <div className="space-y-0.5">
                                 <div className="flex items-center gap-2 flex-wrap">
                                   <span className="text-[10px] bg-black/60 text-purple-300 font-bold px-2 py-0.5 rounded border border-purple-500/30">
-                                    {prog.categoryLabel}
+                                    {pt.categoryLabel}
                                   </span>
-                                  <span className="text-white font-black text-sm">{prog.title}</span>
+                                  <span className="text-white font-black text-sm">{pt.title}</span>
                                 </div>
                                 <span className="text-gray-400 text-xs font-mono block">
-                                  {prog.cardName}
+                                  {pt.cardName}
                                 </span>
                               </div>
 
@@ -769,7 +813,9 @@ export const ImmigrationModal: React.FC<ImmigrationModalProps> = ({
 
                     {/* Dossier List Mode */}
                     <div className="bg-[#1a1c28] border-2 border-black rounded-2xl overflow-hidden shadow-[0_4px_0_#000] divide-y divide-black/60">
-                      {ownedResidencies.map((res) => (
+                      {ownedResidencies.map((res) => {
+                        const rd = residencyDisplay(res);
+                        return (
                         <div
                           key={res.id}
                           className="p-3.5 space-y-2.5 hover:bg-[#222538]/50 transition-colors"
@@ -781,14 +827,14 @@ export const ImmigrationModal: React.FC<ImmigrationModalProps> = ({
                               <div>
                                 <div className="flex items-center gap-2">
                                   <span className="text-white font-black text-sm">
-                                    {res.country}
+                                    {rd.country}
                                   </span>
                                   <span className="text-[10px] bg-purple-950/80 text-purple-300 border border-purple-500/30 px-1.5 py-0.2 rounded font-bold">
-                                    {res.categoryLabel}
+                                    {rd.categoryLabel}
                                   </span>
                                 </div>
                                 <span className="text-[11px] text-gray-400 font-mono block">
-                                  {res.cardName}
+                                  {rd.cardName}
                                 </span>
                               </div>
                             </div>
@@ -821,11 +867,12 @@ export const ImmigrationModal: React.FC<ImmigrationModalProps> = ({
                               className="w-full bg-[#352549] hover:bg-[#45315f] text-purple-200 font-bold text-xs py-1.5 rounded-xl border border-black flex items-center justify-center gap-1 cursor-pointer transition-all active:translate-y-0.5"
                             >
                               <Crown size={13} className="text-amber-400" />
-                              <span>{t('applyNaturalize', { country: res.country })}</span>
+                              <span>{t('applyNaturalize', { country: rd.country })}</span>
                             </button>
                           )}
                         </div>
-                      ))}
+                        );
+                      })}
                     </div>
                   </div>
                 )}
@@ -863,7 +910,7 @@ export const ImmigrationModal: React.FC<ImmigrationModalProps> = ({
                         <div className="flex items-center gap-3">
                           <HistoricalFlag code={res.countryCode} width={36} height={22} className="shadow" />
                           <div>
-                            <span className="text-white font-black text-sm block">{res.country}</span>
+                            <span className="text-white font-black text-sm block">{countryName(res.countryCode, res.country)}</span>
                             <span className="text-gray-400 text-xs">
                               {res.isNaturalized
                                 ? t('naturalizedAt', { year: res.naturalizedYear, month: res.naturalizedMonth })
@@ -897,7 +944,9 @@ export const ImmigrationModal: React.FC<ImmigrationModalProps> = ({
       </div>
 
       {/* MODAL: Program Details & Law Articles */}
-      {selectedProgram && (
+      {selectedProgram && (() => {
+        const sp = programText(selectedProgram);
+        return (
         <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4">
           <div className="bg-[#1f2230] border-3 border-black rounded-2xl w-full max-w-md max-h-[85vh] flex flex-col shadow-[0_8px_0_#000] animate-in zoom-in-95 duration-150 overflow-hidden font-sans">
             {/* Modal Header */}
@@ -905,8 +954,8 @@ export const ImmigrationModal: React.FC<ImmigrationModalProps> = ({
               <div className="flex items-center gap-2.5">
                 <HistoricalFlag code={selectedProgram.countryCode} width={34} height={21} />
                 <div>
-                  <h3 className="text-white font-black text-sm">{t('officeShort', { country: selectedProgram.country })}</h3>
-                  <span className="text-[11px] text-purple-300 font-bold">{selectedProgram.cardName}</span>
+                  <h3 className="text-white font-black text-sm">{t('officeShort', { country: sp.country })}</h3>
+                  <span className="text-[11px] text-purple-300 font-bold">{sp.cardName}</span>
                 </div>
               </div>
               <button
@@ -925,7 +974,7 @@ export const ImmigrationModal: React.FC<ImmigrationModalProps> = ({
                   <span>{t('detail.lore')}</span>
                 </span>
                 <p className="text-gray-300 bg-[#151722] p-3 rounded-xl border border-black/60 leading-relaxed text-[11px]">
-                  {selectedProgram.lore}
+                  {sp.lore}
                 </p>
               </div>
 
@@ -935,7 +984,7 @@ export const ImmigrationModal: React.FC<ImmigrationModalProps> = ({
                   <span>{t('detail.requirements')}</span>
                 </span>
                 <div className="space-y-1.5">
-                  {selectedProgram.requirements.map((req, idx) => (
+                  {sp.requirements.map((req, idx) => (
                     <div
                       key={idx}
                       className="bg-[#151722] p-2.5 rounded-lg border border-black/60 flex items-center gap-2 text-gray-300"
@@ -953,7 +1002,7 @@ export const ImmigrationModal: React.FC<ImmigrationModalProps> = ({
                   <span>{t('detail.perks')}</span>
                 </span>
                 <div className="space-y-1.5">
-                  {selectedProgram.benefits.map((b, idx) => (
+                  {sp.benefits.map((b, idx) => (
                     <div
                       key={idx}
                       className="bg-[#151722] p-2.5 rounded-lg border border-black/60 flex items-start gap-2 text-purple-200"
@@ -984,16 +1033,19 @@ export const ImmigrationModal: React.FC<ImmigrationModalProps> = ({
             </div>
           </div>
         </div>
-      )}
+        );
+      })()}
 
       {/* MODAL: Oath & Naturalization Ceremony */}
-      {oathProgram && (
+      {oathProgram && (() => {
+        const oathCountry = countryName(oathProgram.countryCode, oathProgram.country);
+        return (
         <div className="fixed inset-0 z-50 bg-black/85 backdrop-blur-md flex items-center justify-center p-3 sm:p-4">
           <div className="bg-[#1f2230] border-3 border-black rounded-2xl w-full max-w-md flex flex-col shadow-[0_10px_0_#000] animate-in zoom-in-95 duration-150 overflow-hidden font-sans">
             <div className="bg-gradient-to-r from-[#493166] to-[#2d1f40] p-4 border-b-2 border-black flex items-center justify-between text-white">
               <div className="flex items-center gap-2">
                 <Crown size={18} className="text-yellow-400" />
-                <span className="font-black text-sm">{t('ceremony.title', { country: oathProgram.country })}</span>
+                <span className="font-black text-sm">{t('ceremony.title', { country: oathCountry })}</span>
               </div>
               <button
                 onClick={() => setOathProgram(null)}
@@ -1008,7 +1060,7 @@ export const ImmigrationModal: React.FC<ImmigrationModalProps> = ({
                 <HistoricalFlag code={oathProgram.countryCode} width={50} height={30} className="mx-auto shadow-md" />
                 <h4 className="text-white font-black text-base">{t('ceremony.heading')}</h4>
                 <p className="text-gray-300 text-[11px] leading-relaxed max-w-xs mx-auto">
-                  {t('ceremony.oath', { name: playerName, country: oathProgram.country })}
+                  {t('ceremony.oath', { name: playerName, country: oathCountry })}
                 </p>
               </div>
 
@@ -1045,7 +1097,8 @@ export const ImmigrationModal: React.FC<ImmigrationModalProps> = ({
             </div>
           </div>
         </div>
-      )}
+        );
+      })()}
     </div>
   );
 };

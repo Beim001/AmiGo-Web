@@ -1,15 +1,75 @@
 @import "tailwindcss";
 
 :root {
-  --font-sans: 'ZCOOL KuaiLe', cursive, sans-serif;
+  --font-sans: 'ZCOOL KuaiLe', 'Noto Sans TC', 'Noto Sans SC', sans-serif;
+}
+
+/* 站酷快乐体仅覆盖简体字库；繁体中文切换为同源的思源黑体（繁中优先、简中补齐），确保繁体界面与日志等未翻译简体内容字形粗细一致 */
+:root:lang(zh-TW) {
+  --font-sans: 'Noto Sans TC', 'Noto Sans SC', 'PingFang TC', 'Microsoft JhengHei', sans-serif;
+}
+
+/* 英文模式下同样切换为思源黑体，保证拉丁字母与未翻译的中文日志/数据字重和字形统一 */
+:root:lang(en) {
+  --font-sans: 'Noto Sans SC', 'Noto Sans TC', system-ui, -apple-system, sans-serif;
+}
+
+/* 英文窄屏排版优化：收敛面向中文宽字距的 tracking，并为按钮启用平衡换行与紧凑行高 */
+:root:lang(en) .tracking-widest {
+  letter-spacing: 0.03em;
+}
+
+:root:lang(en) .tracking-wider {
+  letter-spacing: 0.015em;
+}
+
+:root:lang(en) button {
+  line-height: 1.25;
+  overflow-wrap: break-word;
+}
+
+:root:lang(en) button:not(.whitespace-nowrap) {
+  text-wrap: balance;
+}
+
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+.custom-scrollbar {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(148, 163, 184, 0.3) transparent;
+}
+
+.custom-scrollbar::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+.custom-scrollbar::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.custom-scrollbar::-webkit-scrollbar-thumb {
+  background: rgba(148, 163, 184, 0.28);
+  border-radius: 9999px;
+}
+
+.custom-scrollbar::-webkit-scrollbar-thumb:hover {
+  background: rgba(148, 163, 184, 0.45);
 }
 
 *, ::before, ::after {
-  font-family: 'ZCOOL KuaiLe', cursive, sans-serif;
+  font-family: var(--font-sans);
 }
 
 html, body, button, input, select, textarea {
-  font-family: 'ZCOOL KuaiLe', cursive, sans-serif;
+  font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
