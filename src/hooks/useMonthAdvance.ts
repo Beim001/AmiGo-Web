@@ -22,6 +22,7 @@ import { addLifeLog } from '../lib/lifeLog';
 import { unlockAchievement } from '../lib/achievements';
 import { JOB_POSITIONS, readCurrentJobId } from '../components/JobModal';
 import { playSfx } from '../lib/audio';
+import { loadStableState, saveStableState } from '../features/horse-racing/horseStable';
 
 /**
  * 推进游戏月份：读取存档中的输入，调用纯函数 advanceMonth（lib/monthTick.ts）完成月度结算，
@@ -80,10 +81,16 @@ export const useMonthAdvance = ({
       nextM = 1;
       nextY += 1;
     }
-    // 第 58 题：本赛季只推演到卡罗尼亚帝国结束（1920 年）
-    const seasonEnd = currentSeason().endGameYear;
-    if (seasonEnd !== undefined && nextY > seasonEnd) {
-      showToast(t('toast.seasonEnded', { year: seasonEnd, event: currentSeason().endEvent ?? t('toast.seasonEndedDefault') }));
+    // 本赛季推演截止年月（默认截止到 endGameYear 的 12 月；S1 精确截止在 1920.01）
+    const season = currentSeason();
+    const seasonEndYear = season.endGameYear;
+    const seasonEndMonth = season.endGameMonth ?? 12;
+    if (
+      seasonEndYear !== undefined &&
+      (nextY > seasonEndYear || (nextY === seasonEndYear && nextM > seasonEndMonth))
+    ) {
+      const endLabel = seasonEndMonth < 12 ? `${seasonEndYear}.${seasonEndMonth < 10 ? `0${seasonEndMonth}` : seasonEndMonth}` : String(seasonEndYear);
+      showToast(t('toast.seasonEnded', { year: endLabel, event: season.endEvent ?? t('toast.seasonEndedDefault') }));
       setFastForwardRemaining(0);
       return;
     }
@@ -134,7 +141,12 @@ export const useMonthAdvance = ({
       militaryService,
       job: (currentJobId ? JOB_POSITIONS.find((j) => j.id === currentJobId) : null) ?? null,
       childJob: readChildJob(),
+      horseStable: loadStableState(),
     });
+
+    if (r.horseStable) {
+      saveStableState(r.horseStable);
+    }
 
     r.logs.forEach((entry) => addLifeLog(...entry));
     if (r.properties) {

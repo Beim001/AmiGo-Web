@@ -3,7 +3,7 @@ import { useGameApp } from '../contexts/GameAppContext';
 import { DevToolsPanel } from './DevToolsPanel';
 import { addChildForTesting, addHeirloom, buildFamilyMembers, getConsignedHeirloomIds, getHeirlooms } from '../lib/family';
 import {
-  ACHIEVEMENTS,
+  activeAchievementsForSeason,
   clearAchievementsForTesting,
   readAchievements,
   readGiftsGiven,
@@ -82,10 +82,13 @@ export const DevTools: React.FC = () => {
         setFamily((prev) => layoffAllForTesting(prev));
         showToast('🛠️ 所有在职家人都失业了');
       }}
-      achievementProgress={[ACHIEVEMENTS.filter((a) => readAchievements()[a.id]).length, ACHIEVEMENTS.length]}
+      achievementProgress={[
+        activeAchievementsForSeason().filter((a) => readAchievements()[a.id]).length,
+        activeAchievementsForSeason().length,
+      ]}
       onUnlockAllAchievements={() => {
         const added = unlockAllForTesting();
-        showToast(`🛠️ 已解锁全部 ${ACHIEVEMENTS.length} 项成就（新增 ${added} 项）`);
+        showToast(`🛠️ 已解锁本赛季全部 ${activeAchievementsForSeason().length} 项成就（新增 ${added} 项）`);
         actions.autoPlayCreditsIfComplete();
       }}
       simpleMode={simpleMode}

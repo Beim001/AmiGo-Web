@@ -4,12 +4,15 @@ import {
   HEIRLOOM_COLLECTOR_COUNT,
   NEET_MIN_AGE,
   achievementText,
+  activeAchievementsForSeason,
   earnsAncientCodex,
   earnsHeirloomCollector,
   earnsLicensedDriver,
   earnsNeet,
   earnsZhanguoBilingual,
+  isAchievementActiveInSeason,
 } from './achievements';
+import { currentSeason } from '../data/seasons';
 import { SCRIPTURE_HEIRLOOM_IDS, ZHANGUO_HEIRLOOM_IDS } from './heirlooms';
 
 describe('成就「啃老族」', () => {
@@ -71,5 +74,15 @@ describe('传家宝、典籍与车马成就判定', () => {
     expect(earnsLicensedDriver(['carriage'], ['ranch'])).toBe(false);
     expect(earnsLicensedDriver(['carriage'], ['riding_horse'])).toBe(true);
     expect(earnsLicensedDriver(['car'], ['car'])).toBe(true);
+  });
+
+  it('S1 截止于 1920.01，且「寿比南山（eighty）」在 S1 暂不计入、S2 起生效', () => {
+    const s1 = currentSeason();
+    expect(s1.endGameYear).toBe(1920);
+    expect(s1.endGameMonth).toBe(1);
+    expect(isAchievementActiveInSeason('eighty', 'S1')).toBe(false);
+    expect(isAchievementActiveInSeason('eighty', 'S2')).toBe(true);
+    expect(activeAchievementsForSeason('S1').some((a) => a.id === 'eighty')).toBe(false);
+    expect(activeAchievementsForSeason('S2').some((a) => a.id === 'eighty')).toBe(true);
   });
 });

@@ -1,4 +1,4 @@
-import { CURRENCY } from '../data/seasons';
+import { CURRENCY, currentSeason } from '../data/seasons';
 import i18n from '../i18n';
 import { SCRIPTURE_HEIRLOOM_IDS, ZHANGUO_HEIRLOOM_IDS, heirloomById } from './heirlooms';
 import { vehicleById, type LicenseId, type VehicleId } from './vehicles';
@@ -12,6 +12,8 @@ export interface AchievementDef {
   id: string;
   title: string;
   desc: string;
+  /** 该成就最早开放的赛季编号（如 'S2'），缺省表示全赛季开放 */
+  minSeason?: string;
   icon:
     | 'baby'
     | 'coins'
@@ -101,7 +103,7 @@ export const ACHIEVEMENTS: AchievementDef[] = [
   { id: 'traveler', title: '周游列国', desc: '完成 3 次出国旅行', icon: 'plane' },
   { id: 'resident', title: '落地生根', desc: '获得一项海外永久居留', icon: 'globe' },
   { id: 'cured', title: '妙手回春', desc: '在医院治愈一次疾病', icon: 'hospital' },
-  { id: 'eighty', title: '寿比南山', desc: '活到 80 岁', icon: 'cake' },
+  { id: 'eighty', title: '寿比南山', desc: '活到 80 岁', minSeason: 'S2', icon: 'cake' },
   { id: 'succession', title: '薪火相传', desc: '完成一次家族传承', icon: 'tree' },
   { id: 'sim_master', title: '推演大师', desc: '推演积分达到 100', icon: 'trophy' },
   { id: 'witness', title: '时代见证者', desc: '经历一次历史大事件年份（如 1878 格纳提斯运动）', icon: 'scroll' },
@@ -121,6 +123,29 @@ export const ACHIEVEMENTS: AchievementDef[] = [
   { id: 'court_victory', title: '胜诉公堂', desc: '在帝国法院打赢一次上诉或起诉官司', icon: 'scale' },
   { id: 'jail_survivor', title: '铁窗重生', desc: '经历入狱服刑并重获自由（刑满、打点出狱或上诉无罪释放）', icon: 'key' },
 ];
+
+const parseSeasonRank = (seasonId: string): number => {
+  const m = /^S(\d+)$/i.exec(seasonId.trim());
+  return m ? Number(m[1]) : 1;
+};
+
+/** 判断目标成就的最低赛季要求是否已在指定赛季生效 */
+export const isSeasonReached = (minSeason: string | undefined, seasonId: string = currentSeason().id): boolean => {
+  if (!minSeason) {
+    return true;
+  }
+  return parseSeasonRank(seasonId) >= parseSeasonRank(minSeason);
+};
+
+/** 返回指定赛季生效的全部成就定义（排除尚未开放的未来赛季成就） */
+export const activeAchievementsForSeason = (seasonId: string = currentSeason().id): AchievementDef[] =>
+  ACHIEVEMENTS.filter((a) => isSeasonReached(a.minSeason, seasonId));
+
+/** 判断某项成就在当前或指定赛季是否可解锁 */
+export const isAchievementActiveInSeason = (id: string, seasonId: string = currentSeason().id): boolean => {
+  const def = ACHIEVEMENTS.find((a) => a.id === id);
+  return Boolean(def && isSeasonReached(def.minSeason, seasonId));
+};
 
 /** 返回当前语言下的成就标题与描述 */
 export const achievementText = (ach: AchievementDef): { title: string; desc: string } => {
@@ -144,9 +169,11 @@ export const readAchievements = (): AchievementRecord => {
   }
 };
 
-/** 解锁成就；已解锁则忽略。返回是否为新解锁。 */
+/** 解锁成就；已解锁或尚未在当前赛季开放则忽略。返回是否为新解锁。 */
 export const unlockAchievement = (id: string, now: number = Date.now()): boolean => {
-  if (!ACHIEVEMENTS.some((a) => a.id === id)) return false;
+  if (!isAchievementActiveInSeason(id)) {
+    return false;
+  }
   try {
     const record = readAchievements();
     if (record[id]) return false;
@@ -167,12 +194,12 @@ export const formatRealTime = (ms: number) => {
   return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
 };
 
-/** 开发测试工具：一次解锁全部成就（不逐条弹提示），返回本次新解锁的数量 */
+/** 开发测试工具：一次解锁当前赛季生效的全部成就（不逐条弹提示），返回本次新解锁的数量 */
 export const unlockAllForTesting = (now: number = Date.now()): number => {
   try {
     const record = readAchievements();
     let added = 0;
-    for (const a of ACHIEVEMENTS) {
+    for (const a of activeAchievementsForSeason()) {
       if (!record[a.id]) {
         record[a.id] = now;
         added++;
@@ -229,4 +256,7 @@ export const CREDITS_SEEN_KEY = 'amigo_credits_seen';
 /** 服务器返回的全成就名次缓存 */
 export const CREDITS_RANK_KEY = 'amigo_credits_rank';
 
-export const hasAllAchievements = (record: AchievementRecord = readAchievements()) => ACHIEVEMENTS.every((a) => !!record[a.id]);
+export const hasAllAchievements = (
+  record: AchievementRecord = readAchievements(),
+  seasonId: string = currentSeason().id,
+) => activeAchievementsForSeason(seasonId).every((a) => !!record[a.id]);

@@ -70,6 +70,8 @@
     "locked": "未解锁",
     "achievedAt": "{{time}} 达成",
     "notAchieved": "尚未达成",
+    "futureSeason": "{{season}} 赛季开放",
+    "futureSeasonHint": "将于 {{season}} 赛季开放解锁",
     "items": {
       "born": { "title": "呱呱坠地", "desc": "完成出生登记" },
       "first_salary": { "title": "自食其力", "desc": "第一次领到月薪或童工薪水" },

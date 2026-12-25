@@ -70,6 +70,8 @@
     "locked": "Locked",
     "achievedAt": "Achieved {{time}}",
     "notAchieved": "Not yet unlocked",
+    "futureSeason": "Opens in {{season}}",
+    "futureSeasonHint": "Unlocks starting in Season {{season}}",
     "items": {
       "born": { "title": "First Cry", "desc": "Complete Birth Registration" },
       "first_salary": { "title": "Self-Reliant", "desc": "Receive your first monthly wage or child-labor pay" },

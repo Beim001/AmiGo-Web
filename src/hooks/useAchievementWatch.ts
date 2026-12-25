@@ -9,6 +9,7 @@ import {
   earnsLicensedDriver,
   earnsNeet,
   earnsZhanguoBilingual,
+  isAchievementActiveInSeason,
   ACHIEVEMENT_EVENT,
 } from '../lib/achievements';
 import i18n from '../i18n';
@@ -81,7 +82,9 @@ export const useAchievementWatch = ({
     if (coins + bankDeposit >= 100_000_000) unlockAchievement('tycoon');
     if (family.spouse) unlockAchievement('married');
     if (family.children.length >= 4) unlockAchievement('big_family');
-    if (currentAge >= 80 && health > 0) unlockAchievement('eighty');
+    if (currentAge >= 80 && health > 0 && isAchievementActiveInSeason('eighty')) {
+      unlockAchievement('eighty');
+    }
     if (simScore >= 100) unlockAchievement('sim_master');
     if (lsArray('amigo_owned_properties').length > 0) unlockAchievement('home');
     if (lsArray('amigo_permanent_residencies').length > 0) unlockAchievement('resident');

@@ -118,7 +118,10 @@ export const useSimpleMode = ({
   // 连续推进剩余月数（过半年、一年、十年）
   const [simpleRemaining, setSimpleRemaining] = useState(0);
   const season = currentSeason();
-  const atSeasonEnd = season.endGameYear !== undefined && gameYear >= season.endGameYear && gameMonth === 12;
+  const seasonEndMonth = season.endGameMonth ?? 12;
+  const atSeasonEnd =
+    season.endGameYear !== undefined &&
+    (gameYear > season.endGameYear || (gameYear === season.endGameYear && gameMonth >= seasonEndMonth));
 
   const handleSimpleNextMonth = () => {
     if (!isRegistered) {

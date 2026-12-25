@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { ensureSeason, addSeasonSimPoints, markSeasonLazy, seasonScore, readSeasonSimPoints, completionMs, isSeasonLazy, isSeasonCheat, seasonAchievements } from '../lib/season';
 import { GOD_MODE_KEY } from '../lib/testCode';
-import { readAchievements, ACHIEVEMENTS } from '../lib/achievements';
+import { readAchievements, activeAchievementsForSeason } from '../lib/achievements';
 import { submitSeasonScore } from '../lib/authClient';
 import { currentSeason } from '../data/seasons';
 
@@ -32,7 +32,7 @@ export const useSeason = ({ simScore, simpleMode, isRegistered, cloud, familyCla
     lazy: isSeasonLazy(),
     cheat: isSeasonCheat() || localStorage.getItem(GOD_MODE_KEY) === 'true',
     achieved: seasonAchievements(seasonRecord).length,
-    total: ACHIEVEMENTS.length,
+    total: activeAchievementsForSeason().length,
   };
   // 已验证的邮箱账号：每次推进月份或成绩变化后上报（延迟 3 秒合并）；用过测试兑换码也照常上报并带上标记，由服务器排除
   React.useEffect(() => {
