@@ -18,6 +18,7 @@ import type { Game } from './useGameState';
 import { CURRENCY } from '../data/seasons';
 import i18n from '../i18n';
 import { relationLabel } from '../lib/kinship';
+import { inheritStableOnSuccession, loadStableState, saveStableState } from '../features/horse-racing/horseStable';
 
 // 家族传承：角色去世后由子嗣或兄弟姐妹继承（第 21 题），50 岁后主动传位（第 58 题），子嗣逼宫（第 59 题）。
 // 未成年继承时一半家产交由监护人托管（第 25 题）。
@@ -140,6 +141,22 @@ export const useSuccession = ({ game, currentAge, playerOccupation, setShowSucce
       { year: gameYear, month: gameMonth, age: heir.age },
       { key: coup ? 'inheritCoup' : retire ? 'inheritRetire' : 'inheritDeath', params: { player: playerName, relation: heir.relation } },
     );
+    // 家族马厩中的在世赛马随家业一并传承给继承人，上代剩余正式赛次数清空
+    const inheritedStable = inheritStableOnSuccession(loadStableState());
+    saveStableState(inheritedStable.state);
+    if (inheritedStable.inheritedNames.length > 0) {
+      const namesText = inheritedStable.inheritedNames.join(i18n.t('listSeparator', { ns: 'common' }));
+      addLifeLog(
+        '财富',
+        '继承家族马厩',
+        `接手家族在世赛马共 ${inheritedStable.inheritedNames.length} 匹（${namesText}），继续续写马厩传奇。`,
+        { year: gameYear, month: gameMonth, age: heir.age },
+        {
+          key: 'stableInherited',
+          params: { count: inheritedStable.inheritedNames.length, names: namesText },
+        },
+      );
+    }
     showToast(i18n.t(coup ? 'game:succession.coup' : retire ? 'game:succession.retire' : 'game:succession.inherit', { relation: relationLabel(heir.relation), heir: heir.name, player: playerName, age: heir.age, health: startHealth }));
   };
   const [pendingCoup, setPendingCoup] = useState<string | null>(null);

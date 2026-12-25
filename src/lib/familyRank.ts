@@ -5,6 +5,7 @@
 
 import { familiesActiveIn, CLASS_LABELS } from '../data/fixedFamilies';
 import { loadVehicles, vehiclesValue } from './vehicles';
+import { loadStableState, stableValue } from '../features/horse-racing/horseStable';
 
 export const WEIGHTS = { cohesion: 0.3, wealth: 0.4, influence: 0.3 };
 /** 财力满分对应的资产（10 亿 ₽） */
@@ -84,8 +85,8 @@ export const familyNetWorth = (cash: number, deposit: number, loan: number, held
   const props = readJson<any[]>('amigo_owned_properties', []);
   // 居家开销欠费（第 76 题）与贷款一样算作负债
   const propertyValue = Array.isArray(props) ? props.reduce((s, p) => s + (p.currentValue || p.purchasePrice || 0) - (p.upkeepArrears || 0), 0) : 0;
-  // 家族车辆按转卖价计入（第 67.4 题）
-  const carValue = vehiclesValue(loadVehicles());
+  // 家族车辆按转卖价计入（第 67.4 题），赛马马厩在世马匹估值一并计入
+  const carValue = vehiclesValue(loadVehicles()) + stableValue(loadStableState());
   const stocks = readJson<any[]>('amigo_stocks', []);
   const holdings = readJson<any[]>('amigo_stock_holdings', []);
   const stockValue = Array.isArray(holdings)

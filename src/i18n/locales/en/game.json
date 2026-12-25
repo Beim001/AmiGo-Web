@@ -144,6 +144,9 @@
     "vehicleUpkeep": "Stable upkeep -{{amount}}",
     "vehicleUnpaid": "⚠️ Cannot afford stable upkeep — walking this month",
     "coachmanQuit": "⚠️ Coachman {{name}} quit over unpaid wages",
-    "coachmanEscaped": "⚠️ Coachman {{name}} escaped"
+    "coachmanEscaped": "⚠️ Coachman {{name}} escaped",
+    "stableUpkeep": "Horse stable feed -{{amount}}",
+    "stableUnpaid": "⚠️ Unpaid horse feed — stable condition and affection fell",
+    "horsePassed": "🕯️ Horse \"{{name}}\" passed away peacefully at age {{age}}"
   }
 }

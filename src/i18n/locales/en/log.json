@@ -763,6 +763,38 @@
     "militaryDischargedMedal": {
       "title": "Discharged from Frontline Service",
       "desc": "Completed {{months}} months in the Caronian Auxiliary Army, receiving {{coins}} {{symbol}} in discharge pay, Reputation +{{rep}}, and the Imperial War Medal."
+    },
+    "horseRaceWon": {
+      "title": "Racecourse Champion: {{horse}}",
+      "desc": "Rode \"{{horse}}\" to first place and won {{prize}} in race purse."
+    },
+    "horseBred": {
+      "title": "Bred Foal \"{{name}}\"",
+      "desc": "Welcomed Generation {{gen}} foal \"{{name}}\" with {{potential}} potential."
+    },
+    "horsePassed": {
+      "title": "Farewell to \"{{name}}\"",
+      "desc": "Family racehorse \"{{name}}\" passed away peacefully at age {{age}} with {{wins}} wins in {{races}} races."
+    },
+    "stableInherited": {
+      "title": "Inherited Family Stable",
+      "desc": "Took stewardship of {{count}} living family horses ({{names}}) to carry on the stable legacy."
+    },
+    "horseFractured": {
+      "title": "Track Fracture: \"{{name}}\"",
+      "desc": "\"{{name}}\" suffered a severe fracture on the track. Visit the stable to decide on veterinary treatment or euthanasia."
+    },
+    "horseFractureCured": {
+      "title": "Miraculous Recovery: \"{{name}}\"",
+      "desc": "After costly veterinary care, \"{{name}}\" survived the fracture and transitioned into retirement."
+    },
+    "horseEuthanized": {
+      "title": "Farewell to \"{{name}}\"",
+      "desc": "Following an unrecoverable fracture, \"{{name}}\" was humanely euthanized and remembered in the Stable Memorial."
+    },
+    "horseStudSold": {
+      "title": "Stud Fee Earned: {{name}}",
+      "desc": "Sold one breeding service for stallion \"{{name}}\", earning {{fee}}."
     }
   }
 }

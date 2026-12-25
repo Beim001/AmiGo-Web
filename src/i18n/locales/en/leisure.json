@@ -25,6 +25,8 @@
   "bet": "Bet \"{{name}}\"",
   "competeButton": "Compete",
   "buyCock": "Buy Fighting Cock ({{cost}})",
+  "enterHorseRacing": "Enter Imperial Racecourse",
+  "horseRacingSummary": "{{horses}} horses in stable · {{attempts}} / {{max}} race attempts (Practice, Betting, Training & Breeding)",
   "venues": {
     "theater": { "name": "Theater", "venue": "North City Grand Theater", "desc": "Stages Russian operas and local epic recitals that refresh body and spirit." },
     "casino": { "name": "Casino", "venue": "Harbor Gambling Den", "desc": "High-low dice tables with a 10% house cut." },

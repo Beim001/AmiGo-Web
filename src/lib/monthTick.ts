@@ -59,6 +59,8 @@ import { CURRENCY } from '../data/seasons';
 import { settleUpkeep, livesIn, REPOSSESS_AFTER_MONTHS } from './homeUpkeep';
 import { settleGarage, VehicleId, LicenseId, Coachman } from './vehicles';
 import { PrisonState, CriminalRecord, PRISON_HEALTH_LOSS, CRIMINAL_RECORD_YEARS, serveMonth, recordOnRelease, lowerFamilyAffinity } from './prison';
+import { settleStableMonth } from '../features/horse-racing/horseStable';
+import type { StableState } from '../features/horse-racing/horseRaceTypes';
 
 /** 名下房产（只用到结算相关字段，其余字段原样保留） */
 export interface OwnedProperty {
@@ -122,6 +124,8 @@ export interface MonthInput {
   militaryService?: MilitaryServiceState | null;
   job: { dailySalary?: number | null } | null;
   childJob: ChildJob | null;
+  /** 家族马厩状态（缺省时跳过马厩月度结算） */
+  horseStable?: StableState;
 }
 
 /** 人生日志条目；when 缺省时按存档中的当前游戏年月记录 */
@@ -174,6 +178,8 @@ export interface MonthResult {
   died: boolean;
   logs: LogEntry[];
   achievements: string[];
+  /** 结算后的马厩状态（仅当输入包含 horseStable 时返回） */
+  horseStable?: StableState;
 }
 
 export const advanceMonth = (input: MonthInput, rng: () => number = Math.random): MonthResult => {
@@ -323,6 +329,27 @@ export const advanceMonth = (input: MonthInput, rng: () => number = Math.random)
   vehicle.logs.forEach(([title, desc, i18n]) => addLifeLog('财富', title, desc, { year: nextY, month: nextM, age: ageNextMonth }, i18n));
   const garageNet = vehicle.ranchIncome - vehicle.paid;
 
+  // 3f. 赛马马厩月度结算：发放正式赛次数、马匹成长衰老与草料维护费
+  let stablePaid = 0;
+  let nextHorseStable: StableState | undefined;
+  if (input.horseStable) {
+    const stableCash = coins + baseIncome + propertyRentIncome - rentExpense + salary - upkeepPaid + garageNet;
+    const stableResult = settleStableMonth({
+      state: input.horseStable,
+      isRegistered,
+      hasRanch: input.vehicles.includes('ranch'),
+      cash: Math.max(0, stableCash),
+      nextYear: nextY,
+      nextMonth: nextM,
+    });
+    stablePaid = stableResult.paid;
+    nextHorseStable = stableResult.state;
+    notes.push(...stableResult.notes);
+    stableResult.logs.forEach(([title, desc, logI18n]) =>
+      addLifeLog('成长', title, desc, { year: nextY, month: nextM, age: ageNextMonth }, logI18n),
+    );
+  }
+
   // 4. 银行存贷款利息（1920.02 帝国覆亡时先清算俄资银行，再结算存余银行利息）
   const existingHistoricalIds = new Set((input.historicalRecords ?? []).map((r) => r.eventId));
   const scheduledHistorical = isRegistered ? historicalEventAt(nextY, nextM) : undefined;
@@ -337,7 +364,7 @@ export const advanceMonth = (input: MonthInput, rng: () => number = Math.random)
       : null;
   const accountsForInterest = bankLiquidation ? bankLiquidation.accounts : input.bankAccounts;
 
-  const cashBeforeInterest = Math.max(0, coins + baseIncome + propertyRentIncome - rentExpense + salary - upkeepPaid + garageNet);
+  const cashBeforeInterest = Math.max(0, coins + baseIncome + propertyRentIncome - rentExpense + salary - upkeepPaid + garageNet - stablePaid);
   const interest = settleMonthlyInterest(accountsForInterest, cashBeforeInterest, nextY, nextM, rng, depositInterestMultiplier(playerTraits));
   if (interest.depositInterest > 0) {
     notes.push(i18n.t('game:monthNotes.depositInterest', { amount: interest.depositInterest.toLocaleString() }));
@@ -350,7 +377,7 @@ export const advanceMonth = (input: MonthInput, rng: () => number = Math.random)
   }
   const bankTotals = totalsOf(interest.accounts);
 
-  let netChange = baseIncome + propertyRentIncome - rentExpense + salary - upkeepPaid + garageNet - interest.cashPaid;
+  let netChange = baseIncome + propertyRentIncome - rentExpense + salary - upkeepPaid + garageNet - stablePaid - interest.cashPaid;
 
   // 5. 股市推进（第 4 题：每月 20 个交易日）
   const market = advanceMarket(input.market, TRADING_DAYS_PER_MONTH, rng);
@@ -876,5 +903,6 @@ export const advanceMonth = (input: MonthInput, rng: () => number = Math.random)
     died: isRegistered && newHealth <= 0,
     logs,
     achievements,
+    horseStable: nextHorseStable,
   };
 };

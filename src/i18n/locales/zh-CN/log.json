@@ -763,6 +763,38 @@
     "militaryDischargedMedal": {
       "title": "期满退伍归来",
       "desc": "完成 {{months}} 个月卡罗尼亚仆从军服役，获犒赏 {{coins}} {{symbol}}、声望 +{{rep}}，并获颁帝国军功勋章。"
+    },
+    "horseRaceWon": {
+      "title": "赛马夺冠：{{horse}}",
+      "desc": "携爱马「{{horse}}」出战并夺得头名，赢得奖金 {{prize}}。"
+    },
+    "horseBred": {
+      "title": "繁育骏马「{{name}}」",
+      "desc": "马厩诞下第 {{gen}} 代良驹「{{name}}」，潜力高达 {{potential}}。"
+    },
+    "horsePassed": {
+      "title": "爱马「{{name}}」寿终",
+      "desc": "陪伴家族多年的赛马「{{name}}」以 {{age}} 岁高龄安详离世，生涯出战 {{races}} 场，夺冠 {{wins}} 次。"
+    },
+    "stableInherited": {
+      "title": "继承家族马厩",
+      "desc": "接手家族在世赛马共 {{count}} 匹（{{names}}），继续续写马厩传奇。"
+    },
+    "horseFractured": {
+      "title": "爱马「{{name}}」赛场骨折",
+      "desc": "「{{name}}」在赛场上不幸严重骨折，需尽快在马厩决定是否高价救治或安乐死。"
+    },
+    "horseFractureCured": {
+      "title": "爱马「{{name}}」骨折痊愈",
+      "desc": "花费重金请来名医救治，「{{name}}」奇迹般脱离险境并转入退役休养。"
+    },
+    "horseEuthanized": {
+      "title": "痛别爱马「{{name}}」",
+      "desc": "因骨折伤重无力回天，为爱马「{{name}}」施行安乐死，铭记于马厩纪念堂。"
+    },
+    "horseStudSold": {
+      "title": "种马配种收入：{{name}}",
+      "desc": "对外出售公马「{{name}}」一次配种权，获得配种费 {{fee}}。"
     }
   }
 }

@@ -25,6 +25,8 @@
   "bet": "押「{{name}}」",
   "competeButton": "上场",
   "buyCock": "买斗鸡（{{cost}}）",
+  "enterHorseRacing": "进入皇家御马场",
+  "horseRacingSummary": "在世赛马 {{horses}} 匹 · 正式赛次数 {{attempts}} / {{max}}（含自由练习、押注观赛、马厩养马与繁育）",
   "venues": {
     "theater": { "name": "剧院", "venue": "北城大剧院", "desc": "上演俄国歌剧与本地史诗说唱，散场后神清气爽。" },
     "casino": { "name": "赌场", "venue": "码头赌坊", "desc": "骰盅押大小，庄家抽一成水。" },

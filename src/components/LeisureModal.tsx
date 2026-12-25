@@ -1,8 +1,9 @@
-import React, { useState } from 'react';
+import React, { Suspense, lazy, useCallback, useState } from 'react';
 import { ChevronLeft, Gamepad2 } from 'lucide-react';
 import { CurrencyIcon } from './CurrencyIcon';
 import { CURRENCY } from '../data/seasons';
 import {
+  ELEGANT_REP,
   LEISURES,
   LeisureDef,
   LeisureId,
@@ -20,6 +21,7 @@ import {
   loadFightingCock,
   loadLeisureRecord,
   maxBet,
+  monthIndex,
   resolveBet,
   saveFightingCock,
   saveLeisureRecord,
@@ -33,6 +35,11 @@ import { unlockAchievement } from '../lib/achievements';
 import { addLifeLog, type LifeLogI18n } from '../lib/lifeLog';
 import { isInPrison, prisonBlockText, RAID_CHANCE } from '../lib/prison';
 import { useTranslation } from 'react-i18next';
+import { livingHorsesOf, loadStableState, syncVehiclesToStable } from '../features/horse-racing/horseStable';
+
+const HorseRacingModal = lazy(() =>
+  import('../features/horse-racing/HorseRacingModal').then((m) => ({ default: m.HorseRacingModal })),
+);
 
 // 文娱休闲（第 67.10 题）：剧院、赌场、赛马、斗鸡、斗牛、摔跤，每项每月一次；观赛下注或亲自上场
 
@@ -75,6 +82,7 @@ export const LeisureModal: React.FC<LeisureModalProps> = ({ onClose, coins, setC
   const [betInput, setBetInput] = useState(String(MIN_BET * 10));
   const [result, setResult] = useState<string | null>(null);
   const [toast, setToast] = useState<string | null>(null);
+  const [showHorseRacing, setShowHorseRacing] = useState(false);
   const showToast = (msg: string) => {
     setToast(msg);
     setTimeout(() => setToast((prev) => (prev === msg ? null : prev)), 2500);
@@ -82,17 +90,45 @@ export const LeisureModal: React.FC<LeisureModalProps> = ({ onClose, coins, setC
   const money = (n: number) => `${n.toLocaleString()} ${CURRENCY.symbol}`;
   const amount = Math.floor(Number(betInput));
   const vehicles = loadVehicles();
+  const stablePreview = syncVehiclesToStable(loadStableState(), vehicles, gameYear, gameMonth);
 
   /** 记下本月已参加，并结算雅俗声望；返回声望变化的说明 */
-  const markVisit = (id: LeisureId): string => {
-    const v = visitLeisure(record, id, gameYear, gameMonth);
-    setRecord(v.record);
-    saveLeisureRecord(v.record);
-    if (v.rep) {
-      changeReputation(v.rep);
+  const markVisit = useCallback(
+    (id: LeisureId): string => {
+      let repDelta = 0;
+      setRecord((prev) => {
+        const v = visitLeisure(prev, id, gameYear, gameMonth);
+        repDelta = v.rep;
+        saveLeisureRecord(v.record);
+        return v.record;
+      });
+      if (repDelta) {
+        changeReputation(repDelta);
+      }
+      return repDelta ? t('result.repDelta', { delta: `${repDelta > 0 ? '+' : ''}${repDelta}` }) : '';
+    },
+    [changeReputation, gameMonth, gameYear, t],
+  );
+
+  const handleMarkHorseRaceBetVisit = useCallback(() => markVisit('horse_race'), [markVisit]);
+
+  /** 赛马正式赛只结算每月一次的雅事声望，不封锁同月购票押注 */
+  const handleGrantElegantRep = useCallback(() => {
+    const m = monthIndex(gameYear, gameMonth);
+    let granted = false;
+    setRecord((prev) => {
+      if (prev.elegantRep === m) {
+        return prev;
+      }
+      granted = true;
+      const next: LeisureRecord = { ...prev, elegantRep: m };
+      saveLeisureRecord(next);
+      return next;
+    });
+    if (granted) {
+      changeReputation(ELEGANT_REP);
     }
-    return v.rep ? t('result.repDelta', { delta: `${v.rep > 0 ? '+' : ''}${v.rep}` }) : '';
-  };
+  }, [changeReputation, gameMonth, gameYear]);
 
   /** 狱中不能去文娱场所（第 67.7 题） */
   const jailed = () => {
@@ -236,6 +272,24 @@ export const LeisureModal: React.FC<LeisureModalProps> = ({ onClose, coins, setC
 
   return (
     <div className="absolute inset-0 bg-[#161822] flex flex-col z-50 animate-in slide-in-from-bottom-4 duration-200 overflow-hidden font-sans text-white">
+      {showHorseRacing && (
+        <Suspense fallback={null}>
+          <HorseRacingModal
+            onClose={() => setShowHorseRacing(false)}
+            coins={coins}
+            setCoins={setCoins}
+            changeReputation={changeReputation}
+            isRegistered={isRegistered}
+            age={age}
+            gameYear={gameYear}
+            gameMonth={gameMonth}
+            vehicles={vehicles}
+            leisureRecord={record}
+            onMarkHorseRaceBetVisit={handleMarkHorseRaceBetVisit}
+            onGrantElegantRep={handleGrantElegantRep}
+          />
+        </Suspense>
+      )}
       {toast && (
         <div className="absolute top-16 left-1/2 -translate-x-1/2 z-50 bg-black/95 text-amber-300 border-2 border-amber-500 text-xs font-black px-4 py-2 rounded-xl shadow-[0_4px_12px_rgba(0,0,0,0.8)] text-center max-w-[85%]">
           {toast}
@@ -287,23 +341,44 @@ export const LeisureModal: React.FC<LeisureModalProps> = ({ onClose, coins, setC
           const [tasteKey, tasteColor] = TASTE_LABEL[def.taste];
           const tasteText = t(tasteKey);
           const competeHint = def.id in COMPETE_HINT ? t(COMPETE_HINT[def.id as keyof typeof COMPETE_HINT], { fee: COMPETE_FEE[def.id]?.toLocaleString() }) : '';
-          const contenders = def.id === 'theater' ? [] : contendersFor(def.id, gameYear, gameMonth);
-          const canCompete = def.id !== 'theater' && def.id !== 'casino';
+          const contenders = def.id === 'theater' || def.id === 'horse_race' ? [] : contendersFor(def.id, gameYear, gameMonth);
+          const canCompete = def.id !== 'theater' && def.id !== 'casino' && def.id !== 'horse_race';
           const competeReason = canCompete ? competeBlocked(def.id, { isRegistered, age, health, coins, vehicles, hasCock }) : null;
           return (
-            <div key={def.id} className={`bg-[#21232e] border-2 border-black rounded-xl p-3 shadow-[0_2px_0_#000] space-y-2 ${visited ? 'opacity-60' : ''}`}>
+            <div key={def.id} className={`bg-[#21232e] border-2 border-black rounded-xl p-3 shadow-[0_2px_0_#000] space-y-2 ${visited && def.id !== 'horse_race' ? 'opacity-60' : ''}`}>
               <div>
                 <div className="flex items-center justify-between gap-2">
                   <div className="text-white font-black text-sm">
                     {lt.name} <span className="text-[10px] text-gray-400 font-bold">· {lt.venue}</span>
                   </div>
-                  {visited && <span className="text-[10px] text-gray-300 font-black shrink-0">{t('visited')}</span>}
+                  {visited && def.id !== 'horse_race' && <span className="text-[10px] text-gray-300 font-black shrink-0">{t('visited')}</span>}
                 </div>
                 <div className="text-[10px] text-gray-400 font-bold mt-0.5">{lt.desc}</div>
                 <div className={`text-[10px] font-black mt-0.5 ${tasteColor}`}>{tasteText}</div>
               </div>
 
-              {def.id === 'theater' ? (
+              {def.id === 'horse_race' ? (
+                <div className="space-y-2 pt-1">
+                  <div className="text-[10px] text-amber-200 font-bold bg-[#181a24] px-2.5 py-1.5 rounded-xl border border-black">
+                    {t('horseRacingSummary', {
+                      horses: livingHorsesOf(stablePreview).length,
+                      attempts: stablePreview.savedAttempts,
+                      max: stablePreview.maxAttempts,
+                    })}
+                  </div>
+                  <button
+                    onClick={() => {
+                      if (jailed()) {
+                        return;
+                      }
+                      setShowHorseRacing(true);
+                    }}
+                    className={btn}
+                  >
+                    {t('enterHorseRacing')}
+                  </button>
+                </div>
+              ) : def.id === 'theater' ? (
                 <button onClick={() => watchTheater(def)} disabled={visited} className={btn}>
                   {t('theater', { cost: money(THEATER_COST), health: THEATER_HEALTH })}
                 </button>

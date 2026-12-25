@@ -144,6 +144,9 @@
     "vehicleUpkeep": "车马开销 -{{amount}}",
     "vehicleUnpaid": "⚠️ 养不起车马，本月只能步行",
     "coachmanQuit": "⚠️ 车夫{{name}}因欠薪辞工",
-    "coachmanEscaped": "⚠️ 车夫{{name}}逃跑了"
+    "coachmanEscaped": "⚠️ 车夫{{name}}逃跑了",
+    "stableUpkeep": "马厩草料 -{{amount}}",
+    "stableUnpaid": "⚠️ 付不起马厩草料，爱马状态与好感下降",
+    "horsePassed": "🕯️ 爱马「{{name}}」以 {{age}} 岁高龄寿终"
   }
 }

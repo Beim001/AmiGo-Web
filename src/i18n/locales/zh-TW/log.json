@@ -763,6 +763,38 @@
     "militaryDischargedMedal": {
       "title": "期滿退伍歸來",
       "desc": "完成 {{months}} 個月卡羅尼亞僕從軍服役，獲犒賞 {{coins}} {{symbol}}、聲望 +{{rep}}，並獲頒帝國軍功勳章。"
+    },
+    "horseRaceWon": {
+      "title": "賽馬奪冠：{{horse}}",
+      "desc": "攜愛馬「{{horse}}」出戰並奪得頭名，贏得獎金 {{prize}}。"
+    },
+    "horseBred": {
+      "title": "繁育駿馬「{{name}}」",
+      "desc": "馬廄誕下第 {{gen}} 代良駒「{{name}}」，潛力高達 {{potential}}。"
+    },
+    "horsePassed": {
+      "title": "愛馬「{{name}}」壽終",
+      "desc": "陪伴家族多年的賽馬「{{name}}」以 {{age}} 歲高齡安詳離世，生涯出戰 {{races}} 場，奪冠 {{wins}} 次。"
+    },
+    "stableInherited": {
+      "title": "繼承家族馬廄",
+      "desc": "接手家族在世賽馬共 {{count}} 匹（{{names}}），繼續續寫馬廄傳奇。"
+    },
+    "horseFractured": {
+      "title": "愛馬「{{name}}」賽場骨折",
+      "desc": "「{{name}}」在賽場上不幸嚴重骨折，需儘快在馬廄決定是否高價救治或安樂死。"
+    },
+    "horseFractureCured": {
+      "title": "愛馬「{{name}}」骨折痊癒",
+      "desc": "花費重金請來名醫救治，「{{name}}」奇蹟般脫離險境並轉入退役休養。"
+    },
+    "horseEuthanized": {
+      "title": "痛別愛馬「{{name}}」",
+      "desc": "因骨折傷重無力回天，為愛馬「{{name}}」施行安樂死，銘記於馬廄紀念堂。"
+    },
+    "horseStudSold": {
+      "title": "種馬配種收入：{{name}}",
+      "desc": "對外出售公馬「{{name}}」一次配種權，獲得配種費 {{fee}}。"
     }
   }
 }

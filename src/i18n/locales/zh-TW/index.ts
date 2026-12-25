@@ -34,5 +34,6 @@ import birth from './birth.json';
 import hospital from './hospital.json';
 import feed from './feed.json';
 import movement from './movement.json';
+import horseracing from './horseracing.json';
 
-export const zhTW = { common, auth, nav, log, funct, role, simple, sim, family, app, game, profile, season, auction, shop, bank, wealth, stock, housing, license, immigration, job, visa, succession, welfare, court, prison, leisure, gender, calendar, marriage, birth, hospital, feed, movement } satisfies typeof zhCN;
+export const zhTW = { common, auth, nav, log, funct, role, simple, sim, family, app, game, profile, season, auction, shop, bank, wealth, stock, housing, license, immigration, job, visa, succession, welfare, court, prison, leisure, gender, calendar, marriage, birth, hospital, feed, movement, horseracing } satisfies typeof zhCN;
